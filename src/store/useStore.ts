@@ -69,7 +69,7 @@ export const useStore = create<AppStore>()(
       appleSpeed: 5,
       handSensitivity: 50,
       appleSize: 100,
-      soundVolume: 0.8,
+      soundVolume: 50,
       language: 'en',
       quietMode: false,
       visualTrail: true,
