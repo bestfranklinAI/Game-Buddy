@@ -1,12 +1,7 @@
 // @ts-ignore
 import ml5 from 'ml5';
 import p5 from 'p5';
-
-export interface HandData {
-  x: number;
-  y: number;
-  active: boolean;
-}
+import type { HandData } from './types';
 
 /**
  * VisionEngine wraps ml5.js HandPose to provide hand tracking data.
@@ -31,17 +26,6 @@ export class VisionEngine {
    * Initializes the webcam and HandPose model.
    */
   async init() {
-    // Try to force WebGL backend to avoid WebGPU errors in some browsers
-    try {
-      // @ts-ignore
-      if (window.ml5 && typeof window.ml5.setBackend === 'function') {
-        // @ts-ignore
-        window.ml5.setBackend('webgl');
-      }
-    } catch (e) {
-      console.warn('Could not set ml5 backend:', e);
-    }
-
     return new Promise<void>((resolve, reject) => {
       try {
         // Create webcam capture
@@ -49,24 +33,15 @@ export class VisionEngine {
           if (!stream) {
             this.hasCameraError = true;
             reject(new Error('Camera access denied'));
+          } else {
+            if (this.video?.elt) {
+              (this.video.elt as HTMLVideoElement).play().catch(e => console.error("Video play failed", e));
+            }
           }
         });
         this.video.size(640, 480);
         this.video.hide();
         
-        // Ensure the video element is completely hidden from view
-        if (this.video.elt) {
-          const elt = this.video.elt as HTMLVideoElement;
-          elt.style.position = 'absolute';
-          elt.style.top = '-9999px';
-          elt.style.left = '-9999px';
-          elt.style.width = '1px';
-          elt.style.height = '1px';
-          elt.style.opacity = '0';
-          elt.style.pointerEvents = 'none';
-          elt.style.visibility = 'hidden';
-        }
-
         // Initialize HandPose
         // Removed explicit runtime options to avoid WASM conflicts and let ml5 use defaults
         const options = {
@@ -136,7 +111,17 @@ export class VisionEngine {
    * Returns the current hand position and activity status.
    * Maps coordinates to the specified drawing area using "cover" fit logic.
    */
-  getHandData(drawX: number, drawY: number, drawW: number, drawH: number): HandData {
+  getHandData(
+    drawX?: number, 
+    drawY?: number, 
+    drawW?: number, 
+    drawH?: number
+  ): HandData {
+    const dX = drawX ?? 0;
+    const dY = drawY ?? 0;
+    const dW = drawW ?? this.p.width;
+    const dH = drawH ?? this.p.height;
+
     if (!this.isModelLoaded || !this.predictions || this.predictions.length === 0) {
       return { x: 0, y: 0, active: false };
     }
@@ -169,7 +154,7 @@ export class VisionEngine {
 
     // Calculate the "cover" fit source region (same logic as in Sketch.ts)
     const videoAspect = vW / vH;
-    const canvasAspect = drawW / drawH;
+    const canvasAspect = dW / dH;
 
     let srcX = 0;
     let srcY = 0;
@@ -191,8 +176,8 @@ export class VisionEngine {
     // Map video coordinates (accounting for crop) to the canvas
     // With flipped: true in ml5, the x-coordinates are already mirrored
     // We need to map from the cropped source region to the full canvas
-    const x = this.p.map(indexFinger.x, srcX, srcX + srcW, drawX, drawX + drawW);
-    const y = this.p.map(indexFinger.y, srcY, srcY + srcH, drawY, drawY + drawH);
+    const x = this.p.map(indexFinger.x, srcX, srcX + srcW, dX, dX + dW);
+    const y = this.p.map(indexFinger.y, srcY, srcY + srcH, dY, dY + dH);
 
     return { x, y, active: true };
   }
@@ -202,6 +187,49 @@ export class VisionEngine {
    */
   isReady(): boolean {
     return this.isModelLoaded;
+  }
+
+  /**
+   * Draws the video feed to the canvas using "cover" fit logic.
+   */
+  drawVideo() {
+    if (!this.video || !this.video.elt) return;
+    
+    const videoElt = this.video.elt as HTMLVideoElement;
+    const vW = videoElt.videoWidth;
+    const vH = videoElt.videoHeight;
+    
+    // If video isn't ready yet, don't draw anything
+    if (vW === 0 || vH === 0) return;
+
+    const dW = this.p.width;
+    const dH = this.p.height;
+    if (dW === 0 || dH === 0) return;
+
+    const videoAspect = vW / vH;
+    const canvasAspect = dW / dH;
+
+    let srcX = 0;
+    let srcY = 0;
+    let srcW = vW;
+    let srcH = vH;
+
+    if (canvasAspect > videoAspect) {
+      const newSrcH = vW / canvasAspect;
+      srcY = (vH - newSrcH) / 2;
+      srcH = newSrcH;
+    } else {
+      const newSrcW = vH * canvasAspect;
+      srcX = (vW - newSrcW) / 2;
+      srcW = newSrcW;
+    }
+
+    this.p.push();
+    // Mirror the video feed
+    this.p.translate(dW, 0);
+    this.p.scale(-1, 1);
+    this.p.image(this.video, 0, 0, dW, dH, srcX, srcY, srcW, srcH);
+    this.p.pop();
   }
 
   /**

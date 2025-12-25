@@ -1,30 +1,35 @@
 import React from 'react';
 import { useStore } from '../../store/useStore';
-import { Play, RotateCcw, Hand } from 'lucide-react';
+import { Play, RotateCcw, Hand, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { HandButton } from './HandButton';
 
 export const HUD: React.FC = () => {
   const { t } = useTranslation();
-  const { status, currentCount, targetCount, setStatus, resetGame, handActive, handX, handY } = useStore();
+  const { status, currentCount, targetCount, setStatus, resetGame, handActive, handX, handY, setActiveGameId } = useStore();
 
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-8">
-      {/* Top Bar: Score & Hand Status */}
+      {/* Top Bar: Score & Home */}
       <div className="w-full flex justify-between items-start">
-        <div className="w-24" /> {/* Spacer */}
+        <div className="pointer-events-auto">
+          <button
+            onClick={() => setActiveGameId(null)}
+            className="bg-white/90 border-4 border-blue-500 p-3 rounded-2xl shadow-xl hover:scale-110 transition-transform active:scale-95"
+            aria-label={t('common.home')}
+          >
+            <Home size={32} className="text-blue-500" />
+          </button>
+        </div>
         
-        <div className="bg-white/90 border-4 border-sen-green px-8 py-4 rounded-2xl shadow-xl">
-          <span className="text-4xl font-bold text-sen-green font-nunito">
+        <div className="bg-white/90 border-4 border-sen-green px-6 py-3 rounded-2xl shadow-xl">
+          <span className="text-3xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
         </div>
 
-        <div className={`transition-opacity duration-300 ${handActive ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="bg-sen-yellow border-4 border-black p-3 rounded-full shadow-lg">
-            <Hand size={32} className="text-black" />
-          </div>
-        </div>
+        {/* Spacer to balance layout */}
+        <div className="w-[56px]" />
       </div>
 
       {/* Debug Hand Position (React side) */}
@@ -68,8 +73,14 @@ export const HUD: React.FC = () => {
         )}
       </div>
 
-      {/* Bottom: Instructions or Feedback (Optional) */}
-      <div className="h-20" />
+      {/* Bottom: Hand Status Indicator */}
+      <div className="w-full flex justify-end">
+        <div className={`transition-opacity duration-300 ${handActive ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="bg-sen-yellow border-4 border-black p-3 rounded-full shadow-lg">
+            <Hand size={32} className="text-black" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

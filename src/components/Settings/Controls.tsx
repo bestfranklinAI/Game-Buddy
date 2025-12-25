@@ -1,7 +1,9 @@
 import React from 'react';
 import { useStore } from '../../store/useStore';
-import { X, Check } from 'lucide-react';
+import { X, Check, Volume2, VolumeX, Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ObjectSelector } from './ObjectSelector';
+import { ROICalibrator } from './ROICalibrator';
 
 interface ControlsProps {
   onClose: () => void;
@@ -13,7 +15,10 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
     appleSpeed, setAppleSpeed,
     appleSize, setAppleSize,
     language, setLanguage,
-    highContrast, setHighContrast
+    highContrast, setHighContrast,
+    quietMode, setQuietMode,
+    visualTrail, setVisualTrail,
+    soundVolume, setSoundVolume
   } = useStore();
 
   const handleLanguageChange = (lang: string) => {
@@ -36,6 +41,12 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
         </div>
 
         <div className="space-y-8">
+          {/* ROI Calibration */}
+          <ROICalibrator />
+
+          {/* Object Selector */}
+          <ObjectSelector />
+
           {/* Apple Speed */}
           <div className="space-y-4">
             <label className="text-2xl font-bold block">{t('settings.apple_speed')}: {appleSpeed}</label>
@@ -62,6 +73,46 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
             />
           </div>
+
+          {/* Accessibility Toggles */}
+          <div className="grid grid-cols-2 gap-4">
+            <button
+              onClick={() => setQuietMode(!quietMode)}
+              className={`flex items-center justify-center gap-3 p-4 rounded-2xl border-4 transition-all ${
+                quietMode ? 'bg-gray-100 border-gray-300' : 'bg-blue-50 border-blue-500'
+              }`}
+            >
+              {quietMode ? <VolumeX /> : <Volume2 />}
+              <span className="font-bold">{t('settings.quietMode')}</span>
+            </button>
+
+            <button
+              onClick={() => setVisualTrail(!visualTrail)}
+              className={`flex items-center justify-center gap-3 p-4 rounded-2xl border-4 transition-all ${
+                visualTrail ? 'bg-yellow-50 border-yellow-500' : 'bg-gray-100 border-gray-300'
+              }`}
+            >
+              {visualTrail ? <Eye /> : <EyeOff />}
+              <span className="font-bold">{t('settings.visualTrail')}</span>
+            </button>
+          </div>
+
+          {/* Sound Volume */}
+          {!quietMode && (
+            <div className="space-y-4">
+              <label className="text-2xl font-bold block flex items-center gap-2">
+                <Volume2 /> {t('settings.soundVolume')}: {Math.round(soundVolume)}%
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={soundVolume}
+                onChange={(e) => setSoundVolume(parseFloat(e.target.value))}
+                className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              />
+            </div>
+          )}
 
           {/* Language */}
           <div className="space-y-4">
