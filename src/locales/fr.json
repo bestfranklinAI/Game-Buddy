@@ -5,7 +5,36 @@
     "loading": "Chargement...",
     "hooray": "Hourra !",
     "settings": "Paramètres",
-    "close": "Fermer"
+    "close": "Fermer",
+    "home": "Accueil"
+  },
+  "catalog": {
+    "subtitle": "Des jeux amusants et accessibles pour tous. Choisissez un jeu pour commencer !",
+    "playNow": "Jouer maintenant",
+    "footer": "Donner du pouvoir aux enfants par le jeu"
+  },
+  "games": {
+    "appleCatcher": {
+      "title": "Pommes",
+      "description": "Attrapez les pommes qui tombent avec votre main ! Idéal pour la motricité."
+    },
+    "arithmeticRain": {
+      "title": "Pluie d'Arithmétique",
+      "description": "Résolvez des problèmes de maths en attrapant les bons chiffres."
+    },
+    "bubblePopper": {
+      "title": "Éclate-Bulles",
+      "description": "Éclatez les bulles qui correspondent à la catégorie cible."
+    },
+    "airTracer": {
+      "title": "Traceur d'Air",
+      "description": "Tracez des formes et des lettres dans l'air avec votre main."
+    }
+  },
+  "categories": {
+    "fruits": "Fruits",
+    "animals": "Animaux",
+    "shapes": "Formes"
   },
   "game": {
     "count": "Compte : {{count}}",
@@ -13,7 +42,10 @@
     "whereIsHand": "Où est votre main ?",
     "cameraNeeded": "Caméra nécessaire pour jouer ! Veuillez cliquer sur l'icône de cadenas dans votre navigateur pour l'autoriser.",
     "start_game": "Démarrer le jeu",
-    "play_again": "Rejouer"
+    "play_again": "Rejouer",
+    "wellDone": "BRAVO !",
+    "tapToPlayAgain": "Appuyez pour rejouer",
+    "findCategory": "Trouvez : {{category}}"
   },
   "settings": {
     "title": "Paramètres de l'enseignant",
@@ -22,7 +54,26 @@
     "apple_size": "Taille des pommes",
     "language": "Langue",
     "close_settings": "Fermer les paramètres",
-    "high_contrast": "Contraste élevé"
+    "high_contrast": "Contraste élevé",
+    "targetObject": "Objet cible",
+    "upload": "Télécharger",
+    "quietMode": "Mode silencieux",
+    "visualTrail": "Trace visuelle",
+    "soundVolume": "Volume du son",
+    "roiCalibration": "Calibrage de la portée de la main",
+    "calibrate": "Calibrer",
+    "step_high": "Levez la main au point le plus haut confortable",
+    "step_low": "Baissez la main au point le plus bas confortable",
+    "capture": "Capturer la position",
+    "roiHigh": "Limite supérieure",
+    "roiLow": "Limite inférieure",
+    "roiDescription": "Calibrez l'amplitude de mouvement pour correspondre aux capacités physiques de l'enfant."
+  },
+  "objects": {
+    "apple": "Pomme",
+    "pikachu": "Pikachu",
+    "spider": "Araignée",
+    "star": "Étoile"
   },
   "numbers": {
     "1": "Un",

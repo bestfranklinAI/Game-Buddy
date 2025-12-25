@@ -8,7 +8,7 @@ function cn(...inputs: ClassValue[]) {
 }
 
 interface HandButtonProps {
-  children: React.ReactElement;
+  children: React.ReactElement<{ onClick?: () => void }>;
   onTrigger?: () => void;
   dwellTime?: number; // in milliseconds
   className?: string;
@@ -37,14 +37,17 @@ export const HandButton: React.FC<HandButtonProps> = ({
     }
 
     const rect = containerRef.current.getBoundingClientRect();
+    
+    // Add a small buffer to make it easier to hit
+    const buffer = 10;
     const isInside = 
-      handX >= rect.left && 
-      handX <= rect.right && 
-      handY >= rect.top && 
-      handY <= rect.bottom;
+      handX >= rect.left - buffer && 
+      handX <= rect.right + buffer && 
+      handY >= rect.top - buffer && 
+      handY <= rect.bottom + buffer;
 
     if (isInside !== isInsideRef.current) {
-      console.log('HandButton: isInside changed', isInside, { handX, handY, rect });
+      console.log(`HandButton: ${isInside ? 'ENTERED' : 'EXITED'}`, { handX, handY, rect });
     }
     isInsideRef.current = isInside;
   }, [handX, handY, handActive]);

@@ -1,0 +1,202 @@
+import p5 from 'p5';
+import type { IGameMode, HandData } from './types';
+import i18n from '../../i18n';
+import { useStore } from '../../store/useStore';
+import { getAssetUrl } from '../../utils/db';
+
+// Cache for loaded custom images
+const customImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
+
+/**
+ * Abstract base class for all game modes.
+ * Provides shared utilities and common state.
+ */
+export abstract class BaseGameMode implements IGameMode {
+  abstract readonly id: string;
+
+  /**
+   * Called once when the mode is activated.
+   */
+  abstract setup(p: p5): void;
+
+  /**
+   * Called every frame to update physics and logic.
+   */
+  abstract update(p: p5, handData: HandData): void;
+
+  /**
+   * Called every frame to render to the canvas.
+   */
+  abstract draw(p: p5): void;
+
+  /**
+   * Called when switching away from this mode.
+   */
+  cleanup(_p: p5): void {
+    // Default cleanup: clear arrays, stop sounds, etc.
+  }
+
+  /**
+   * Utility to draw a high-contrast hand cursor.
+   */
+  protected drawHandCursor(p: p5, handData: HandData, size: number = 60) {
+    if (!handData.active) return;
+
+    p.push();
+    p.noFill();
+    p.stroke(250, 204, 21); // Yellow-400
+    p.strokeWeight(4);
+    p.ellipse(handData.x, handData.y, size, size);
+    
+    // Inner dot
+    p.fill(250, 204, 21);
+    p.noStroke();
+    p.ellipse(handData.x, handData.y, 10, 10);
+    p.pop();
+  }
+
+  /**
+   * Utility to draw a "Win" state overlay.
+   */
+  protected drawWinState(p: p5) {
+    p.push();
+    p.fill(0, 0, 0, 150);
+    p.rect(0, 0, p.width, p.height);
+    
+    p.textAlign(p.CENTER, p.CENTER);
+    p.textSize(64);
+    p.fill(255);
+    p.stroke(0);
+    p.strokeWeight(4);
+    p.text(this.t('game.wellDone'), p.width / 2, p.height / 2);
+    
+    p.textSize(32);
+    p.text(this.t('game.tapToPlayAgain'), p.width / 2, p.height / 2 + 80);
+    p.pop();
+  }
+
+  /**
+   * Translation helper.
+   */
+  protected t(key: string): string {
+    return i18n.t(key);
+  }
+
+  /**
+   * Play a simple feedback sound.
+   */
+  protected playFeedback(frequency: number = 440, duration: number = 0.1) {
+    const { quietMode, soundVolume } = useStore.getState();
+    if (quietMode || soundVolume === 0) return;
+
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+      
+      // Scale volume: soundVolume is 0-100, multiply by 0.5 for max gain of 0.5
+      const volume = (soundVolume / 100) * 0.5;
+      gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + duration);
+    } catch (e) {
+      console.warn('Audio feedback failed', e);
+    }
+  }
+
+  /**
+   * Draw a falling object based on the selected object type.
+   */
+  protected drawSelectedObject(p: p5, x: number, y: number, size: number, objectId: string, highContrast: boolean = false) {
+    p.push();
+    p.textAlign(p.CENTER, p.CENTER);
+    p.textSize(size * 0.8);
+
+    // Check if it's a custom object
+    if (objectId.startsWith('custom-')) {
+      const cached = customImageCache.get(objectId);
+      
+      if (cached === 'loading') {
+        // Still loading, draw placeholder
+        this.drawDefaultApple(p, x, y, size, highContrast);
+      } else if (cached instanceof p5.Image) {
+        // Draw the custom image
+        p.imageMode(p.CENTER);
+        p.image(cached, x, y, size, size);
+      } else if (cached === null) {
+        // Failed to load, draw default
+        this.drawDefaultApple(p, x, y, size, highContrast);
+      } else {
+        // Not loaded yet, start loading
+        customImageCache.set(objectId, 'loading');
+        this.loadCustomImage(p, objectId);
+        this.drawDefaultApple(p, x, y, size, highContrast);
+      }
+    } else {
+      // Default objects
+      switch (objectId) {
+        case 'apple':
+          p.text('🍎', x, y);
+          break;
+        case 'pikachu':
+          p.text('⚡', x, y);
+          break;
+        case 'spider':
+          p.text('🕷️', x, y);
+          break;
+        case 'star':
+          p.text('⭐', x, y);
+          break;
+        default:
+          this.drawDefaultApple(p, x, y, size, highContrast);
+          break;
+      }
+    }
+    p.pop();
+  }
+
+  /**
+   * Draw the default apple shape.
+   */
+  private drawDefaultApple(p: p5, x: number, y: number, size: number, highContrast: boolean) {
+    p.noStroke();
+    p.fill(highContrast ? '#EF4444' : '#F87171');
+    p.ellipse(x, y, size, size * 0.9);
+    // Draw stem
+    p.fill('#78350F');
+    p.rect(x - 2, y - size / 2 - 5, 4, 10);
+    // Draw leaf
+    p.fill('#22C55E');
+    p.ellipse(x + 5, y - size / 2 - 5, 10, 5);
+  }
+
+  /**
+   * Load a custom image from IndexedDB.
+   */
+  private async loadCustomImage(p: p5, objectId: string) {
+    try {
+      const url = await getAssetUrl(objectId);
+      if (url) {
+        p.loadImage(url, (img) => {
+          customImageCache.set(objectId, img);
+        }, () => {
+          console.warn('Failed to load custom image:', objectId);
+          customImageCache.set(objectId, null);
+        });
+      } else {
+        customImageCache.set(objectId, null);
+      }
+    } catch (e) {
+      console.warn('Error loading custom image:', e);
+      customImageCache.set(objectId, null);
+    }
+  }
+}

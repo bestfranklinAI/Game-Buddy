@@ -5,7 +5,36 @@
     "loading": "Loading...",
     "hooray": "Hooray!",
     "settings": "Settings",
-    "close": "Close"
+    "close": "Close",
+    "home": "Home"
+  },
+  "catalog": {
+    "subtitle": "Fun and accessible games for everyone. Choose a game to start playing!",
+    "playNow": "Play Now",
+    "footer": "Empowering children through play"
+  },
+  "games": {
+    "appleCatcher": {
+      "title": "Catcher",
+      "description": "Catch the falling apples with your hand! Great for motor skills."
+    },
+    "arithmeticRain": {
+      "title": "Arithmetic Rain",
+      "description": "Solve math problems by catching the correct numbers."
+    },
+    "bubblePopper": {
+      "title": "Bubble Popper",
+      "description": "Pop bubbles that match the target category."
+    },
+    "airTracer": {
+      "title": "Air Tracer",
+      "description": "Trace shapes and letters in the air with your hand."
+    }
+  },
+  "categories": {
+    "fruits": "Fruits",
+    "animals": "Animals",
+    "shapes": "Shapes"
   },
   "game": {
     "count": "Count: {{count}}",
@@ -13,7 +42,10 @@
     "whereIsHand": "Where is your hand?",
     "cameraNeeded": "Camera needed to play! Please click the lock icon in your browser to allow.",
     "start_game": "Start Game",
-    "play_again": "Play Again"
+    "play_again": "Play Again",
+    "wellDone": "WELL DONE!",
+    "tapToPlayAgain": "Tap to play again",
+    "findCategory": "Find: {{category}}"
   },
   "settings": {
     "title": "Teacher Settings",
@@ -22,7 +54,26 @@
     "apple_size": "Apple Size",
     "language": "Language",
     "close_settings": "Close Settings",
-    "high_contrast": "High Contrast"
+    "high_contrast": "High Contrast",
+    "targetObject": "Target Object",
+    "upload": "Upload",
+    "quietMode": "Quiet Mode",
+    "visualTrail": "Visual Trail",
+    "soundVolume": "Sound Volume",
+    "roiCalibration": "Hand Range Calibration",
+    "calibrate": "Calibrate",
+    "step_high": "Raise hand to highest comfortable point",
+    "step_low": "Lower hand to lowest comfortable point",
+    "capture": "Capture Position",
+    "roiHigh": "Top Bound",
+    "roiLow": "Bottom Bound",
+    "roiDescription": "Calibrate the range of motion to match the child's physical ability."
+  },
+  "objects": {
+    "apple": "Apple",
+    "pikachu": "Pikachu",
+    "spider": "Spider",
+    "star": "Star"
   },
   "numbers": {
     "1": "One",
