@@ -1,0 +1,34 @@
+{
+  "common": {
+    "start": "Start",
+    "playAgain": "Play Again",
+    "loading": "Loading...",
+    "hooray": "Hooray!"
+  },
+  "game": {
+    "count": "Count: {{count}}",
+    "target": "Target: {{target}}",
+    "whereIsHand": "Where is your hand?",
+    "cameraNeeded": "Camera needed to play! Please click the lock icon in your browser to allow."
+  },
+  "settings": {
+    "title": "Teacher Settings",
+    "gravity": "Apple Speed",
+    "handSize": "Hand Sensitivity",
+    "appleSize": "Apple Size",
+    "language": "Language",
+    "close": "Close"
+  },
+  "numbers": {
+    "1": "One",
+    "2": "Two",
+    "3": "Three",
+    "4": "Four",
+    "5": "Five",
+    "6": "Six",
+    "7": "Seven",
+    "8": "Eight",
+    "9": "Nine",
+    "10": "Ten"
+  }
+}
