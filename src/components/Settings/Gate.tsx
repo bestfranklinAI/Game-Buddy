@@ -19,7 +19,7 @@ export const Gate: React.FC<GateProps> = ({ onOpen }) => {
 
   const isTouchRef = useRef(false);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  const handleTouchStart = () => {
     isTouchRef.current = true;
     console.log('Gate: Touch start, starting timer');
     

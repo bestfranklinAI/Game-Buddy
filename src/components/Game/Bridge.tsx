@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import p5 from 'p5';
-import { useStore } from '../../store/useStore';
 
 interface BridgeProps {
   sketch: (p: p5) => void;

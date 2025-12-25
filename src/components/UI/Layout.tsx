@@ -6,13 +6,10 @@ import { Gate } from '../Settings/Gate';
 import { Controls } from '../Settings/Controls';
 import { Home } from './Catalog/Home';
 import { useStore } from '../../store/useStore';
-import { CameraOff, Hand } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 export const Layout: React.FC = () => {
-  const { t } = useTranslation();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const { status, activeGameId } = useStore();
+  const { activeGameId } = useStore();
 
   return (
     <div className="relative w-screen h-screen bg-black overflow-hidden">
