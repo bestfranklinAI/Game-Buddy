@@ -1,45 +1,70 @@
 import React from 'react';
 import { useStore } from '../../store/useStore';
-import { Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw, Hand } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { HandButton } from './HandButton';
 
 export const HUD: React.FC = () => {
   const { t } = useTranslation();
-  const { status, currentCount, targetCount, setStatus, resetGame } = useStore();
+  const { status, currentCount, targetCount, setStatus, resetGame, handActive, handX, handY } = useStore();
 
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-8">
-      {/* Top Bar: Score */}
-      <div className="w-full flex justify-center">
+      {/* Top Bar: Score & Hand Status */}
+      <div className="w-full flex justify-between items-start">
+        <div className="w-24" /> {/* Spacer */}
+        
         <div className="bg-white/90 border-4 border-sen-green px-8 py-4 rounded-2xl shadow-xl">
           <span className="text-4xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
         </div>
+
+        <div className={`transition-opacity duration-300 ${handActive ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="bg-sen-yellow border-4 border-black p-3 rounded-full shadow-lg">
+            <Hand size={32} className="text-black" />
+          </div>
+        </div>
       </div>
+
+      {/* Debug Hand Position (React side) */}
+      {handActive && (
+        <div 
+          className="fixed w-4 h-4 bg-red-500 rounded-full pointer-events-none z-[100] border-2 border-white shadow-lg"
+          style={{ 
+            left: handX, 
+            top: handY,
+            transform: 'translate(-50%, -50%)'
+          }}
+        />
+      )}
 
       {/* Center: Action Buttons */}
       <div className="flex-1 flex items-center justify-center pointer-events-auto">
         {status === 'idle' && (
-          <button
-            onClick={() => setStatus('playing')}
-            className="btn-touch bg-sen-green text-white flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95"
-            aria-label={t('start_game')}
-          >
-            <Play size={48} fill="currentColor" />
-            <span className="text-4xl font-bold uppercase tracking-wider">{t('start')}</span>
-          </button>
+          <HandButton>
+            <button
+              onClick={() => setStatus('playing')}
+              className="btn-touch bg-sen-green text-white flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95"
+              aria-label={t('game.start_game')}
+            >
+              <Play size={48} fill="currentColor" />
+              <span className="text-4xl font-bold uppercase tracking-wider">{t('common.start')}</span>
+            </button>
+          </HandButton>
         )}
 
         {status === 'won' && (
-          <button
-            onClick={resetGame}
-            className="btn-touch bg-sen-yellow text-black flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-4 border-black"
-            aria-label={t('play_again')}
-          >
-            <RotateCcw size={48} />
-            <span className="text-4xl font-bold uppercase tracking-wider">{t('play_again')}</span>
-          </button>
+          <HandButton>
+            <button
+              onClick={resetGame}
+              className="btn-touch bg-sen-yellow text-black flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-4 border-black"
+              aria-label={t('game.play_again')}
+            >
+              <RotateCcw size={48} />
+              <span className="text-4xl font-bold uppercase tracking-wider">{t('common.playAgain')}</span>
+            </button>
+          </HandButton>
         )}
       </div>
 
