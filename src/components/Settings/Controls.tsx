@@ -12,7 +12,6 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
   const {
     appleSpeed, setAppleSpeed,
     appleSize, setAppleSize,
-    targetCount, setTargetCount,
     language, setLanguage,
     highContrast, setHighContrast
   } = useStore();
@@ -26,11 +25,11 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-8 border-8 border-sen-green">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-4xl font-bold text-sen-green font-nunito">{t('settings')}</h2>
+          <h2 className="text-4xl font-bold text-sen-green font-nunito">{t('settings.title')}</h2>
           <button
             onClick={onClose}
             className="btn-touch bg-slate-100 p-4 rounded-full hover:bg-slate-200 transition-colors"
-            aria-label={t('close_settings')}
+            aria-label={t('settings.close_settings')}
           >
             <X size={32} />
           </button>
@@ -39,7 +38,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
         <div className="space-y-8">
           {/* Apple Speed */}
           <div className="space-y-4">
-            <label className="text-2xl font-bold block">{t('apple_speed')}: {appleSpeed}</label>
+            <label className="text-2xl font-bold block">{t('settings.apple_speed')}: {appleSpeed}</label>
             <input
               type="range"
               min="1"
@@ -52,7 +51,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
 
           {/* Apple Size */}
           <div className="space-y-4">
-            <label className="text-2xl font-bold block">{t('apple_size')}: {appleSize}px</label>
+            <label className="text-2xl font-bold block">{t('settings.apple_size')}: {appleSize}px</label>
             <input
               type="range"
               min="40"
@@ -64,22 +63,9 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
             />
           </div>
 
-          {/* Target Count */}
-          <div className="space-y-4">
-            <label className="text-2xl font-bold block">{t('target_count')}: {targetCount}</label>
-            <input
-              type="range"
-              min="1"
-              max="20"
-              value={targetCount}
-              onChange={(e) => setTargetCount(parseInt(e.target.value))}
-              className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
-            />
-          </div>
-
           {/* Language */}
           <div className="space-y-4">
-            <label className="text-2xl font-bold block">{t('language')}</label>
+            <label className="text-2xl font-bold block">{t('settings.language')}</label>
             <div className="flex gap-4">
               {['en', 'fr', 'zh'].map((lang) => (
                 <button
@@ -99,7 +85,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
 
           {/* High Contrast Toggle */}
           <div className="flex items-center justify-between py-4 border-t border-slate-100">
-            <label className="text-2xl font-bold">{t('high_contrast')}</label>
+            <label className="text-2xl font-bold">{t('settings.high_contrast')}</label>
             <button
               onClick={() => setHighContrast(!highContrast)}
               className={`w-20 h-10 rounded-full transition-colors relative ${
@@ -118,7 +104,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
           className="w-full mt-8 bg-sen-green text-white py-6 rounded-2xl text-3xl font-bold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-4"
         >
           <Check size={32} />
-          {t('save_and_close')}
+          {t('common.close')}
         </button>
       </div>
     </div>

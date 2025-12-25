@@ -1,6 +1,7 @@
 import p5 from 'p5';
 import { useStore } from '../../store/useStore';
 import { VisionEngine, type HandData } from './VisionEngine';
+import i18next from 'i18next';
 
 /**
  * The main p5.js sketch for the Apple Catcher game.
@@ -239,7 +240,10 @@ export const sketch = (p: p5) => {
     }
 
     // Sync with store
-    const { status, incrementCount, targetCount, currentCount, setStatus } = useStore.getState();
+    const { status, incrementCount, targetCount, currentCount, setStatus, setHandData } = useStore.getState();
+
+    // Sync hand data to store for UI interaction
+    setHandData(handData.x, handData.y, handData.active);
 
     // Only play if game is active
     if (status === 'playing') {
@@ -361,7 +365,7 @@ export const sketch = (p: p5) => {
         p.textAlign(p.CENTER, p.CENTER);
         p.textSize(32);
         p.fill(255, 255, 255, 200);
-        p.text("Where is your hand?", p.width / 2, p.height / 2 + 60);
+        p.text(i18next.t('game.whereIsHand'), p.width / 2, p.height / 2 + 60);
         p.pop();
       }
     }

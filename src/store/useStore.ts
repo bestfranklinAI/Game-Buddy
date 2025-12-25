@@ -18,6 +18,9 @@ interface GameState {
   currentCount: number;
   targetCount: number;
   lastCatchTime: number;
+  handX: number;
+  handY: number;
+  handActive: boolean;
 }
 
 interface AppStore extends AppSettings, GameState {
@@ -35,6 +38,7 @@ interface AppStore extends AppSettings, GameState {
   incrementCount: () => void;
   resetGame: () => void;
   setTargetCount: (count: number) => void;
+  setHandData: (x: number, y: number, active: boolean) => void;
 }
 
 export const useStore = create<AppStore>()(
@@ -54,6 +58,9 @@ export const useStore = create<AppStore>()(
       currentCount: 0,
       targetCount: 5,
       lastCatchTime: 0,
+      handX: 0,
+      handY: 0,
+      handActive: false,
 
       // Settings Actions
       setHighContrast: (highContrast) => set({ highContrast }),
@@ -65,7 +72,13 @@ export const useStore = create<AppStore>()(
       setLanguage: (language) => set({ language }),
 
       // Game Actions
-      setStatus: (status) => set({ status }),
+      setStatus: (status) => set((state) => {
+        const newState: Partial<AppStore> = { status };
+        if (state.status === 'idle' && status === 'playing') {
+          newState.targetCount = Math.floor(Math.random() * 20) + 1;
+        }
+        return newState;
+      }),
       incrementCount: () => set((state) => ({ 
         currentCount: state.currentCount + 1,
         lastCatchTime: Date.now()
@@ -73,9 +86,11 @@ export const useStore = create<AppStore>()(
       resetGame: () => set({ 
         currentCount: 0, 
         status: 'playing',
-        lastCatchTime: 0 
+        lastCatchTime: 0,
+        targetCount: Math.floor(Math.random() * 20) + 1
       }),
       setTargetCount: (targetCount) => set({ targetCount }),
+      setHandData: (handX, handY, handActive) => set({ handX, handY, handActive }),
     }),
     {
       name: 'sen-apple-catcher-storage',
