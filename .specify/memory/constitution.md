@@ -1,50 +1,64 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: [CONSTITUTION_VERSION] → 1.0.0
+- List of modified principles:
+    - [PRINCIPLE_1_NAME] → I. Accessibility First, Fun Always
+    - [PRINCIPLE_2_NAME] → II. Zero Barrier
+    - [PRINCIPLE_3_NAME] → III. Teacher Empowered
+    - [PRINCIPLE_4_NAME] → IV. High Contrast & Clarity
+    - [PRINCIPLE_5_NAME] → V. The "Fat Finger" Rule & Forgiveness
+- Added sections:
+    - Technology Stack & Architecture
+    - Coding & Quality Standards
+- Removed sections: None
+- Templates requiring updates:
+    - .specify/templates/plan-template.md (✅ updated)
+    - .specify/templates/spec-template.md (✅ updated)
+    - .specify/templates/tasks-template.md (✅ updated)
+    - README.md (✅ updated)
+- Follow-up TODOs: None
+-->
+
+# SEN Apple Counting Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Accessibility First, Fun Always
+Every design decision must prioritize clarity, forgiveness, and sensory regulation. The user interface must never punish the user; it should only encourage.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Zero Barrier
+No login, no setup, no internet dependency after loading. It must work on an old iPad just as well as a new laptop.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Teacher Empowered
+Teachers are the bridge. Give them total control over the difficulty and sensory inputs to match their specific student's needs.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. High Contrast & Clarity
+Use a limited color palette. Primary actions (like "Start") should be Green; Stop/Cancel should be Red. Avoid subtle gradients. Always pair text with icons.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. The "Fat Finger" Rule & Forgiveness
+All clickable buttons must have a minimum touch target of 60x60 pixels. Margins between buttons must be substantial to prevent accidental clicks. There is no "Game Over." Positive reinforcement only (sounds/visuals) when they succeed.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technology Stack & Architecture
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Framework**: Vite + React (SWC).
+- **Language**: TypeScript (Strict Mode enabled).
+- **Game Logic**: p5.js (Canvas rendering) + ml5.js (Vision).
+- **State & Persistence**: Zustand (with Persist middleware for LocalStorage).
+- **Styling**: Tailwind CSS.
+- **Internationalization**: i18next (react-i18next).
+- **Hosting**: GitHub Pages.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Coding & Quality Standards
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- **No Magic Numbers**: Never write hardcoded values in the game code. Always use the `settings` object (e.g., `settings.appleSpeed`).
+- **Component Structure**: Separate the "Game Canvas" from the "UI Overlay" and "Settings".
+- **Performance**: Maintain 30+ FPS on low-end devices. Auto-reduce resolution if FPS drops.
+- **Testing**: Physical usability testing for "Teacher Gate" and accessibility audits (Lighthouse 100/100).
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- **Amendments**: All changes to this constitution require a version bump and documentation in the Sync Impact Report.
+- **CI/CD**: GitHub Actions for automated builds, TypeScript checks, and deployment to GitHub Pages.
+- **i18n Strategy**: Use nested keys in `src/locales/`. Fallback to English. Dynamic language list generation in Settings.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-12-25 | **Last Amended**: 2025-12-25

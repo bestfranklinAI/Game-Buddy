@@ -1,0 +1,34 @@
+{
+  "common": {
+    "start": "Démarrer",
+    "playAgain": "Rejouer",
+    "loading": "Chargement...",
+    "hooray": "Hourra !"
+  },
+  "game": {
+    "count": "Compte : {{count}}",
+    "target": "Objectif : {{target}}",
+    "whereIsHand": "Où est votre main ?",
+    "cameraNeeded": "Caméra nécessaire pour jouer ! Veuillez cliquer sur l'icône de cadenas dans votre navigateur pour l'autoriser."
+  },
+  "settings": {
+    "title": "Paramètres de l'enseignant",
+    "gravity": "Vitesse des pommes",
+    "handSize": "Sensibilité de la main",
+    "appleSize": "Taille des pommes",
+    "language": "Langue",
+    "close": "Fermer"
+  },
+  "numbers": {
+    "1": "Un",
+    "2": "Deux",
+    "3": "Trois",
+    "4": "Quatre",
+    "5": "Cinq",
+    "6": "Six",
+    "7": "Sept",
+    "8": "Huit",
+    "9": "Neuf",
+    "10": "Dix"
+  }
+}

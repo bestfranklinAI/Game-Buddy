@@ -150,6 +150,9 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
+- [ ] TXXX [P] Run Lighthouse Accessibility audit (Target: 100/100)
+- [ ] TXXX [P] Verify "Fat Finger" touch targets (60x60px)
+- [ ] TXXX [P] Test "Teacher Gate" interaction physically
 - [ ] TXXX [P] Documentation updates in docs/
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories

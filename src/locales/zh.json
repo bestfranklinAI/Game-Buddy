@@ -1,0 +1,34 @@
+{
+  "common": {
+    "start": "開始",
+    "playAgain": "再玩一次",
+    "loading": "載入中...",
+    "hooray": "萬歲！"
+  },
+  "game": {
+    "count": "計數：{{count}}",
+    "target": "目標：{{target}}",
+    "whereIsHand": "你的手在哪裡？",
+    "cameraNeeded": "需要相機才能玩！請點擊瀏覽器中的鎖定圖標以允許。"
+  },
+  "settings": {
+    "title": "教師設定",
+    "gravity": "蘋果速度",
+    "handSize": "手部靈敏度",
+    "appleSize": "蘋果大小",
+    "language": "語言",
+    "close": "關閉"
+  },
+  "numbers": {
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六",
+    "7": "七",
+    "8": "八",
+    "9": "九",
+    "10": "十"
+  }
+}

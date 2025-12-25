@@ -1,11 +1,33 @@
-# React + TypeScript + Vite
+# SEN Apple Counting
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Core Mission**: "Accessibility First, Fun Always."
 
-Currently, two official plugins are available:
+A SEN-focused web application for counting apples, designed for clarity, forgiveness, and sensory regulation.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Core Principles
+
+1. **Accessibility First**: Prioritize clarity and sensory regulation.
+2. **Zero Barrier**: No login, works offline, supports old devices.
+3. **Teacher Empowered**: Total control over difficulty and sensory inputs.
+4. **High Contrast & Clarity**: Limited palette, text + icons.
+5. **Forgiveness**: No "Game Over", positive reinforcement only.
+
+## Tech Stack
+
+- **Framework**: Vite + React (SWC)
+- **Language**: TypeScript
+- **Game Logic**: p5.js + ml5.js (Vision)
+- **State**: Zustand + LocalStorage
+- **Styling**: Tailwind CSS
+- **i18n**: i18next
+- **Hosting**: GitHub Pages
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
 
 ## React Compiler
 

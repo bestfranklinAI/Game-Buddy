@@ -31,7 +31,11 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Accessibility First**: Does this feature prioritize clarity and sensory regulation?
+- [ ] **Zero Barrier**: Does it work offline and on low-end devices?
+- [ ] **Teacher Empowered**: Are there controls for difficulty and sensory inputs?
+- [ ] **Fat Finger Rule**: Are touch targets at least 60x60px?
+- [ ] **No Magic Numbers**: Are all parameters configurable via the settings object?
 
 ## Project Structure
 

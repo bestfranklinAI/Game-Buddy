@@ -102,10 +102,11 @@
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
+### Accessibility & SEN Considerations
+
+- **Visuals**: High contrast, dyslexia-friendly fonts, text paired with icons.
+- **Interactions**: 60x60px touch targets, no "Game Over", positive reinforcement.
+- **Teacher Controls**: Simple "gate" for settings, adjustable difficulty/sensory inputs.
 
 ### Measurable Outcomes
 
