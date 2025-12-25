@@ -117,18 +117,18 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
           {/* Language */}
           <div className="space-y-4">
             <label className="text-2xl font-bold block">{t('settings.language')}</label>
-            <div className="flex gap-4">
-              {['en', 'fr', 'zh'].map((lang) => (
+            <div className="flex flex-wrap gap-4">
+              {['en', 'fr', 'zh', 'zh-CN', 'hi'].map((lang) => (
                 <button
                   key={lang}
                   onClick={() => handleLanguageChange(lang)}
-                  className={`flex-1 py-4 rounded-xl text-xl font-bold border-4 transition-all ${
+                  className={`flex-1 min-w-[80px] py-4 rounded-xl text-xl font-bold border-4 transition-all ${
                     language === lang 
                       ? 'bg-sen-green text-white border-sen-green' 
                       : 'bg-white text-slate-600 border-slate-200 hover:border-sen-green'
                   }`}
                 >
-                  {lang.toUpperCase()}
+                  {lang === 'zh-CN' ? '简' : lang.toUpperCase()}
                 </button>
               ))}
             </div>

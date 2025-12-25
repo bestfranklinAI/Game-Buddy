@@ -1,0 +1,90 @@
+{
+  "common": {
+    "start": "开始",
+    "playAgain": "再玩一次",
+    "loading": "加载中...",
+    "hooray": "万岁！",
+    "settings": "设置",
+    "close": "关闭",
+    "home": "首页"
+  },
+  "catalog": {
+    "subtitle": "有趣且无障碍的游戏。选择一个游戏开始玩吧！",
+    "playNow": "立即开始",
+    "footer": "通过游戏赋予孩子力量"
+  },
+  "games": {
+    "appleCatcher": {
+      "title": "接苹果",
+      "description": "用手接住掉落的苹果！锻炼运动技能。"
+    },
+    "arithmeticRain": {
+      "title": "算术雨",
+      "description": "通过接住正确的数字来解决数学问题。"
+    },
+    "bubblePopper": {
+      "title": "泡泡大作战",
+      "description": "戳破符合目标类别的泡泡。"
+    },
+    "airTracer": {
+      "title": "空中描红",
+      "description": "用手在空中描绘形状和字母。"
+    }
+  },
+  "categories": {
+    "fruits": "水果",
+    "animals": "动物",
+    "shapes": "形状"
+  },
+  "game": {
+    "count": "计数：{{count}}",
+    "target": "目标：{{target}}",
+    "whereIsHand": "你的手在哪里？",
+    "cameraNeeded": "需要相机才能玩！请点击浏览器中的锁定图标以允许。",
+    "start_game": "开始游戏",
+    "play_again": "再玩一次",
+    "wellDone": "太棒了！",
+    "tapToPlayAgain": "点击再玩一次",
+    "findCategory": "找出：{{category}}"
+  },
+  "settings": {
+    "title": "教师设置",
+    "apple_speed": "苹果速度",
+    "hand_sensitivity": "手部灵敏度",
+    "apple_size": "苹果大小",
+    "language": "语言",
+    "close_settings": "关闭设置",
+    "high_contrast": "高对比度",
+    "targetObject": "目标物体",
+    "upload": "上传",
+    "quietMode": "安静模式",
+    "visualTrail": "视觉轨迹",
+    "soundVolume": "音量",
+    "roiCalibration": "手部活动范围校准",
+    "calibrate": "开始校准",
+    "step_high": "将手举到最舒服的高点",
+    "step_low": "将手降到最舒服的低点",
+    "capture": "获取位置",
+    "roiHigh": "上限",
+    "roiLow": "下限",
+    "roiDescription": "校准活动范围以匹配孩子的身体能力。"
+  },
+  "objects": {
+    "apple": "苹果",
+    "pikachu": "皮卡丘",
+    "spider": "蜘蛛",
+    "star": "星星"
+  },
+  "numbers": {
+    "1": "一",
+    "2": "二",
+    "3": "三",
+    "4": "四",
+    "5": "五",
+    "6": "六",
+    "7": "七",
+    "8": "八",
+    "9": "九",
+    "10": "十"
+  }
+}

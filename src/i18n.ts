@@ -3,6 +3,8 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 import zh from './locales/zh.json';
+import zhCN from './locales/zh-CN.json';
+import hi from './locales/hi.json';
 
 // Read persisted language from localStorage
 function getPersistedLanguage(): string {
@@ -25,6 +27,8 @@ i18n
       en: { translation: en },
       fr: { translation: fr },
       zh: { translation: zh },
+      'zh-CN': { translation: zhCN },
+      hi: { translation: hi },
     },
     lng: getPersistedLanguage(),
     fallbackLng: 'en',
