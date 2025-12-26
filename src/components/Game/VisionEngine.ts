@@ -22,6 +22,9 @@ export class VisionEngine {
   private smoothedX = 0;
   private smoothedY = 0;
   private lerpFactor = 0.3; // Smoothing factor (0 to 1)
+  
+  // Cache video dimensions once they're properly loaded
+  private videoDimensions: { width: number; height: number } | null = null;
 
   private p: p5;
 
@@ -74,6 +77,15 @@ export class VisionEngine {
               // Safari fix: sometimes play() needs to be called again on loadedmetadata
               videoElt.addEventListener('loadedmetadata', () => {
                 videoElt.play().catch(e => console.error("Video play failed on loadedmetadata", e));
+                
+                // Cache video dimensions once metadata is loaded
+                if (videoElt.videoWidth > 0 && videoElt.videoHeight > 0) {
+                  this.videoDimensions = {
+                    width: videoElt.videoWidth,
+                    height: videoElt.videoHeight
+                  };
+                  console.log(`Video dimensions cached: ${this.videoDimensions.width}x${this.videoDimensions.height}`);
+                }
               });
             }
           }
@@ -230,9 +242,8 @@ export class VisionEngine {
       return { x: 0, y: 0, active: false };
     }
 
-    // Use actual video dimensions for mapping if available
-    const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
-    const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
+    // Use cached video dimensions for accurate mapping
+    const { width: vW, height: vH } = this.getVideoDimensions();
 
     const { x: targetX, y: targetY } = this.mapVideoToCanvas(
       indexFinger.x, 
@@ -353,8 +364,8 @@ export class VisionEngine {
     const midX_video = (thumbTip.x + indexTip.x) / 2;
     const midY_video = (thumbTip.y + indexTip.y) / 2;
 
-    const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
-    const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
+    // Use cached video dimensions for accurate mapping
+    const { width: vW, height: vH } = this.getVideoDimensions();
 
     const { x: targetX, y: targetY } = this.mapVideoToCanvas(
       midX_video, 
@@ -387,6 +398,34 @@ export class VisionEngine {
   }
 
   /**
+   * Gets video dimensions, preferring cached values.
+   * Falls back to reading from video element, and finally to defaults.
+   */
+  private getVideoDimensions(): { width: number; height: number } {
+    // Prefer cached dimensions if available
+    if (this.videoDimensions && this.videoDimensions.width > 0 && this.videoDimensions.height > 0) {
+      return this.videoDimensions;
+    }
+
+    // Try to get current dimensions from video element
+    if (this.video?.elt) {
+      const videoElt = this.video.elt as HTMLVideoElement;
+      const vW = videoElt.videoWidth;
+      const vH = videoElt.videoHeight;
+      
+      if (vW > 0 && vH > 0) {
+        // Cache them for next time
+        this.videoDimensions = { width: vW, height: vH };
+        console.log(`Video dimensions cached on first access: ${vW}x${vH}`);
+        return this.videoDimensions;
+      }
+    }
+
+    // Last resort: return default dimensions
+    return { width: 640, height: 480 };
+  }
+
+  /**
    * Draws the video feed to the canvas using "cover" or "contain" fit logic.
    */
   private hasLoggedDimensions = false;
@@ -394,9 +433,8 @@ export class VisionEngine {
   drawVideo() {
     if (!this.video || !this.video.elt) return;
     
-    const videoElt = this.video.elt as HTMLVideoElement;
-    const vW = videoElt.videoWidth;
-    const vH = videoElt.videoHeight;
+    // Use cached video dimensions for consistency
+    const { width: vW, height: vH } = this.getVideoDimensions();
     
     // If video isn't ready yet, don't draw anything
     if (vW === 0 || vH === 0) return;
