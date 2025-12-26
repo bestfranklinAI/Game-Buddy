@@ -4,6 +4,22 @@ import i18n from '../i18n';
 
 export type GameStatus = 'idle' | 'loading' | 'playing' | 'won' | 'calibrating';
 export type GameModeId = 'apple-catcher' | 'arithmetic-rain' | 'bubble-popper' | 'air-tracer' | 'counting-basket';
+export type LoadingStage = 'idle' | 'camera' | 'model' | 'assets' | 'ready';
+
+export interface VisionProfile {
+  modelComplexity: 0 | 1;
+  minDetectionConfidence: number;
+  minTrackingConfidence: number;
+  maxHands: number;
+  flipped: boolean;
+}
+
+export interface DisplayConfig {
+  isMobile: boolean;
+  orientation: 'landscape' | 'portrait';
+  canvasScale: number;
+  videoFit: 'cover' | 'contain';
+}
 
 interface AppSettings {
   highContrast: boolean;
@@ -34,6 +50,10 @@ interface GameState {
   handActive: boolean;
   currentQuestion: number;
   totalQuestions: number;
+  loadingStage: LoadingStage;
+  loadingProgress: number;
+  loadingError: string | null;
+  displayConfig: DisplayConfig;
 }
 
 interface AppStore extends AppSettings, GameState {
@@ -67,6 +87,10 @@ interface AppStore extends AppSettings, GameState {
   setCurrentQuestion: (val: number) => void;
   setTotalQuestions: (val: number) => void;
   nextQuestion: () => void;
+  setLoadingStage: (stage: LoadingStage) => void;
+  setLoadingProgress: (progress: number) => void;
+  setLoadingError: (error: string | null) => void;
+  setDisplayConfig: (config: Partial<DisplayConfig>) => void;
 }
 
 export const useStore = create<AppStore>()(
@@ -78,7 +102,7 @@ export const useStore = create<AppStore>()(
       appleSpeed: 5,
       handSensitivity: 50,
       appleSize: 100,
-      soundVolume: 50,
+      soundVolume: 100,
       language: 'en',
       quietMode: false,
       visualTrail: true,
@@ -100,6 +124,15 @@ export const useStore = create<AppStore>()(
       handActive: false,
       currentQuestion: 1,
       totalQuestions: 10,
+      loadingStage: 'idle',
+      loadingProgress: 0,
+      loadingError: null,
+      displayConfig: {
+        isMobile: false,
+        orientation: 'landscape',
+        canvasScale: 1,
+        videoFit: 'cover'
+      },
 
       // Settings Actions
       setHighContrast: (highContrast) => set({ highContrast }),
@@ -172,6 +205,12 @@ export const useStore = create<AppStore>()(
         currentQuestion: state.currentQuestion + 1,
         currentCount: 0,
         targetCount: Math.floor(Math.random() * (15 - 5 + 1)) + 5
+      })),
+      setLoadingStage: (loadingStage) => set({ loadingStage }),
+      setLoadingProgress: (loadingProgress) => set({ loadingProgress }),
+      setLoadingError: (loadingError) => set({ loadingError }),
+      setDisplayConfig: (config) => set((state) => ({
+        displayConfig: { ...state.displayConfig, ...config }
       })),
     }),
     {

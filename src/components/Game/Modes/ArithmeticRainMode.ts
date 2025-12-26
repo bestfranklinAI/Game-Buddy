@@ -29,6 +29,7 @@ export class ArithmeticRainMode extends BaseGameMode {
     // Check win condition
     if (currentCount >= targetCount) {
       setStatus('won');
+      this.speak(this.t('game.wellDone'));
       return;
     }
 
@@ -53,12 +54,14 @@ export class ArithmeticRainMode extends BaseGameMode {
           const caughtValue = parseInt(num.getLabel());
           if (caughtValue === this.currentProblem.answer) {
             incrementCount();
+            this.speak(this.t('game.correct'));
             this.playFeedback(880, 0.2); // High pitch for correct
             this.generateProblem();
             // Clear other numbers to avoid confusion
             this.numbers = [];
             break; // Exit loop since we cleared the array
           } else {
+            this.speak(this.t('game.tryAgain'));
             this.playFeedback(220, 0.1); // Low pitch for wrong
             this.numbers.splice(i, 1);
           }
@@ -100,6 +103,7 @@ export class ArithmeticRainMode extends BaseGameMode {
       text: `${a} + ${b} = ?`,
       answer: a + b
     };
+    this.speak(this.currentProblem.text.replace('?', ''));
   }
 
   private spawnNumber(p: p5, size: number, speed: number): void {

@@ -82,6 +82,20 @@
     "star": "星星",
     "basket": "篮子"
   },
+  "game": {
+    "wellDone": "太棒了！",
+    "tapToPlayAgain": "点击再玩一次",
+    "putObjectsInBasket": "请将 {{count}} 个物体放入篮子",
+    "correct": "正确！",
+    "tryAgain": "再试一次",
+    "questionProgress": "第 {{current}} 题，共 {{total}} 题",
+    "objectsInBasket": "篮子里有 {{count}} / {{target}} 个"
+  },
+  "shapes": {
+    "circle": "圆形",
+    "square": "正方形",
+    "triangle": "三角形"
+  },
   "numbers": {
     "1": "一",
     "2": "二",

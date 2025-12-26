@@ -6,6 +6,7 @@ import { Gate } from '../Settings/Gate';
 import { Controls } from '../Settings/Controls';
 import { Home } from './Catalog/Home';
 import { useStore } from '../../store/useStore';
+import { LoadingOverlay } from './LoadingOverlay';
 
 export const Layout: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -20,6 +21,9 @@ export const Layout: React.FC = () => {
 
           {/* UI Overlay */}
           <HUD />
+          
+          {/* Loading Overlay */}
+          <LoadingOverlay />
         </>
       ) : (
         <Home />

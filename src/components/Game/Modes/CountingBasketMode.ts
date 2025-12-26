@@ -27,6 +27,10 @@ export class CountingBasketMode extends BaseGameMode {
     };
 
     this.spawnObjects(p);
+
+    // Read question aloud
+    const { targetCount } = useStore.getState();
+    this.speak(this.t('game.putObjectsInBasket', { count: targetCount }));
   }
 
   private spawnObjects(p: p5) {
@@ -53,11 +57,7 @@ export class CountingBasketMode extends BaseGameMode {
       pinchThreshold, 
       grabRadius, 
       incrementCount, 
-      currentCount, 
-      targetCount, 
       setStatus,
-      currentQuestion,
-      totalQuestions,
       nextQuestion
     } = useStore.getState();
 
@@ -92,7 +92,6 @@ export class CountingBasketMode extends BaseGameMode {
           // Align nicely in the basket (grid-like layout)
           const padding = 40;
           const availableW = this.basketBounds.w - padding * 2;
-          const availableH = this.basketBounds.h - padding * 2;
           const cols = 3;
           const col = (useStore.getState().currentCount) % cols;
           const row = Math.floor((useStore.getState().currentCount) / cols);
@@ -101,6 +100,7 @@ export class CountingBasketMode extends BaseGameMode {
           obj.y = this.basketBounds.y + this.basketBounds.h - padding - (row * 60);
           
           incrementCount();
+          this.speak(useStore.getState().currentCount.toString());
           this.playSuccessSound(p);
         } else {
           obj.reset();
@@ -117,6 +117,7 @@ export class CountingBasketMode extends BaseGameMode {
       if (this.completionTimer >= this.completionDelay) {
         if (freshState.currentQuestion >= freshState.totalQuestions) {
           setStatus('won');
+          this.speak(this.t('game.wellDone'));
           this.playFeedback(880, 0.3);
           this.spawnConfetti(p);
         } else {
@@ -124,6 +125,10 @@ export class CountingBasketMode extends BaseGameMode {
           this.spawnObjects(p);
           this.completionTimer = 0;
           this.playQuestionCompleteSound();
+          
+          // Read next question
+          const nextTarget = useStore.getState().targetCount;
+          this.speak(this.t('game.putObjectsInBasket', { count: nextTarget }));
         }
       }
     } else {
@@ -184,7 +189,7 @@ export class CountingBasketMode extends BaseGameMode {
   }
 
   draw(p: p5) {
-    const { highContrast, status, currentCount, targetCount, currentQuestion, totalQuestions, selectedObjectId } = useStore.getState();
+    const { highContrast, status, selectedObjectId } = useStore.getState();
 
     // Draw Basket
     p.push();
@@ -224,23 +229,6 @@ export class CountingBasketMode extends BaseGameMode {
       if (p.drawingContext) (p.drawingContext as any).globalAlpha = 1.0;
       p.pop();
     }
-
-    // Draw HUD info (Question progress)
-    p.push();
-    p.textAlign(p.LEFT, p.TOP);
-    p.textSize(32);
-    p.fill(255);
-    p.stroke(0);
-    p.strokeWeight(4);
-    p.text(
-      this.t('game.questionProgress', { current: currentQuestion, total: totalQuestions }),
-      20, 20
-    );
-    p.text(
-      this.t('game.objectsInBasket', { count: currentCount, target: targetCount }),
-      20, 60
-    );
-    p.pop();
 
     if (status === 'won') {
       this.drawWinState(p);

@@ -43,11 +43,13 @@ export const sketch = (p: p5) => {
     gameManager = new GameManager(p);
 
     // Subscribe to store changes to switch modes
-    useStore.subscribe((state, prevState) => {
+    useStore.subscribe(async (state, prevState) => {
       if (state.activeGameId !== prevState.activeGameId && state.activeGameId) {
         const ModeClass = modeRegistry[state.activeGameId];
         if (ModeClass) {
-          gameManager.switchMode(new ModeClass());
+          useStore.getState().setStatus('loading');
+          await gameManager.switchMode(new ModeClass());
+          useStore.getState().setStatus('playing');
         }
       }
     });
@@ -55,8 +57,19 @@ export const sketch = (p: p5) => {
     // Initial mode setup if already set in store
     const initialModeId = useStore.getState().activeGameId;
     if (initialModeId && modeRegistry[initialModeId]) {
-      gameManager.switchMode(new modeRegistry[initialModeId]());
+      await gameManager.switchMode(new modeRegistry[initialModeId]());
     }
+
+    // Signal ready
+    useStore.getState().setStatus('playing');
+  };
+
+  let resizeTimeout: any;
+  p.windowResized = () => {
+    if (resizeTimeout) clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      p.resizeCanvas(p.windowWidth, p.windowHeight);
+    }, 250);
   };
 
   let noHandTimer = 0;

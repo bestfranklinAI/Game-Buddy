@@ -29,6 +29,7 @@ export class AppleCatcherMode extends BaseGameMode {
     // Check win condition
     if (currentCount >= targetCount) {
       setStatus('won');
+      this.speak(this.t('game.wellDone'));
       this.playFeedback(880, 0.3); // Success sound
       return;
     }
@@ -48,6 +49,7 @@ export class AppleCatcherMode extends BaseGameMode {
       // Collision check
       if (handData.active && obj.checkCollision(handData.x, handData.y, handSensitivity)) {
         incrementCount();
+        this.speak(useStore.getState().currentCount.toString());
         this.playFeedback(440 + (currentCount * 20), 0.1); // Pitch increases with count
         this.objects.splice(i, 1);
         continue;
