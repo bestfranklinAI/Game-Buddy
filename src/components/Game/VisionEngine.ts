@@ -183,6 +183,67 @@ export class VisionEngine {
   }
 
   /**
+   * Returns pinch data including mapped midpoint and raw distance between thumb and index finger.
+   */
+  getPinchData(
+    drawX?: number, 
+    drawY?: number, 
+    drawW?: number, 
+    drawH?: number
+  ): { x: number, y: number, active: boolean, distance: number } {
+    const dX = drawX ?? 0;
+    const dY = drawY ?? 0;
+    const dW = drawW ?? this.p.width;
+    const dH = drawH ?? this.p.height;
+
+    if (!this.isModelLoaded || !this.predictions || this.predictions.length === 0) {
+      return { x: 0, y: 0, active: false, distance: 1000 };
+    }
+
+    const hand = this.predictions[0];
+    let thumbTip = null;
+    let indexTip = null;
+
+    if (hand.keypoints) {
+      thumbTip = hand.keypoints[4];
+      indexTip = hand.keypoints[8];
+    }
+
+    if (!thumbTip || !indexTip) {
+      return { x: 0, y: 0, active: false, distance: 1000 };
+    }
+
+    // Raw distance in video coordinates
+    const distance = this.p.dist(thumbTip.x, thumbTip.y, indexTip.x, indexTip.y);
+    
+    // Midpoint in video coordinates
+    const midX_video = (thumbTip.x + indexTip.x) / 2;
+    const midY_video = (thumbTip.y + indexTip.y) / 2;
+
+    const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
+    const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
+
+    const videoAspect = vW / vH;
+    const canvasAspect = dW / dH;
+
+    let srcX = 0, srcY = 0, srcW = vW, srcH = vH;
+    if (canvasAspect > videoAspect) {
+      const newSrcH = vW / canvasAspect;
+      srcY = (vH - newSrcH) / 2;
+      srcH = newSrcH;
+    } else {
+      const newSrcW = vH * canvasAspect;
+      srcX = (vW - newSrcW) / 2;
+      srcW = newSrcW;
+    }
+
+    const x = this.p.map(midX_video, srcX, srcX + srcW, dX, dX + dW);
+    const y = this.p.map(midY_video, srcY, srcY + srcH, dY, dY + dH);
+
+    return { x, y, active: true, distance };
+  }
+
+  /**
    * Returns whether the model is loaded.
    */
   isReady(): boolean {

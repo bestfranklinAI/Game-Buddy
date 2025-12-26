@@ -4,6 +4,7 @@ export interface HandData {
   x: number;
   y: number;
   active: boolean;
+  distance?: number;
 }
 
 export interface IGameMode {

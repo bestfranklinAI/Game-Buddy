@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import i18n from '../i18n';
 
 export type GameStatus = 'idle' | 'loading' | 'playing' | 'won' | 'calibrating';
-export type GameModeId = 'apple-catcher' | 'arithmetic-rain' | 'bubble-popper' | 'air-tracer';
+export type GameModeId = 'apple-catcher' | 'arithmetic-rain' | 'bubble-popper' | 'air-tracer' | 'counting-basket';
 
 interface AppSettings {
   highContrast: boolean;
@@ -19,6 +19,8 @@ interface AppSettings {
   roiLow: number;
   selectedObjectId: string;
   customObjects: Array<{ id: string; name: string; type: 'image' }>;
+  pinchThreshold: number;
+  grabRadius: number;
 }
 
 interface GameState {
@@ -30,6 +32,8 @@ interface GameState {
   handX: number;
   handY: number;
   handActive: boolean;
+  currentQuestion: number;
+  totalQuestions: number;
 }
 
 interface AppStore extends AppSettings, GameState {
@@ -49,6 +53,8 @@ interface AppStore extends AppSettings, GameState {
   setSelectedObjectId: (id: string) => void;
   addCustomObject: (obj: { id: string; name: string; type: 'image' }) => void;
   removeCustomObject: (id: string) => void;
+  setPinchThreshold: (val: number) => void;
+  setGrabRadius: (val: number) => void;
 
   // Actions for Game
   setActiveGameId: (id: GameModeId | null) => void;
@@ -58,6 +64,9 @@ interface AppStore extends AppSettings, GameState {
   resetGame: () => void;
   setTargetCount: (count: number) => void;
   setHandData: (x: number, y: number, active: boolean) => void;
+  setCurrentQuestion: (val: number) => void;
+  setTotalQuestions: (val: number) => void;
+  nextQuestion: () => void;
 }
 
 export const useStore = create<AppStore>()(
@@ -77,6 +86,8 @@ export const useStore = create<AppStore>()(
       roiLow: 480,
       selectedObjectId: 'apple',
       customObjects: [],
+      pinchThreshold: 40,
+      grabRadius: 60,
 
       // Default Game State
       status: 'idle',
@@ -87,6 +98,8 @@ export const useStore = create<AppStore>()(
       handX: 0,
       handY: 0,
       handActive: false,
+      currentQuestion: 1,
+      totalQuestions: 10,
 
       // Settings Actions
       setHighContrast: (highContrast) => set({ highContrast }),
@@ -111,6 +124,8 @@ export const useStore = create<AppStore>()(
       removeCustomObject: (id) => set((state) => ({ 
         customObjects: state.customObjects.filter(o => o.id !== id) 
       })),
+      setPinchThreshold: (pinchThreshold) => set({ pinchThreshold }),
+      setGrabRadius: (grabRadius) => set({ grabRadius }),
 
       // Game Actions
       setActiveGameId: (activeGameId) => set({ activeGameId }),
@@ -118,8 +133,12 @@ export const useStore = create<AppStore>()(
         console.log(`Store: Status changing from ${state.status} to ${status}`);
         const newState: Partial<AppStore> = { status };
         if (state.status !== 'playing' && status === 'playing') {
-          newState.targetCount = Math.floor(Math.random() * 20) + 1;
+          const isCounting = state.activeGameId === 'counting-basket';
+          newState.targetCount = isCounting 
+            ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
+            : Math.floor(Math.random() * 20) + 1;
           newState.currentCount = 0; // Ensure count is reset when starting
+          if (isCounting) newState.currentQuestion = 1;
           console.log(`Store: Reset game state for new session. targetCount: ${newState.targetCount}`);
         }
         return newState;
@@ -133,14 +152,27 @@ export const useStore = create<AppStore>()(
         };
       }),
       resetCount: () => set({ currentCount: 0 }),
-      resetGame: () => set({ 
-        currentCount: 0, 
-        status: 'playing',
-        lastCatchTime: 0,
-        targetCount: Math.floor(Math.random() * 20) + 1
+      resetGame: () => set((state) => {
+        const isCounting = state.activeGameId === 'counting-basket';
+        return { 
+          currentCount: 0, 
+          status: 'playing',
+          lastCatchTime: 0,
+          targetCount: isCounting 
+            ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
+            : Math.floor(Math.random() * 20) + 1,
+          currentQuestion: 1
+        };
       }),
       setTargetCount: (targetCount) => set({ targetCount }),
       setHandData: (handX, handY, handActive) => set({ handX, handY, handActive }),
+      setCurrentQuestion: (currentQuestion) => set({ currentQuestion }),
+      setTotalQuestions: (totalQuestions) => set({ totalQuestions }),
+      nextQuestion: () => set((state) => ({
+        currentQuestion: state.currentQuestion + 1,
+        currentCount: 0,
+        targetCount: Math.floor(Math.random() * (15 - 5 + 1)) + 5
+      })),
     }),
     {
       name: 'sen-apple-catcher-storage',
@@ -159,6 +191,8 @@ export const useStore = create<AppStore>()(
         selectedObjectId: state.selectedObjectId,
         customObjects: state.customObjects,
         targetCount: state.targetCount,
+        pinchThreshold: state.pinchThreshold,
+        grabRadius: state.grabRadius,
       }),
     }
   )
