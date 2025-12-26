@@ -57,11 +57,7 @@ export class CountingBasketMode extends BaseGameMode {
       pinchThreshold, 
       grabRadius, 
       incrementCount, 
-      currentCount, 
-      targetCount, 
       setStatus,
-      currentQuestion,
-      totalQuestions,
       nextQuestion
     } = useStore.getState();
 
@@ -96,7 +92,6 @@ export class CountingBasketMode extends BaseGameMode {
           // Align nicely in the basket (grid-like layout)
           const padding = 40;
           const availableW = this.basketBounds.w - padding * 2;
-          const availableH = this.basketBounds.h - padding * 2;
           const cols = 3;
           const col = (useStore.getState().currentCount) % cols;
           const row = Math.floor((useStore.getState().currentCount) / cols);
@@ -194,7 +189,7 @@ export class CountingBasketMode extends BaseGameMode {
   }
 
   draw(p: p5) {
-    const { highContrast, status, currentCount, targetCount, currentQuestion, totalQuestions, selectedObjectId } = useStore.getState();
+    const { highContrast, status, selectedObjectId } = useStore.getState();
 
     // Draw Basket
     p.push();
