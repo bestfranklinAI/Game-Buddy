@@ -3,9 +3,12 @@ import type { IGameMode, HandData } from './types';
 import i18n from '../../i18n';
 import { useStore } from '../../store/useStore';
 import { getAssetUrl } from '../../utils/db';
+import pikachuUrl from '../../assets/images/pikachu.svg';
 
 // Cache for loaded custom images
 const customImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
+// Cache for loaded default images
+const defaultImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
 
 /**
  * Abstract base class for all game modes.
@@ -78,8 +81,8 @@ export abstract class BaseGameMode implements IGameMode {
   /**
    * Translation helper.
    */
-  protected t(key: string): string {
-    return i18n.t(key);
+  protected t(key: string, options?: any): string {
+    return i18n.t(key, options) as string;
   }
 
   /**
@@ -147,7 +150,22 @@ export abstract class BaseGameMode implements IGameMode {
           p.text('🍎', x, y);
           break;
         case 'pikachu':
-          p.text('⚡', x, y);
+          const pikachuImg = defaultImageCache.get('pikachu');
+          if (pikachuImg instanceof p5.Image) {
+            p.imageMode(p.CENTER);
+            p.image(pikachuImg, x, y, size, size);
+          } else if (pikachuImg === 'loading') {
+            p.text('⚡', x, y);
+          } else {
+            defaultImageCache.set('pikachu', 'loading');
+            p.loadImage(pikachuUrl, (img) => {
+              defaultImageCache.set('pikachu', img);
+            }, () => {
+              console.warn('Failed to load pikachu image');
+              defaultImageCache.set('pikachu', null);
+            });
+            p.text('⚡', x, y);
+          }
           break;
         case 'spider':
           p.text('🕷️', x, y);

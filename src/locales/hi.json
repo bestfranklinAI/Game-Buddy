@@ -29,6 +29,10 @@
     "airTracer": {
       "title": "हवा में ट्रेसर",
       "description": "अपने हाथ से हवा में आकृतियों और अक्षरों को ट्रेस करें।"
+    },
+    "countingBasket": {
+      "title": "गिनती की टोकरी",
+      "description": "गिनती सीखने के लिए वस्तुओं को पकड़ें और उन्हें टोकरी में ले जाएं!"
     }
   },
   "categories": {
@@ -45,7 +49,9 @@
     "play_again": "फिर से खेलें",
     "wellDone": "बहुत बढ़िया!",
     "tapToPlayAgain": "फिर से खेलने के लिए टैप करें",
-    "findCategory": "खोजें: {{category}}"
+    "findCategory": "खोजें: {{category}}",
+    "questionProgress": "प्रश्न {{total}} में से {{current}}",
+    "objectsInBasket": "{{count}} / {{target}} वस्तुएं"
   },
   "settings": {
     "title": "शिक्षक सेटिंग्स",
@@ -73,7 +79,8 @@
     "apple": "सेब",
     "pikachu": "पिकाचू",
     "spider": "मकड़ी",
-    "star": "तारा"
+    "star": "तारा",
+    "basket": "टोकरी"
   },
   "numbers": {
     "1": "एक",

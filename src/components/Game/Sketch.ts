@@ -7,7 +7,8 @@ import { AppleCatcherMode } from './Modes/AppleCatcherMode';
 import { ArithmeticRainMode } from './Modes/ArithmeticRainMode';
 import { BubblePopperMode } from './Modes/BubblePopperMode';
 import { AirTracerMode } from './Modes/AirTracerMode';
-import i18next from 'i18next';
+import { CountingBasketMode } from './Modes/CountingBasketMode';
+import i18n from '../../i18n';
 
 /**
  * The main p5.js sketch for the multi-game platform.
@@ -22,7 +23,8 @@ export const sketch = (p: p5) => {
     'apple-catcher': AppleCatcherMode,
     'arithmetic-rain': ArithmeticRainMode,
     'bubble-popper': BubblePopperMode,
-    'air-tracer': AirTracerMode
+    'air-tracer': AirTracerMode,
+    'counting-basket': CountingBasketMode
   };
 
   p.setup = async () => {
@@ -69,7 +71,14 @@ export const sketch = (p: p5) => {
     visionEngine.drawVideo();
     
     // Update hand data from vision engine
-    const rawHandData = visionEngine.getHandData(0, 0, p.width, p.height);
+    const activeGameId = useStore.getState().activeGameId;
+    let rawHandData: HandData;
+    
+    if (activeGameId === 'counting-basket') {
+      rawHandData = visionEngine.getPinchData(0, 0, p.width, p.height);
+    } else {
+      rawHandData = visionEngine.getHandData(0, 0, p.width, p.height);
+    }
     
     // Apply ROI mapping
     const { roiHigh, roiLow } = useStore.getState();
@@ -118,7 +127,7 @@ export const sketch = (p: p5) => {
         p.textAlign(p.CENTER, p.CENTER);
         p.textSize(32);
         p.fill(255, 255, 255, 200);
-        p.text(i18next.t('game.whereIsHand'), p.width / 2, p.height / 2 + 60);
+        p.text(i18n.t('game.whereIsHand'), p.width / 2, p.height / 2 + 60);
         p.pop();
       }
     }

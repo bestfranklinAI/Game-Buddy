@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { saveAsset, getAssetUrl, deleteAsset } from '../../utils/db';
 import { Upload, Trash2, Check } from 'lucide-react';
+import pikachuUrl from '../../assets/images/pikachu.svg';
 
 const DEFAULT_OBJECTS = [
   { id: 'apple', name: 'objects.apple', icon: '🍎' },
-  { id: 'pikachu', name: 'objects.pikachu', icon: '⚡' },
+  { id: 'pikachu', name: 'objects.pikachu', icon: '⚡', image: pikachuUrl },
   { id: 'spider', name: 'objects.spider', icon: '🕷️' },
   { id: 'star', name: 'objects.star', icon: '⭐' }
 ];
@@ -109,13 +110,17 @@ export const ObjectSelector: React.FC = () => {
           <button
             key={obj.id}
             onClick={() => setSelectedObjectId(obj.id)}
-            className={`relative p-4 rounded-2xl border-4 transition-all ${
+            className={`relative p-4 rounded-2xl border-4 transition-all flex items-center justify-center ${
               selectedObjectId === obj.id 
                 ? 'border-blue-500 bg-blue-50' 
                 : 'border-gray-100 hover:border-gray-200'
             }`}
           >
-            <span className="text-4xl">{obj.icon}</span>
+            {obj.image ? (
+              <img src={obj.image} alt={t(obj.name)} className="w-12 h-12 object-contain" />
+            ) : (
+              <span className="text-4xl">{obj.icon}</span>
+            )}
             {selectedObjectId === obj.id && (
               <div className="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full p-1">
                 <Check size={12} />

@@ -18,7 +18,10 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
     highContrast, setHighContrast,
     quietMode, setQuietMode,
     visualTrail, setVisualTrail,
-    soundVolume, setSoundVolume
+    soundVolume, setSoundVolume,
+    pinchThreshold, setPinchThreshold,
+    grabRadius, setGrabRadius,
+    totalQuestions, setTotalQuestions
   } = useStore();
 
   const handleLanguageChange = (lang: string) => {
@@ -70,6 +73,46 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               step="10"
               value={appleSize}
               onChange={(e) => setAppleSize(parseInt(e.target.value))}
+              className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+            />
+          </div>
+
+          {/* Pinch Threshold */}
+          <div className="space-y-4">
+            <label className="text-2xl font-bold block">{t('settings.pinchThreshold')}: {pinchThreshold}</label>
+            <input
+              type="range"
+              min="10"
+              max="100"
+              value={pinchThreshold}
+              onChange={(e) => setPinchThreshold(parseInt(e.target.value))}
+              className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+            />
+          </div>
+
+          {/* Grab Radius */}
+          <div className="space-y-4">
+            <label className="text-2xl font-bold block">{t('settings.grabRadius')}: {grabRadius}px</label>
+            <input
+              type="range"
+              min="20"
+              max="150"
+              step="5"
+              value={grabRadius}
+              onChange={(e) => setGrabRadius(parseInt(e.target.value))}
+              className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+            />
+          </div>
+
+          {/* Total Questions */}
+          <div className="space-y-4">
+            <label className="text-2xl font-bold block">{t('settings.totalQuestions')}: {totalQuestions}</label>
+            <input
+              type="range"
+              min="1"
+              max="20"
+              value={totalQuestions}
+              onChange={(e) => setTotalQuestions(parseInt(e.target.value))}
               className="w-full h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
             />
           </div>

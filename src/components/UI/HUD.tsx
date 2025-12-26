@@ -6,13 +6,26 @@ import { HandButton } from './HandButton';
 
 export const HUD: React.FC = () => {
   const { t } = useTranslation();
-  const { status, currentCount, targetCount, setStatus, resetGame, handActive, handX, handY, setActiveGameId } = useStore();
+  const { 
+    status, 
+    currentCount, 
+    targetCount, 
+    setStatus, 
+    resetGame, 
+    handActive, 
+    handX, 
+    handY, 
+    setActiveGameId,
+    activeGameId,
+    currentQuestion,
+    totalQuestions
+  } = useStore();
 
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-8">
       {/* Top Bar: Score & Home */}
       <div className="w-full flex justify-between items-start">
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-center gap-4">
           <button
             onClick={() => setActiveGameId(null)}
             className="bg-white/90 border-4 border-blue-500 p-3 rounded-2xl shadow-xl hover:scale-110 transition-transform active:scale-95"
@@ -22,10 +35,15 @@ export const HUD: React.FC = () => {
           </button>
         </div>
         
-        <div className="bg-white/90 border-4 border-sen-green px-6 py-3 rounded-2xl shadow-xl">
+        <div className="bg-white/90 border-4 border-sen-green px-6 py-3 rounded-2xl shadow-xl flex flex-col items-center min-w-[180px]">
           <span className="text-3xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
+          {activeGameId === 'counting-basket' && (
+            <span className="text-lg font-bold text-sen-green/70 whitespace-nowrap">
+              {t('game.questionProgress', { current: currentQuestion, total: totalQuestions })}
+            </span>
+          )}
         </div>
 
         {/* Spacer to balance layout */}

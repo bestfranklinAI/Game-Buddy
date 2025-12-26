@@ -37,6 +37,13 @@ const GAMES: Array<{
     description: 'games.airTracer.description',
     icon: '✍️',
     color: 'bg-green-500'
+  },
+  {
+    id: 'counting-basket',
+    title: 'games.countingBasket.title',
+    description: 'games.countingBasket.description',
+    icon: '🧺',
+    color: 'bg-orange-500'
   }
 ];
 
@@ -71,7 +78,7 @@ export const Home: React.FC = () => {
       </div>
 
       <footer className="mt-16 text-gray-400 text-sm">
-        © 2024 Math Buddy - {t('catalog.footer')}
+        © 2025 Math Buddy - {t('catalog.footer')}
       </footer>
     </div>
   );
