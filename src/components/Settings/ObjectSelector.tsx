@@ -104,26 +104,26 @@ export const ObjectSelector: React.FC = () => {
     <div className="space-y-4">
       <h3 className="text-lg font-bold text-gray-700">{t('settings.targetObject')}</h3>
       
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 md:gap-4">
         {/* Default Objects */}
         {DEFAULT_OBJECTS.map((obj) => (
           <button
             key={obj.id}
             onClick={() => setSelectedObjectId(obj.id)}
-            className={`relative p-4 rounded-2xl border-4 transition-all flex items-center justify-center ${
+            className={`relative p-2 md:p-4 rounded-2xl border-2 md:border-4 transition-all flex items-center justify-center aspect-square ${
               selectedObjectId === obj.id 
                 ? 'border-blue-500 bg-blue-50' 
                 : 'border-gray-100 hover:border-gray-200'
             }`}
           >
             {obj.image ? (
-              <img src={obj.image} alt={t(obj.name)} className="w-12 h-12 object-contain" />
+              <img src={obj.image} alt={t(obj.name)} className="w-8 h-8 md:w-12 md:h-12 object-contain" />
             ) : (
-              <span className="text-4xl">{obj.icon}</span>
+              <span className="text-2xl md:text-4xl">{obj.icon}</span>
             )}
             {selectedObjectId === obj.id && (
-              <div className="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full p-1">
-                <Check size={12} />
+              <div className="absolute -top-1 -right-1 md:-top-2 md:-right-2 bg-blue-500 text-white rounded-full p-0.5 md:p-1">
+                <Check className="w-3 h-3 md:w-4 md:h-4" />
               </div>
             )}
           </button>
@@ -134,7 +134,7 @@ export const ObjectSelector: React.FC = () => {
           <div key={obj.id} className="relative group">
             <button
               onClick={() => setSelectedObjectId(obj.id)}
-              className={`w-full aspect-square p-2 rounded-2xl border-4 transition-all overflow-hidden ${
+              className={`w-full aspect-square p-1 md:p-2 rounded-2xl border-2 md:border-4 transition-all overflow-hidden ${
                 selectedObjectId === obj.id 
                   ? 'border-blue-500 bg-blue-50' 
                   : 'border-gray-100 hover:border-gray-200'
@@ -147,25 +147,25 @@ export const ObjectSelector: React.FC = () => {
               )}
               
               {selectedObjectId === obj.id && (
-                <div className="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full p-1">
-                  <Check size={12} />
+                <div className="absolute -top-1 -right-1 md:-top-2 md:-right-2 bg-blue-500 text-white rounded-full p-0.5 md:p-1">
+                  <Check className="w-3 h-3 md:w-4 md:h-4" />
                 </div>
               )}
             </button>
             
             <button
               onClick={() => handleDeleteCustom(obj.id)}
-              className="absolute -bottom-2 -right-2 bg-red-500 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+              className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 bg-red-500 text-white rounded-full p-1 md:p-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow-lg"
             >
-              <Trash2 size={12} />
+              <Trash2 className="w-3 h-3 md:w-4 md:h-4" />
             </button>
           </div>
         ))}
 
         {/* Upload Button */}
-        <label className="cursor-pointer aspect-square flex flex-col items-center justify-center border-4 border-dashed border-gray-200 rounded-2xl hover:border-blue-400 hover:bg-blue-50 transition-all">
-          <Upload className="text-gray-400" />
-          <span className="text-xs text-gray-400 mt-1">{t('settings.upload')}</span>
+        <label className="cursor-pointer aspect-square flex flex-col items-center justify-center border-2 md:border-4 border-dashed border-gray-200 rounded-2xl hover:border-blue-400 hover:bg-blue-50 transition-all">
+          <Upload className="text-gray-400 w-5 h-5 md:w-6 md:h-6" />
+          <span className="text-[10px] md:text-xs text-gray-400 mt-1">{t('settings.upload')}</span>
           <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
         </label>
       </div>

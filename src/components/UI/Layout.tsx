@@ -13,7 +13,7 @@ export const Layout: React.FC = () => {
   const { activeGameId } = useStore();
 
   return (
-    <div className="relative w-screen h-screen bg-black overflow-hidden">
+    <div className={`relative w-full h-[100dvh] bg-black ${activeGameId ? 'overflow-hidden' : 'overflow-y-auto'}`}>
       {activeGameId ? (
         <>
           {/* Game Canvas */}
@@ -29,8 +29,8 @@ export const Layout: React.FC = () => {
         <Home />
       )}
 
-      {/* Teacher Gate - Always available via long-press on top-right */}
-      <div className="absolute top-8 right-8 z-[100]">
+      {/* Teacher Gate - Always available via top-right */}
+      <div className="fixed top-4 right-4 md:top-8 md:right-8 z-[100]">
         <Gate onOpen={() => setIsSettingsOpen(true)} />
       </div>
 

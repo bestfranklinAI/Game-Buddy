@@ -57,17 +57,17 @@ export const Home: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 p-8 flex flex-col items-center relative">
-      <header className="text-center mb-12">
-        <h1 className="text-5xl font-black text-blue-600 mb-4 tracking-tight">
+    <div className="min-h-screen bg-blue-50 p-4 md:p-8 flex flex-col items-center relative">
+      <header className="text-center mb-8 md:mb-12 mt-8 md:mt-0">
+        <h1 className="text-4xl md:text-6xl font-black text-blue-600 mb-2 md:mb-4 tracking-tight">
           Math Buddy
         </h1>
-        <p className="text-xl text-gray-600 max-w-2xl">
+        <p className="text-lg md:text-xl text-gray-600 max-w-2xl px-4">
           {t('catalog.subtitle')}
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-7xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8 w-full max-w-7xl">
         {GAMES.map((game) => (
           <GameCard
             key={game.id}
@@ -77,7 +77,7 @@ export const Home: React.FC = () => {
         ))}
       </div>
 
-      <footer className="mt-16 text-gray-400 text-sm">
+      <footer className="mt-12 md:mt-16 pb-8 text-gray-400 text-sm">
         © 2025 Math Buddy - {t('catalog.footer')}
       </footer>
     </div>

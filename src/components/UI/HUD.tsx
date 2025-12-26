@@ -22,32 +22,32 @@ export const HUD: React.FC = () => {
   } = useStore();
 
   return (
-    <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-8">
+    <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-between p-4 md:p-8">
       {/* Top Bar: Score & Home */}
       <div className="w-full flex justify-between items-start">
         <div className="pointer-events-auto flex items-center gap-4">
           <button
             onClick={() => setActiveGameId(null)}
-            className="bg-white/90 border-4 border-blue-500 p-3 rounded-2xl shadow-xl hover:scale-110 transition-transform active:scale-95"
+            className="bg-white/90 border-2 md:border-4 border-blue-500 p-2 md:p-3 rounded-xl md:rounded-2xl shadow-xl hover:scale-110 transition-transform active:scale-95"
             aria-label={t('common.home')}
           >
-            <Home size={32} className="text-blue-500" />
+            <Home className="w-6 h-6 md:w-8 md:h-8 text-blue-500" />
           </button>
         </div>
         
-        <div className="bg-white/90 border-4 border-sen-green px-6 py-3 rounded-2xl shadow-xl flex flex-col items-center min-w-[180px]">
-          <span className="text-3xl font-bold text-sen-green font-nunito">
+        <div className="bg-white/90 border-2 md:border-4 border-sen-green px-4 py-2 md:px-6 md:py-3 rounded-xl md:rounded-2xl shadow-xl flex flex-col items-center min-w-[140px] md:min-w-[180px]">
+          <span className="text-xl md:text-3xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
           {activeGameId === 'counting-basket' && (
-            <span className="text-lg font-bold text-sen-green/70 whitespace-nowrap">
+            <span className="text-sm md:text-lg font-bold text-sen-green/70 whitespace-nowrap">
               {t('game.questionProgress', { current: currentQuestion, total: totalQuestions })}
             </span>
           )}
         </div>
 
         {/* Spacer to balance layout */}
-        <div className="w-[56px]" />
+        <div className="w-[44px] md:w-[56px]" />
       </div>
 
       {/* Debug Hand Position (React side) */}
@@ -68,11 +68,11 @@ export const HUD: React.FC = () => {
           <HandButton>
             <button
               onClick={() => setStatus('playing')}
-              className="btn-touch bg-sen-green text-white flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95"
+              className="btn-touch bg-sen-green text-white flex items-center gap-2 md:gap-4 px-8 py-4 md:px-12 md:py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95"
               aria-label={t('game.start_game')}
             >
-              <Play size={48} fill="currentColor" />
-              <span className="text-4xl font-bold uppercase tracking-wider">{t('common.start')}</span>
+              <Play className="w-8 h-8 md:w-12 md:h-12" fill="currentColor" />
+              <span className="text-2xl md:text-4xl font-bold uppercase tracking-wider">{t('common.start')}</span>
             </button>
           </HandButton>
         )}
@@ -81,11 +81,11 @@ export const HUD: React.FC = () => {
           <HandButton>
             <button
               onClick={resetGame}
-              className="btn-touch bg-sen-yellow text-black flex items-center gap-4 px-12 py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-4 border-black"
+              className="btn-touch bg-sen-yellow text-black flex items-center gap-2 md:gap-4 px-8 py-4 md:px-12 md:py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-2 md:border-4 border-black"
               aria-label={t('game.play_again')}
             >
-              <RotateCcw size={48} />
-              <span className="text-4xl font-bold uppercase tracking-wider">{t('common.playAgain')}</span>
+              <RotateCcw className="w-8 h-8 md:w-12 md:h-12" />
+              <span className="text-2xl md:text-4xl font-bold uppercase tracking-wider">{t('common.playAgain')}</span>
             </button>
           </HandButton>
         )}
@@ -94,8 +94,8 @@ export const HUD: React.FC = () => {
       {/* Bottom: Hand Status Indicator */}
       <div className="w-full flex justify-end">
         <div className={`transition-opacity duration-300 ${handActive ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="bg-sen-yellow border-4 border-black p-3 rounded-full shadow-lg">
-            <Hand size={32} className="text-black" />
+          <div className="bg-sen-yellow border-2 md:border-4 border-black p-2 md:p-3 rounded-full shadow-lg">
+            <Hand className="w-6 h-6 md:w-8 md:h-8 text-black" />
           </div>
         </div>
       </div>

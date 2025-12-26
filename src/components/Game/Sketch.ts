@@ -95,9 +95,18 @@ export const sketch = (p: p5) => {
     
     // Apply ROI mapping
     const { roiHigh, roiLow } = useStore.getState();
-    if (rawHandData.active && roiHigh !== roiLow) {
+    
+    // If using default values (0, 480), adapt to current screen height
+    // This prevents the cursor from being offset on screens that aren't 480px high
+    let effectiveROIHigh = roiHigh;
+    let effectiveROILow = roiLow;
+    if (roiHigh === 0 && roiLow === 480) {
+      effectiveROILow = p.height;
+    }
+
+    if (rawHandData.active && effectiveROIHigh !== effectiveROILow) {
       // Normalize Y based on ROI bounds
-      const normalizedY = (rawHandData.y - roiHigh) / (roiLow - roiHigh);
+      const normalizedY = (rawHandData.y - effectiveROIHigh) / (effectiveROILow - effectiveROIHigh);
       const clampedY = Math.max(0, Math.min(1, normalizedY));
       
       handData = {

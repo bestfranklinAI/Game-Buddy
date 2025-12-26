@@ -349,16 +349,17 @@ export class VisionEngine {
     // Raw distance in video coordinates
     const distance = this.p.dist(thumbTip.x, thumbTip.y, indexTip.x, indexTip.y);
     
-    // Midpoint in video coordinates
-    const midX_video = (thumbTip.x + indexTip.x) / 2;
-    const midY_video = (thumbTip.y + indexTip.y) / 2;
+    // Use index finger tip for position to be consistent with getHandData
+    // This prevents the cursor from jumping or being offset when switching modes
+    const targetX_video = indexTip.x;
+    const targetY_video = indexTip.y;
 
     const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
     const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
 
     const { x: targetX, y: targetY } = this.mapVideoToCanvas(
-      midX_video, 
-      midY_video, 
+      targetX_video, 
+      targetY_video, 
       vW, 
       vH, 
       dX, 
