@@ -29,7 +29,6 @@ TypeScript (Strict Mode): Follow standard conventions
 - 004-counting-basket-ar: Added TypeScript (Strict Mode) + React, Vite, p5.js, ml5.js, Zustand, Tailwind CSS, i18nex
 - 003-multi-game-expansion: Added TypeScript (Strict Mode) + Vite, React 18, p5.js, ml5.js, Zustand, Tailwind CSS, i18nex
 
-- 001-apple-catcher-mvp: Added TypeScript (Strict Mode) + Vite, React (SWC), p5.js, ml5.js, Zustand, Tailwind CSS, i18nex
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

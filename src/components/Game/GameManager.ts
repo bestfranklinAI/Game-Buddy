@@ -1,5 +1,6 @@
 import p5 from 'p5';
 import type { IGameMode, HandData } from './types';
+import { useStore } from '../../store/useStore';
 
 /**
  * Orchestrates the active game mode and delegates p5.js lifecycle calls.
@@ -16,7 +17,9 @@ export class GameManager {
    * Switches the active game mode.
    * Handles cleanup of the previous mode and setup of the new one.
    */
-  switchMode(newMode: IGameMode) {
+  async switchMode(newMode: IGameMode) {
+    const { setLoadingStage, setLoadingProgress } = useStore.getState();
+    
     if (this.currentMode) {
       console.log(`Cleaning up mode: ${this.currentMode.id}`);
       this.currentMode.cleanup(this.p);
@@ -24,7 +27,19 @@ export class GameManager {
 
     this.currentMode = newMode;
     console.log(`Setting up mode: ${this.currentMode.id}`);
+    
+    setLoadingStage('assets');
+    setLoadingProgress(0);
+    
+    // Simulate asset loading or actually preload if modes support it
+    // For now, we just give it a small delay to show the loading state
+    for (let i = 0; i <= 100; i += 20) {
+      setLoadingProgress(i);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
     this.currentMode.setup(this.p);
+    setLoadingStage('ready');
   }
 
   /**

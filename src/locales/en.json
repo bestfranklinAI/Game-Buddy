@@ -6,7 +6,17 @@
     "hooray": "Hooray!",
     "settings": "Settings",
     "close": "Close",
-    "home": "Home"
+    "home": "Home",
+    "retry": "Retry"
+  },
+  "loading": {
+    "error": "Oops! Something went wrong",
+    "stages": {
+      "camera": "Waking up camera...",
+      "model": "Loading brain...",
+      "assets": "Getting ready...",
+      "ready": "Ready!"
+    }
   },
   "catalog": {
     "subtitle": "Fun and accessible games for everyone. Choose a game to start playing!",
@@ -84,6 +94,20 @@
     "spider": "Spider",
     "star": "Star",
     "basket": "Basket"
+  },
+  "game": {
+    "wellDone": "Well done!",
+    "tapToPlayAgain": "Tap to play again",
+    "putObjectsInBasket": "Put {{count}} objects in the basket",
+    "correct": "Correct!",
+    "tryAgain": "Try again",
+    "questionProgress": "Question {{current}} of {{total}}",
+    "objectsInBasket": "{{count}} / {{target}} in basket"
+  },
+  "shapes": {
+    "circle": "Circle",
+    "square": "Square",
+    "triangle": "Triangle"
   },
   "numbers": {
     "1": "One",

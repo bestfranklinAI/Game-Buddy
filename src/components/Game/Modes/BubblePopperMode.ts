@@ -39,6 +39,7 @@ export class BubblePopperMode extends BaseGameMode {
 
     if (currentCount >= targetCount) {
       setStatus('won');
+      this.speak(this.t('game.wellDone'));
       return;
     }
 
@@ -60,6 +61,7 @@ export class BubblePopperMode extends BaseGameMode {
           const item = bubble.getLabel();
           if (this.currentCategory.items.includes(item)) {
             incrementCount();
+            this.speak(item); // Speak the emoji/item
             this.playFeedback(1200, 0.05);
           } else {
             this.playFeedback(300, 0.05);
@@ -99,6 +101,7 @@ export class BubblePopperMode extends BaseGameMode {
 
   private selectNewCategory(): void {
     this.currentCategory = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+    this.speak(this.t(this.currentCategory.name));
   }
 
   private spawnBubble(p: p5, size: number, speed: number): void {

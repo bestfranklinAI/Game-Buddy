@@ -8,13 +8,18 @@ interface Point {
   y: number;
 }
 
+interface Shape {
+  name: string;
+  points: Point[];
+}
+
 export class AirTracerMode extends BaseGameMode {
   readonly id = 'air-tracer';
   private targetPoints: Point[] = [];
   private tracedPoints: Point[] = [];
   private currentTargetIndex: number = 0;
   private tolerance: number = 50;
-  private shapes: Point[][] = [];
+  private shapes: Shape[] = [];
 
   setup(p: p5): void {
     this.initShapes(p);
@@ -46,6 +51,7 @@ export class AirTracerMode extends BaseGameMode {
 
         if (this.currentTargetIndex >= this.targetPoints.length) {
           incrementCount();
+          this.speak(this.t('game.wellDone'));
           this.playFeedback(523.25, 0.2);
           this.selectNewShape();
         }
@@ -98,38 +104,40 @@ export class AirTracerMode extends BaseGameMode {
     const size = 200;
 
     // Circle
-    const circle: Point[] = [];
+    const circlePoints: Point[] = [];
     for (let i = 0; i <= p.TWO_PI; i += 0.2) {
-      circle.push({
+      circlePoints.push({
         x: centerX + p.cos(i) * size,
         y: centerY + p.sin(i) * size
       });
     }
-    this.shapes.push(circle);
+    this.shapes.push({ name: 'shapes.circle', points: circlePoints });
 
     // Square
-    const square: Point[] = [
+    const squarePoints: Point[] = [
       { x: centerX - size, y: centerY - size },
       { x: centerX + size, y: centerY - size },
       { x: centerX + size, y: centerY + size },
       { x: centerX - size, y: centerY + size },
       { x: centerX - size, y: centerY - size }
     ];
-    this.shapes.push(square);
+    this.shapes.push({ name: 'shapes.square', points: squarePoints });
 
     // Triangle
-    const triangle: Point[] = [
+    const trianglePoints: Point[] = [
       { x: centerX, y: centerY - size },
       { x: centerX + size, y: centerY + size },
       { x: centerX - size, y: centerY + size },
       { x: centerX, y: centerY - size }
     ];
-    this.shapes.push(triangle);
+    this.shapes.push({ name: 'shapes.triangle', points: trianglePoints });
   }
 
   private selectNewShape(): void {
-    this.targetPoints = this.shapes[Math.floor(Math.random() * this.shapes.length)];
+    const shape = this.shapes[Math.floor(Math.random() * this.shapes.length)];
+    this.targetPoints = shape.points;
     this.tracedPoints = [];
     this.currentTargetIndex = 0;
+    this.speak(this.t(shape.name));
   }
 }

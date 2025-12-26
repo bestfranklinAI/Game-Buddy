@@ -2,6 +2,8 @@
 import ml5 from 'ml5';
 import p5 from 'p5';
 import type { HandData } from './types';
+import { isMobile, isIPad } from '../../utils/device';
+import { useStore, type VisionProfile } from '../../store/useStore';
 
 /**
  * VisionEngine wraps ml5.js HandPose to provide hand tracking data.
@@ -15,44 +17,116 @@ export class VisionEngine {
   private hasCameraError = false;
   private lastDetectionTime = 0;
   private ghostHandTimeout = 2000; // 2 seconds as per spec
+  private profile: VisionProfile;
+  
+  private smoothedX = 0;
+  private smoothedY = 0;
+  private lerpFactor = 0.3; // Smoothing factor (0 to 1)
 
   private p: p5;
 
   constructor(p: p5) {
     this.p = p;
+
+    const mobile = isMobile() || isIPad();
+    this.profile = {
+      modelComplexity: mobile ? 0 : 1,
+      minDetectionConfidence: mobile ? 0.7 : 0.5,
+      minTrackingConfidence: mobile ? 0.7 : 0.5,
+      maxHands: 1,
+      flipped: true
+    };
   }
 
   /**
    * Initializes the webcam and HandPose model.
    */
   async init() {
+    const { setLoadingStage, setLoadingProgress, setLoadingError } = useStore.getState();
+    
     return new Promise<void>((resolve, reject) => {
       try {
+        setLoadingStage('camera');
+        setLoadingProgress(10);
+
         // Create webcam capture
         this.video = this.p.createCapture(this.p.VIDEO, (stream: any) => {
           if (!stream) {
             this.hasCameraError = true;
+            setLoadingError('Camera access denied');
             reject(new Error('Camera access denied'));
           } else {
+            setLoadingProgress(40);
             if (this.video?.elt) {
-              (this.video.elt as HTMLVideoElement).play().catch(e => console.error("Video play failed", e));
+              const videoElt = this.video.elt as HTMLVideoElement;
+              videoElt.setAttribute('playsinline', '');
+              videoElt.setAttribute('muted', '');
+              videoElt.setAttribute('autoplay', '');
+              videoElt.muted = true;
+              
+              // Ensure video plays
+              videoElt.play().then(() => {
+                console.log("Video playing successfully");
+              }).catch(e => {
+                console.warn("Video play failed, will retry on interaction", e);
+              });
+              
+              // Safari fix: sometimes play() needs to be called again on loadedmetadata
+              videoElt.addEventListener('loadedmetadata', () => {
+                videoElt.play().catch(e => console.error("Video play failed on loadedmetadata", e));
+              });
             }
           }
         });
         this.video.size(640, 480);
-        this.video.hide();
+        
+        // Safari/iPad fix: hide using CSS instead of .hide() which uses display:none
+        if (this.video.elt) {
+          const videoElt = this.video.elt as HTMLVideoElement;
+          videoElt.style.position = 'fixed';
+          videoElt.style.top = '0';
+          videoElt.style.left = '0';
+          videoElt.style.width = '1px';
+          videoElt.style.height = '1px';
+          videoElt.style.opacity = '0.01';
+          videoElt.style.pointerEvents = 'none';
+          videoElt.style.zIndex = '-1';
+          
+          // Force play on any interaction as a fallback
+          const forcePlay = () => {
+            videoElt.play().catch(() => {});
+            // Also try to resume audio context if needed
+            const audioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+            if (audioCtx && audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+          };
+          window.addEventListener('touchstart', forcePlay, { once: true });
+          window.addEventListener('mousedown', forcePlay, { once: true });
+        }
         
         // Initialize HandPose
-        // Removed explicit runtime options to avoid WASM conflicts and let ml5 use defaults
-        const options = {
-          maxHands: 1,
-          flipped: true
+        setLoadingStage('model');
+        setLoadingProgress(50);
+
+        // Suppress WebGPU fallback warnings (expected on most browsers)
+        const originalWarn = console.warn;
+        console.warn = (...args: any[]) => {
+          const msg = args[0]?.toString() || '';
+          if (msg.includes('webgpu') || msg.includes('WebGPU') || msg.includes('requestAdapterInfo')) {
+            return; // Suppress WebGPU fallback messages
+          }
+          originalWarn.apply(console, args);
         };
 
-        this.handpose = ml5.handPose(options, () => {
+        this.handpose = ml5.handPose(this.profile, () => {
+          // Restore console.warn
+          console.warn = originalWarn;
+          
           if (!this.video) return; // Cleanup check
           
           this.isModelLoaded = true;
+          setLoadingProgress(90);
           console.log('HandPose Model Loaded');
           
           // Start detecting hands
@@ -68,13 +142,20 @@ export class VisionEngine {
                       this.predictions = results;
                       this.lastDetectionTime = this.p.millis();
                     } else {
-                      if (this.predictions.length > 0) console.log('Hand tracking lost');
+                      if (this.predictions.length > 0) {
+                        console.log('Hand tracking lost');
+                        this.smoothedX = 0;
+                        this.smoothedY = 0;
+                      }
                       this.predictions = [];
                     }
                   });
                   console.log('HandPose detection started');
+                  setLoadingProgress(100);
+                  // We don't set stage to 'ready' yet, GameManager might still be loading assets
                 } catch (err) {
                   console.error('Error starting HandPose detection:', err);
+                  setLoadingError('Failed to start hand detection');
                 }
               } else {
                 // Wait for video to be ready
@@ -88,6 +169,7 @@ export class VisionEngine {
         });
       } catch (error) {
         this.hasCameraError = true;
+        setLoadingError(error instanceof Error ? error.message : 'Unknown error');
         reject(error);
       }
     });
@@ -152,34 +234,85 @@ export class VisionEngine {
     const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
     const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
 
-    // Calculate the "cover" fit source region (same logic as in Sketch.ts)
+    const { x: targetX, y: targetY } = this.mapVideoToCanvas(
+      indexFinger.x, 
+      indexFinger.y, 
+      vW, 
+      vH, 
+      dX, 
+      dY, 
+      dW, 
+      dH
+    );
+
+    // Apply smoothing
+    if (this.smoothedX === 0 && this.smoothedY === 0) {
+      this.smoothedX = targetX;
+      this.smoothedY = targetY;
+    } else {
+      this.smoothedX = this.p.lerp(this.smoothedX, targetX, this.lerpFactor);
+      this.smoothedY = this.p.lerp(this.smoothedY, targetY, this.lerpFactor);
+    }
+
+    return { x: this.smoothedX, y: this.smoothedY, active: true };
+  }
+
+  /**
+   * Maps video coordinates to canvas coordinates based on fit logic.
+   */
+  private mapVideoToCanvas(
+    vX: number, 
+    vY: number, 
+    vW: number, 
+    vH: number, 
+    dX: number, 
+    dY: number, 
+    dW: number, 
+    dH: number
+  ): { x: number, y: number } {
+    const { displayConfig } = useStore.getState();
+    const fit = displayConfig.videoFit;
+
     const videoAspect = vW / vH;
     const canvasAspect = dW / dH;
 
-    let srcX = 0;
-    let srcY = 0;
-    let srcW = vW;
-    let srcH = vH;
+    if (fit === 'cover') {
+      let srcX = 0;
+      let srcY = 0;
+      let srcW = vW;
+      let srcH = vH;
 
-    if (canvasAspect > videoAspect) {
-      // Canvas is wider than video -> crop top/bottom
-      const newSrcH = vW / canvasAspect;
-      srcY = (vH - newSrcH) / 2;
-      srcH = newSrcH;
+      if (canvasAspect > videoAspect) {
+        const newSrcH = vW / canvasAspect;
+        srcY = (vH - newSrcH) / 2;
+        srcH = newSrcH;
+      } else {
+        const newSrcW = vH * canvasAspect;
+        srcX = (vW - newSrcW) / 2;
+        srcW = newSrcW;
+      }
+      return {
+        x: this.p.map(vX, srcX, srcX + srcW, dX, dX + dW),
+        y: this.p.map(vY, srcY, srcY + srcH, dY, dY + dH)
+      };
     } else {
-      // Canvas is taller than video -> crop left/right
-      const newSrcW = vH * canvasAspect;
-      srcX = (vW - newSrcW) / 2;
-      srcW = newSrcW;
+      let destX = 0;
+      let destY = 0;
+      let destW = dW;
+      let destH = dH;
+
+      if (canvasAspect > videoAspect) {
+        destW = dH * videoAspect;
+        destX = (dW - destW) / 2;
+      } else {
+        destH = dW / videoAspect;
+        destY = (dH - destH) / 2;
+      }
+      return {
+        x: this.p.map(vX, 0, vW, dX + destX, dX + destX + destW),
+        y: this.p.map(vY, 0, vH, dY + destY, dY + destY + destH)
+      };
     }
-
-    // Map video coordinates (accounting for crop) to the canvas
-    // With flipped: true in ml5, the x-coordinates are already mirrored
-    // We need to map from the cropped source region to the full canvas
-    const x = this.p.map(indexFinger.x, srcX, srcX + srcW, dX, dX + dW);
-    const y = this.p.map(indexFinger.y, srcY, srcY + srcH, dY, dY + dH);
-
-    return { x, y, active: true };
   }
 
   /**
@@ -223,24 +356,27 @@ export class VisionEngine {
     const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
     const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
 
-    const videoAspect = vW / vH;
-    const canvasAspect = dW / dH;
+    const { x: targetX, y: targetY } = this.mapVideoToCanvas(
+      midX_video, 
+      midY_video, 
+      vW, 
+      vH, 
+      dX, 
+      dY, 
+      dW, 
+      dH
+    );
 
-    let srcX = 0, srcY = 0, srcW = vW, srcH = vH;
-    if (canvasAspect > videoAspect) {
-      const newSrcH = vW / canvasAspect;
-      srcY = (vH - newSrcH) / 2;
-      srcH = newSrcH;
+    // Apply smoothing
+    if (this.smoothedX === 0 && this.smoothedY === 0) {
+      this.smoothedX = targetX;
+      this.smoothedY = targetY;
     } else {
-      const newSrcW = vH * canvasAspect;
-      srcX = (vW - newSrcW) / 2;
-      srcW = newSrcW;
+      this.smoothedX = this.p.lerp(this.smoothedX, targetX, this.lerpFactor);
+      this.smoothedY = this.p.lerp(this.smoothedY, targetY, this.lerpFactor);
     }
 
-    const x = this.p.map(midX_video, srcX, srcX + srcW, dX, dX + dW);
-    const y = this.p.map(midY_video, srcY, srcY + srcH, dY, dY + dH);
-
-    return { x, y, active: true, distance };
+    return { x: this.smoothedX, y: this.smoothedY, active: true, distance };
   }
 
   /**
@@ -251,8 +387,10 @@ export class VisionEngine {
   }
 
   /**
-   * Draws the video feed to the canvas using "cover" fit logic.
+   * Draws the video feed to the canvas using "cover" or "contain" fit logic.
    */
+  private hasLoggedDimensions = false;
+
   drawVideo() {
     if (!this.video || !this.video.elt) return;
     
@@ -263,9 +401,17 @@ export class VisionEngine {
     // If video isn't ready yet, don't draw anything
     if (vW === 0 || vH === 0) return;
 
+    if (!this.hasLoggedDimensions) {
+      console.log(`Video dimensions received: ${vW}x${vH}`);
+      this.hasLoggedDimensions = true;
+    }
+
     const dW = this.p.width;
     const dH = this.p.height;
     if (dW === 0 || dH === 0) return;
+
+    const { displayConfig } = useStore.getState();
+    const fit = displayConfig.videoFit;
 
     const videoAspect = vW / vH;
     const canvasAspect = dW / dH;
@@ -274,22 +420,42 @@ export class VisionEngine {
     let srcY = 0;
     let srcW = vW;
     let srcH = vH;
+    
+    let destX = 0;
+    let destY = 0;
+    let destW = dW;
+    let destH = dH;
 
-    if (canvasAspect > videoAspect) {
-      const newSrcH = vW / canvasAspect;
-      srcY = (vH - newSrcH) / 2;
-      srcH = newSrcH;
+    if (fit === 'cover') {
+      if (canvasAspect > videoAspect) {
+        const newSrcH = vW / canvasAspect;
+        srcY = (vH - newSrcH) / 2;
+        srcH = newSrcH;
+      } else {
+        const newSrcW = vH * canvasAspect;
+        srcX = (vW - newSrcW) / 2;
+        srcW = newSrcW;
+      }
     } else {
-      const newSrcW = vH * canvasAspect;
-      srcX = (vW - newSrcW) / 2;
-      srcW = newSrcW;
+      // contain
+      if (canvasAspect > videoAspect) {
+        destW = dH * videoAspect;
+        destX = (dW - destW) / 2;
+      } else {
+        destH = dW / videoAspect;
+        destY = (dH - destH) / 2;
+      }
     }
 
     this.p.push();
     // Mirror the video feed
     this.p.translate(dW, 0);
     this.p.scale(-1, 1);
-    this.p.image(this.video, 0, 0, dW, dH, srcX, srcY, srcW, srcH);
+    
+    // Adjust destX for mirrored coordinate system
+    const mirroredDestX = dW - (destX + destW);
+    
+    this.p.image(this.video, mirroredDestX, destY, destW, destH, srcX, srcY, srcW, srcH);
     this.p.pop();
   }
 

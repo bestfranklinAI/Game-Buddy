@@ -34,7 +34,7 @@ export const Bridge: React.FC<BridgeProps> = ({ sketch }) => {
   return (
     <div 
       ref={containerRef} 
-      className="w-full h-full flex items-center justify-center overflow-hidden bg-black"
+      className="w-full h-full flex items-center justify-center overflow-hidden bg-black touch-none"
       aria-label="Game Canvas"
     />
   );
