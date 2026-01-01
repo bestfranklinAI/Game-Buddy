@@ -12,7 +12,7 @@ interface ControlsProps {
 export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
   const { t, i18n } = useTranslation();
   const {
-    appleSpeed, setAppleSpeed,
+    objectSpeed, setObjectSpeed,
     appleSize, setAppleSize,
     language, setLanguage,
     highContrast, setHighContrast,
@@ -21,7 +21,10 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
     soundVolume, setSoundVolume,
     pinchThreshold, setPinchThreshold,
     grabRadius, setGrabRadius,
-    totalQuestions, setTotalQuestions
+    questionCount, setQuestionCount,
+    motionSensitivity, setMotionSensitivity,
+    onboardingEnabled, setOnboardingEnabled,
+    voiceEnabled, setVoiceEnabled
   } = useStore();
 
   const handleLanguageChange = (lang: string) => {
@@ -50,15 +53,29 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
           {/* Object Selector */}
           <ObjectSelector />
 
-          {/* Apple Speed */}
+          {/* Object Speed */}
           <div className="space-y-2 md:space-y-4">
-            <label className="text-xl md:text-2xl font-bold block">{t('settings.apple_speed')}: {appleSpeed}</label>
+            <label className="text-xl md:text-2xl font-bold block">{t('settings.object_speed')}: {objectSpeed}</label>
             <input
               type="range"
               min="1"
               max="10"
-              value={appleSpeed}
-              onChange={(e) => setAppleSpeed(parseInt(e.target.value))}
+              value={objectSpeed}
+              onChange={(e) => setObjectSpeed(parseInt(e.target.value))}
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+            />
+          </div>
+
+
+          <div className="space-y-2 md:space-y-4">
+            <label className="text-xl md:text-2xl font-bold block">{t('settings.motion_sensitivity')}: {Math.round(motionSensitivity * 100)}%</label>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value={motionSensitivity}
+              onChange={(e) => setMotionSensitivity(parseFloat(e.target.value))}
               className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
             />
           </div>
@@ -76,6 +93,9 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
             />
           </div>
+
+
+
 
           {/* Pinch Threshold */}
           <div className="space-y-2 md:space-y-4">
@@ -106,13 +126,13 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
 
           {/* Total Questions */}
           <div className="space-y-2 md:space-y-4">
-            <label className="text-xl md:text-2xl font-bold block">{t('settings.totalQuestions')}: {totalQuestions}</label>
+            <label className="text-xl md:text-2xl font-bold block">{t('settings.totalQuestions')}: {questionCount}</label>
             <input
               type="range"
               min="1"
               max="20"
-              value={totalQuestions}
-              onChange={(e) => setTotalQuestions(parseInt(e.target.value))}
+              value={questionCount}
+              onChange={(e) => setQuestionCount(parseInt(e.target.value))}
               className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
             />
           </div>
@@ -137,6 +157,26 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
             >
               {visualTrail ? <Eye className="w-5 h-5 md:w-6 md:h-6" /> : <EyeOff className="w-5 h-5 md:w-6 md:h-6" />}
               <span className="font-bold text-sm md:text-base">{t('settings.visualTrail')}</span>
+            </button>
+
+            <button
+              onClick={() => setOnboardingEnabled(!onboardingEnabled)}
+              className={`flex items-center justify-center gap-2 md:gap-3 p-3 md:p-4 rounded-2xl border-2 md:border-4 transition-all ${
+                onboardingEnabled ? 'bg-green-50 border-green-500' : 'bg-gray-100 border-gray-300'
+              }`}
+            >
+              <Check className={`w-5 h-5 md:w-6 md:h-6 ${onboardingEnabled ? 'text-green-600' : 'text-gray-400'}`} />
+              <span className="font-bold text-sm md:text-base">{t('settings.onboarding')}</span>
+            </button>
+
+            <button
+              onClick={() => setVoiceEnabled(!voiceEnabled)}
+              className={`flex items-center justify-center gap-2 md:gap-3 p-3 md:p-4 rounded-2xl border-2 md:border-4 transition-all ${
+                voiceEnabled ? 'bg-purple-50 border-purple-500' : 'bg-gray-100 border-gray-300'
+              }`}
+            >
+              <Volume2 className={`w-5 h-5 md:w-6 md:h-6 ${voiceEnabled ? 'text-purple-600' : 'text-gray-400'}`} />
+              <span className="font-bold text-sm md:text-base">{t('settings.voice_feedback')}</span>
             </button>
           </div>
 
@@ -171,7 +211,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
                       : 'bg-white text-slate-600 border-slate-200 hover:border-sen-green'
                   }`}
                 >
-                  {lang === 'zh-CN' ? '简' : lang.toUpperCase()}
+                  {lang === 'zh-CN' ? '简' : lang === 'zh' ? '繁體' : lang.toUpperCase()}
                 </button>
               ))}
             </div>

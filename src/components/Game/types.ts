@@ -3,6 +3,8 @@ import p5 from 'p5';
 export interface HandData {
   x: number;
   y: number;
+  thumbX?: number;
+  thumbY?: number;
   active: boolean;
   distance?: number;
 }

@@ -16,9 +16,9 @@ export const HUD: React.FC = () => {
     handX, 
     handY, 
     setActiveGameId,
-    activeGameId,
     currentQuestion,
-    totalQuestions
+    totalQuestions,
+    onboardingEnabled
   } = useStore();
 
   return (
@@ -36,11 +36,14 @@ export const HUD: React.FC = () => {
         </div>
         
         <div className="bg-white/90 border-2 md:border-4 border-sen-green px-4 py-2 md:px-6 md:py-3 rounded-xl md:rounded-2xl shadow-xl flex flex-col items-center min-w-[140px] md:min-w-[180px]">
+          <span className="text-xs md:text-sm font-bold text-sen-green/60 uppercase tracking-wider">
+            {t('game.score')}
+          </span>
           <span className="text-xl md:text-3xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
-          {activeGameId === 'counting-basket' && (
-            <span className="text-sm md:text-lg font-bold text-sen-green/70 whitespace-nowrap">
+          {totalQuestions > 1 && (
+            <span className="text-sm md:text-lg font-bold text-sen-green/70 whitespace-nowrap border-t border-sen-green/20 mt-1 pt-1 w-full text-center">
               {t('game.questionProgress', { current: currentQuestion, total: totalQuestions })}
             </span>
           )}
@@ -53,7 +56,7 @@ export const HUD: React.FC = () => {
       {/* Debug Hand Position (React side) */}
       {handActive && (
         <div 
-          className="fixed w-4 h-4 bg-red-500 rounded-full pointer-events-none z-[100] border-2 border-white shadow-lg"
+          className="fixed w-6 h-6 bg-sen-yellow rounded-full pointer-events-none z-[200] border-2 border-white shadow-[0_0_15px_rgba(255,215,0,0.8)]"
           style={{ 
             left: handX, 
             top: handY,
@@ -64,7 +67,7 @@ export const HUD: React.FC = () => {
 
       {/* Center: Action Buttons */}
       <div className="flex-1 flex items-center justify-center pointer-events-auto">
-        {status === 'idle' && (
+        {status === 'idle' && !onboardingEnabled && (
           <HandButton>
             <button
               onClick={() => setStatus('playing')}
@@ -78,16 +81,18 @@ export const HUD: React.FC = () => {
         )}
 
         {status === 'won' && (
-          <HandButton>
-            <button
-              onClick={resetGame}
-              className="btn-touch bg-sen-yellow text-black flex items-center gap-2 md:gap-4 px-8 py-4 md:px-12 md:py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-2 md:border-4 border-black"
-              aria-label={t('game.play_again')}
-            >
-              <RotateCcw className="w-8 h-8 md:w-12 md:h-12" />
-              <span className="text-2xl md:text-4xl font-bold uppercase tracking-wider">{t('common.playAgain')}</span>
-            </button>
-          </HandButton>
+          <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2">
+            <HandButton>
+              <button
+                onClick={resetGame}
+                className="btn-touch bg-sen-yellow text-black flex items-center gap-2 md:gap-4 px-8 py-4 md:px-12 md:py-6 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 border-2 md:border-4 border-black"
+                aria-label={t('game.play_again')}
+              >
+                <RotateCcw className="w-8 h-8 md:w-12 md:h-12" />
+                <span className="text-2xl md:text-4xl font-bold uppercase tracking-wider">{t('common.playAgain')}</span>
+              </button>
+            </HandButton>
+          </div>
         )}
       </div>
 

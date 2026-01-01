@@ -26,7 +26,7 @@
   "games": {
     "appleCatcher": {
       "title": "Catcher",
-      "description": "Catch the falling apples with your hand! Great for motor skills."
+      "description": "Catch the falling objects with your hand! Great for motor skills."
     },
     "arithmeticRain": {
       "title": "Arithmetic Rain",
@@ -50,6 +50,20 @@
     "animals": "Animals",
     "shapes": "Shapes"
   },
+  "bubble": {
+    "apple": "Apple",
+    "banana": "Banana",
+    "grapes": "Grapes",
+    "strawberry": "Strawberry",
+    "dog": "Dog",
+    "cat": "Cat",
+    "lion": "Lion",
+    "elephant": "Elephant",
+    "circle": "Circle",
+    "square": "Square",
+    "triangle": "Triangle",
+    "star": "Star"
+  },
   "game": {
     "count": "Count: {{count}}",
     "target": "Target: {{target}}",
@@ -65,9 +79,9 @@
   },
   "settings": {
     "title": "Teacher Settings",
-    "apple_speed": "Apple Speed",
+    "object_speed": "Object Speed",
     "hand_sensitivity": "Hand Sensitivity",
-    "apple_size": "Apple Size",
+    "apple_size": "Object Size",
     "language": "Language",
     "close_settings": "Close Settings",
     "high_contrast": "High Contrast",
@@ -86,7 +100,32 @@
     "roiDescription": "Calibrate the range of motion to match the child's physical ability.",
     "pinchThreshold": "Pinch Sensitivity",
     "grabRadius": "Grab Range",
-    "totalQuestions": "Questions per Session"
+    "totalQuestions": "Questions per Session",
+    "motion_sensitivity": "Motion Sensitivity",
+    "onboarding": "Onboarding",
+    "voice_feedback": "Voice Feedback",
+    "voice_rate": "Voice Speed",
+    "voice_pitch": "Voice Pitch"
+  },
+  "onboarding": {
+    "move_hand": "Move your hand to control the game!",
+    "get_ready": "Get ready to play!",
+    "instructions": "Follow the hand on screen",
+    "tracking_index": "We are tracking your index finger!",
+    "start_button": "Hold to Start",
+    "how_to_play": "How to Play:",
+    "pinch_to_grab": "Pinch to Grab!",
+    "use_index_thumb": "Use index and thumb",
+    "steps": {
+      "camera": "Stand so the camera can see your hand",
+      "pinch": "Pinch your index and thumb to grab objects",
+      "basket": "Move them into the basket to count",
+      "start": "Hover over the button below to start!",
+      "pen": "Use your index finger like a pen",
+      "trace": "Follow the yellow dots to trace the shape",
+      "control": "Move your index finger to control the game",
+      "touch": "Touch the objects to catch or pop them"
+    }
   },
   "objects": {
     "apple": "Apple",
@@ -96,18 +135,30 @@
     "basket": "Basket"
   },
   "game": {
-    "wellDone": "Well done!",
+    "score": "Score",
+    "wellDone": "Well done! You are amazing!",
     "tapToPlayAgain": "Tap to play again",
     "putObjectsInBasket": "Put {{count}} objects in the basket",
-    "correct": "Correct!",
-    "tryAgain": "Try again",
+    "correct": "Correct! Great job!",
+    "tryAgain": "Nice try! Let's try again!",
     "questionProgress": "Question {{current}} of {{total}}",
-    "objectsInBasket": "{{count}} / {{target}} in basket"
+    "objectsInBasket": "{{count}} / {{target}} in basket",
+    "greatJob": "Great job!",
+    "awesome": "Awesome!",
+    "keepGoing": "Keep going! You can do it!",
+    "youDidIt": "You did it! Fantastic!"
   },
   "shapes": {
     "circle": "Circle",
     "square": "Square",
-    "triangle": "Triangle"
+    "triangle": "Triangle",
+    "star": "Star",
+    "heart": "Heart",
+    "diamond": "Diamond",
+    "pentagon": "Pentagon",
+    "hexagon": "Hexagon",
+    "cross": "Cross",
+    "arrow": "Arrow"
   },
   "numbers": {
     "1": "One",
@@ -120,5 +171,33 @@
     "8": "Eight",
     "9": "Nine",
     "10": "Ten"
+  },
+  "bubble": {
+    "apple": "Apple",
+    "banana": "Banana",
+    "grapes": "Grapes",
+    "strawberry": "Strawberry",
+    "dog": "Dog",
+    "cat": "Cat",
+    "lion": "Lion",
+    "elephant": "Elephant",
+    "circle": "Circle",
+    "square": "Square",
+    "triangle": "Triangle",
+    "star": "Star"
+  },
+  "objects": {
+    "apple": "Apple",
+    "pikachu": "Pikachu",
+    "spider": "Spider",
+    "star": "Star"
+  },
+  "celebration": {
+    "keepGoing": "Great focus! Keep going!",
+    "youRock": "You rock! Ready for the next one?",
+    "sparkle": "Sparkles! Let's keep playing!",
+    "proud": "I'm proud of you!",
+    "nextUp": "Nice work—get ready for the next challenge!",
+    "mathMagic": "Math magic! You nailed it!"
   }
 }

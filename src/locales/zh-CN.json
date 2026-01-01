@@ -15,8 +15,8 @@
   },
   "games": {
     "appleCatcher": {
-      "title": "接苹果",
-      "description": "用手接住掉落的苹果！锻炼运动技能。"
+      "title": "接接乐",
+      "description": "用手接住掉落的物体！锻炼运动技能。"
     },
     "arithmeticRain": {
       "title": "算术雨",
@@ -55,9 +55,9 @@
   },
   "settings": {
     "title": "教师设置",
-    "apple_speed": "苹果速度",
+    "object_speed": "物体速度",
     "hand_sensitivity": "手部灵敏度",
-    "apple_size": "苹果大小",
+    "apple_size": "物体大小",
     "language": "语言",
     "close_settings": "关闭设置",
     "high_contrast": "高对比度",
@@ -81,6 +81,26 @@
     "spider": "蜘蛛",
     "star": "星星",
     "basket": "篮子"
+  },
+  "onboarding": {
+    "move_hand": "移动你的手来控制游戏！",
+    "get_ready": "准备好开始玩了！",
+    "instructions": "跟随屏幕上的手",
+    "tracking_index": "我们正在追踪你的食指！",
+    "start_button": "悬停以开始",
+    "how_to_play": "游戏玩法：",
+    "pinch_to_grab": "捏合抓取！",
+    "use_index_thumb": "使用食指和大拇指",
+    "steps": {
+      "camera": "站在摄像头前，让它看到你的手",
+      "pinch": "捏合食指和大拇指来抓取物体",
+      "basket": "将它们移入篮子中进行计数",
+      "start": "悬停在下方按钮上开始！",
+      "pen": "像用笔一样使用你的食指",
+      "trace": "跟随黄点描绘形状",
+      "control": "移动食指来控制游戏",
+      "touch": "触摸物体来捕捉或戳破它们"
+    }
   },
   "game": {
     "wellDone": "太棒了！",
@@ -107,5 +127,27 @@
     "8": "八",
     "9": "九",
     "10": "十"
+  },
+  "bubble": {
+    "apple": "苹果",
+    "banana": "香蕉",
+    "grapes": "葡萄",
+    "strawberry": "草莓",
+    "dog": "狗",
+    "cat": "猫",
+    "lion": "狮子",
+    "elephant": "大象",
+    "circle": "圆形",
+    "square": "正方形",
+    "triangle": "三角形",
+    "star": "星星"
+  },
+  "celebration": {
+    "keepGoing": "专注得很好！继续加油！",
+    "youRock": "你太棒了！准备好下一题了吗？",
+    "sparkle": "闪闪发光！我们继续玩！",
+    "proud": "我为你感到骄傲！",
+    "nextUp": "太棒了，准备迎接下一关！",
+    "mathMagic": "数学魔法！你成功了！"
   }
 }

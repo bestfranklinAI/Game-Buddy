@@ -95,26 +95,16 @@ export const HandButton: React.FC<HandButtonProps> = ({
   }, [dwellTime, onTrigger, children.props.onClick]);
 
   return (
-    <div ref={containerRef} className={cn("relative inline-block", className)}>
+    <div ref={containerRef} className={cn("relative inline-block overflow-visible", className)}>
       {children}
       
-      {/* Progress Ring Overlay */}
+      {/* Horizontal Progress Bar Overlay */}
       {isHovered && (
-        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          <svg className="w-full h-full -rotate-90 scale-110">
-            <circle
-              cx="50%"
-              cy="50%"
-              r="45%"
-              fill="none"
-              stroke="white"
-              strokeWidth="8"
-              strokeDasharray="283"
-              strokeDashoffset={283 - (283 * progress)}
-              strokeLinecap="round"
-              className="transition-all duration-75 ease-linear opacity-80"
-            />
-          </svg>
+        <div className="absolute -bottom-4 left-0 w-full h-4 bg-black/20 rounded-full overflow-hidden z-[210] border-2 border-white/30">
+          <div 
+            className="h-full bg-sen-yellow transition-all duration-75 ease-linear"
+            style={{ width: `${progress * 100}%` }}
+          />
         </div>
       )}
     </div>

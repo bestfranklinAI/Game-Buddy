@@ -49,7 +49,7 @@ export const sketch = (p: p5) => {
         if (ModeClass) {
           useStore.getState().setStatus('loading');
           await gameManager.switchMode(new ModeClass());
-          useStore.getState().setStatus('playing');
+          // Status will be set to 'playing' by the Onboarding component or Layout
         }
       }
     });
@@ -59,9 +59,6 @@ export const sketch = (p: p5) => {
     if (initialModeId && modeRegistry[initialModeId]) {
       await gameManager.switchMode(new modeRegistry[initialModeId]());
     }
-
-    // Signal ready
-    useStore.getState().setStatus('playing');
   };
 
   let resizeTimeout: any;
@@ -109,17 +106,24 @@ export const sketch = (p: p5) => {
       const normalizedY = (rawHandData.y - effectiveROIHigh) / (effectiveROILow - effectiveROIHigh);
       const clampedY = Math.max(0, Math.min(1, normalizedY));
       
+      let mappedThumbY = rawHandData.thumbY;
+      if (rawHandData.thumbY !== undefined) {
+        const normalizedThumbY = (rawHandData.thumbY - effectiveROIHigh) / (effectiveROILow - effectiveROIHigh);
+        mappedThumbY = Math.max(0, Math.min(1, normalizedThumbY)) * p.height;
+      }
+
       handData = {
         ...rawHandData,
-        y: clampedY * p.height
+        y: clampedY * p.height,
+        thumbY: mappedThumbY
       };
     } else {
       handData = rawHandData;
     }
 
     // Update store with hand data for UI components (like HandButton)
-    const { setHandData } = useStore.getState();
-    setHandData(handData.x, handData.y, handData.active);
+    const { setHandData, isGrabbing } = useStore.getState();
+    setHandData(handData.x, handData.y, handData.active, handData.thumbX, handData.thumbY);
     
     if (p.frameCount % 60 === 0 && handData.active) {
       console.log(`Sketch: Hand at (${Math.round(handData.x)}, ${Math.round(handData.y)})`);
@@ -138,12 +142,12 @@ export const sketch = (p: p5) => {
     // Draw Hand Cursor or Ghost Hand
     if (handData.active) {
       noHandTimer = 0;
-      drawHand(p, handData.x, handData.y, false);
+      drawHand(p, handData, false, isGrabbing);
     } else {
       noHandTimer++;
       if (noHandTimer > ghostHandThreshold) {
         const pulse = p.sin(p.frameCount * 0.1) * 10;
-        drawHand(p, p.width / 2, p.height / 2, true, pulse);
+        drawHand(p, { x: p.width / 2, y: p.height / 2, active: false }, true, false, pulse);
         
         p.push();
         p.textAlign(p.CENTER, p.CENTER);
@@ -168,15 +172,30 @@ export const sketch = (p: p5) => {
     p.pop();
   }
 
-  function drawHand(p: p5, x: number, y: number, isGhost: boolean, pulse: number = 0) {
+  function drawHand(p: p5, hand: HandData, isGhost: boolean, isGrabbing: boolean, pulse: number = 0) {
     p.push();
     p.noStroke();
-    if (isGhost) {
-      p.fill(255, 255, 255, 150 + p.sin(p.frameCount * 0.1) * 50); // Pulsing transparency
-    } else {
-      p.fill('#FACC15'); // SEN-Yellow: #FACC15
+    
+    const mainColor = isGrabbing ? '#22C55E' : '#FACC15'; // Green if grabbing, Yellow otherwise
+    const alpha = Math.floor(isGhost ? 150 + p.sin(p.frameCount * 0.1) * 50 : 255);
+    
+    // Draw Index Finger Spot
+    p.fill(mainColor + alpha.toString(16).padStart(2, '0'));
+    const size = (isGrabbing ? 50 : 40) + pulse;
+    p.ellipse(hand.x, hand.y, size, size);
+    
+    // Draw Thumb Spot if available
+    if (hand.thumbX !== undefined && hand.thumbY !== undefined) {
+      p.ellipse(hand.thumbX, hand.thumbY, size * 0.8, size * 0.8);
+      
+      // Draw connection line if grabbing
+      if (isGrabbing) {
+        p.stroke(mainColor);
+        p.strokeWeight(5);
+        p.line(hand.x, hand.y, hand.thumbX, hand.thumbY);
+      }
     }
-    p.ellipse(x, y, 40 + pulse, 40 + pulse);
+    
     p.pop();
   }
 };

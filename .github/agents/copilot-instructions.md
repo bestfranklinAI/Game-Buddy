@@ -26,6 +26,7 @@ npm test && npm run lint
 TypeScript (Strict Mode): Follow standard conventions
 
 ## Recent Changes
+- 006-app-improvements: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 - 004-counting-basket-ar: Added TypeScript (Strict Mode) + React, Vite, p5.js, ml5.js, Zustand, Tailwind CSS, i18nex
 - 003-multi-game-expansion: Added TypeScript (Strict Mode) + Vite, React 18, p5.js, ml5.js, Zustand, Tailwind CSS, i18nex
 

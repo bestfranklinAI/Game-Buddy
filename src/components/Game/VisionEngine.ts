@@ -96,9 +96,11 @@ export class VisionEngine {
           const forcePlay = () => {
             videoElt.play().catch(() => {});
             // Also try to resume audio context if needed
-            const audioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
-            if (audioCtx && audioCtx.state === 'suspended') {
-              audioCtx.resume();
+            const AudioContextClass = (window as any).AudioContext || (window as any).webkitAudioContext;
+            if (AudioContextClass) {
+              // We don't have a global instance here, but we can try to find any suspended ones
+              // or just rely on the fact that the next new AudioContext() will be allowed.
+              // For now, let's just ensure the video plays.
             }
           };
           window.addEventListener('touchstart', forcePlay, { once: true });
@@ -323,7 +325,7 @@ export class VisionEngine {
     drawY?: number, 
     drawW?: number, 
     drawH?: number
-  ): { x: number, y: number, active: boolean, distance: number } {
+  ): HandData {
     const dX = drawX ?? 0;
     const dY = drawY ?? 0;
     const dW = drawW ?? this.p.width;
@@ -349,17 +351,13 @@ export class VisionEngine {
     // Raw distance in video coordinates
     const distance = this.p.dist(thumbTip.x, thumbTip.y, indexTip.x, indexTip.y);
     
-    // Use index finger tip for position to be consistent with getHandData
-    // This prevents the cursor from jumping or being offset when switching modes
-    const targetX_video = indexTip.x;
-    const targetY_video = indexTip.y;
-
     const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
     const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
 
+    // Map index finger
     const { x: targetX, y: targetY } = this.mapVideoToCanvas(
-      targetX_video, 
-      targetY_video, 
+      indexTip.x, 
+      indexTip.y, 
       vW, 
       vH, 
       dX, 
@@ -368,7 +366,19 @@ export class VisionEngine {
       dH
     );
 
-    // Apply smoothing
+    // Map thumb
+    const { x: thumbX, y: thumbY } = this.mapVideoToCanvas(
+      thumbTip.x, 
+      thumbTip.y, 
+      vW, 
+      vH, 
+      dX, 
+      dY, 
+      dW, 
+      dH
+    );
+
+    // Apply smoothing to index finger
     if (this.smoothedX === 0 && this.smoothedY === 0) {
       this.smoothedX = targetX;
       this.smoothedY = targetY;
@@ -377,7 +387,14 @@ export class VisionEngine {
       this.smoothedY = this.p.lerp(this.smoothedY, targetY, this.lerpFactor);
     }
 
-    return { x: this.smoothedX, y: this.smoothedY, active: true, distance };
+    return { 
+      x: this.smoothedX, 
+      y: this.smoothedY, 
+      thumbX, 
+      thumbY, 
+      active: true, 
+      distance 
+    };
   }
 
   /**

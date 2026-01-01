@@ -6,6 +6,9 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/SEN-GAME/',
+  optimizeDeps: {
+    exclude: ['onnxruntime-web', '@mintplex-labs/piper-tts-web']
+  },
   plugins: [
     react(),
     tailwindcss(),
