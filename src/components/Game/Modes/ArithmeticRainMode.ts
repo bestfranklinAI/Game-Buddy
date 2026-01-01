@@ -3,6 +3,7 @@ import { BaseGameMode } from '../BaseGameMode';
 import type { HandData } from '../types';
 import { FallingObject } from '../Objects/FallingObject';
 import { useStore } from '../../../store/useStore';
+import { CelebrationLayer } from '../CelebrationLayer';
 
 export class ArithmeticRainMode extends BaseGameMode {
   readonly id = 'arithmetic-rain';
@@ -10,33 +11,38 @@ export class ArithmeticRainMode extends BaseGameMode {
   private currentProblem: { text: string; answer: number } = { text: '', answer: 0 };
   private lastSpawnTime: number = 0;
   private spawnInterval: number = 2000; // 2 seconds
+  private problemScale: number = 0;
+  private problemOpacity: number = 0;
+  private celebration = new CelebrationLayer();
 
   setup(_p: p5): void {
     this.generateProblem();
     this.numbers = [];
     
-    const { setStatus, resetCount, setTargetCount } = useStore.getState();
+    const { resetCount, setTargetCount, questionCount } = useStore.getState();
     resetCount();
-    setTargetCount(10); // Fixed 10 questions for math mode
-    setStatus('playing');
+    setTargetCount(questionCount); // Use configurable question count
   }
 
   update(p: p5, hand: HandData): void {
-    const { status, appleSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
+    const { status, objectSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
-    if (status !== 'playing') return;
+    if (status !== 'playing') {
+      this.lastSpawnTime = p.millis(); // Keep resetting until we start      this.numbers = []; // Clear any objects that might have spawned      return;
+    }
 
     // Check win condition
     if (currentCount >= targetCount) {
+      const message = this.celebration.trigger(p, { tone: 'full', speak: false });
       setStatus('won');
-      this.speak(this.t('game.wellDone'));
+      this.speak(`${message} ${this.t('game.wellDone')}`);
       return;
     }
 
     // Spawn numbers
     const now = p.millis();
     if (now - this.lastSpawnTime > this.spawnInterval) {
-      this.spawnNumber(p, appleSize, appleSpeed);
+      this.spawnNumber(p, appleSize, objectSpeed);
       this.lastSpawnTime = now;
     }
 
@@ -54,7 +60,12 @@ export class ArithmeticRainMode extends BaseGameMode {
           const caughtValue = parseInt(num.getLabel());
           if (caughtValue === this.currentProblem.answer) {
             incrementCount();
-            this.speak(this.t('game.correct'));
+            const encouragement = this.celebration.trigger(p, {
+              anchor: { x: num.x, y: num.y },
+              tone: 'soft',
+              speak: false,
+            });
+            this.speak(`${encouragement} ${this.t('game.correct')}`);
             this.playFeedback(880, 0.2); // High pitch for correct
             this.generateProblem();
             // Clear other numbers to avoid confusion
@@ -78,15 +89,28 @@ export class ArithmeticRainMode extends BaseGameMode {
   draw(p: p5): void {
     const { status } = useStore.getState();
 
-    // Draw Problem (positioned below the HUD)
+    // Draw Problem (positioned as a centered popup, moved down to avoid HUD)
     p.push();
-    p.textAlign(p.CENTER, p.TOP);
-    p.textSize(56);
-    p.fill(255);
-    p.stroke(0);
+    p.translate(p.width / 2, 240);
+    p.scale(this.problemScale);
+    
+    // Draw background box for the "popup"
+    p.rectMode(p.CENTER);
+    p.fill(0, 0, 0, 150 * (this.problemOpacity / 255));
+    p.stroke(255, this.problemOpacity);
     p.strokeWeight(4);
-    p.text(this.currentProblem.text, p.width / 2, 140);
+    p.rect(0, 0, 350, 100, 20);
+
+    p.textAlign(p.CENTER, p.CENTER);
+    p.textSize(64);
+    p.fill(255, this.problemOpacity);
+    p.noStroke();
+    p.text(this.currentProblem.text, 0, 0);
     p.pop();
+
+    // Animate popup
+    this.problemScale = p.lerp(this.problemScale, 1, 0.1);
+    this.problemOpacity = p.lerp(this.problemOpacity, 255, 0.1);
 
     // Draw Numbers
     this.numbers.forEach(num => num.draw(p));
@@ -94,6 +118,8 @@ export class ArithmeticRainMode extends BaseGameMode {
     if (status === 'won') {
       this.drawWinState(p);
     }
+
+    this.celebration.draw(p);
   }
 
   private generateProblem(): void {
@@ -103,11 +129,14 @@ export class ArithmeticRainMode extends BaseGameMode {
       text: `${a} + ${b} = ?`,
       answer: a + b
     };
+    this.problemScale = 0;
+    this.problemOpacity = 0;
     this.speak(this.currentProblem.text.replace('?', ''));
   }
 
   private spawnNumber(p: p5, size: number, speed: number): void {
-    const x = p.random(p.width * 0.1, p.width * 0.9);
+    const margin = p.width * 0.15;
+    const x = p.random(margin, p.width - margin);
     // 50% chance to spawn the correct answer
     const isCorrect = Math.random() > 0.5;
     const value = isCorrect 

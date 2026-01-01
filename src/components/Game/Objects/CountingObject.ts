@@ -21,13 +21,14 @@ export class CountingObject {
     if (img) this.img = img;
   }
 
-  update(handX: number, handY: number, isPinching: boolean) {
+  update(handX: number, handY: number, isPinching: boolean, lerpFactor: number = 1) {
     if (this.isPlaced) return;
 
     if (this.isGrabbed) {
       if (isPinching) {
-        this.x = handX;
-        this.y = handY;
+        // Apply smoothing based on lerpFactor
+        this.x = handX * lerpFactor + this.x * (1 - lerpFactor);
+        this.y = handY * lerpFactor + this.y * (1 - lerpFactor);
       } else {
         this.isGrabbed = false;
       }

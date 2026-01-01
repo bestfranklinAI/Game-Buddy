@@ -6,8 +6,8 @@ import { Upload, Trash2, Check } from 'lucide-react';
 import pikachuUrl from '../../assets/images/pikachu.svg';
 
 const DEFAULT_OBJECTS = [
-  { id: 'apple', name: 'objects.apple', icon: '🍎' },
   { id: 'pikachu', name: 'objects.pikachu', icon: '⚡', image: pikachuUrl },
+  { id: 'apple', name: 'objects.apple', icon: '🍎' },
   { id: 'spider', name: 'objects.spider', icon: '🕷️' },
   { id: 'star', name: 'objects.star', icon: '⭐' }
 ];
@@ -96,7 +96,7 @@ export const ObjectSelector: React.FC = () => {
     await deleteAsset(id);
     removeCustomObject(id);
     if (selectedObjectId === id) {
-      setSelectedObjectId('apple');
+      setSelectedObjectId('pikachu');
     }
   };
 

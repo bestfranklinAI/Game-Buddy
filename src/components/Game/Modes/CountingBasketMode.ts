@@ -3,6 +3,7 @@ import { BaseGameMode } from '../BaseGameMode';
 import type { HandData } from '../types';
 import { CountingObject } from '../Objects/CountingObject';
 import { useStore } from '../../../store/useStore';
+import { CelebrationLayer } from '../CelebrationLayer';
 
 export class CountingBasketMode extends BaseGameMode {
   readonly id = 'counting-basket';
@@ -11,6 +12,7 @@ export class CountingBasketMode extends BaseGameMode {
   private completionTimer: number = 0;
   private readonly completionDelay: number = 60; // 1 second delay
   private particles: any[] = [];
+  private celebration = new CelebrationLayer();
 
   setup(p: p5) {
     this.objects = [];
@@ -26,11 +28,7 @@ export class CountingBasketMode extends BaseGameMode {
       h: p.height * 0.5
     };
 
-    this.spawnObjects(p);
-
-    // Read question aloud
-    const { targetCount } = useStore.getState();
-    this.speak(this.t('game.putObjectsInBasket', { count: targetCount }));
+    // Don't spawn yet, wait for 'playing' status
   }
 
   private spawnObjects(p: p5) {
@@ -39,16 +37,21 @@ export class CountingBasketMode extends BaseGameMode {
     
     // Spawn objects on the left side in a grid-like fashion to avoid overlap
     const cols = 3;
-    const spacingX = (p.width * 0.4) / cols;
-    const spacingY = (p.height * 0.8) / Math.ceil(targetCount / cols);
+    const marginX = p.width * 0.1;
+    const marginTop = 160; // Avoid HUD and Gate
+    const spacingX = (p.width * 0.4 - marginX) / cols;
+    const spacingY = (p.height * 0.7) / Math.ceil(targetCount / cols);
 
     for (let i = 0; i < targetCount; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      const x = 50 + col * spacingX + p.random(-10, 10);
-      const y = 100 + row * spacingY + p.random(-10, 10);
+      const x = marginX + col * spacingX + p.random(-10, 10);
+      const y = marginTop + row * spacingY + p.random(-10, 10);
       this.objects.push(new CountingObject(x, y, appleSize, `obj-${i}`));
     }
+
+    // Read question aloud
+    this.speak(this.t('game.putObjectsInBasket', { count: targetCount }));
   }
 
   update(p: p5, handData: HandData) {
@@ -58,15 +61,25 @@ export class CountingBasketMode extends BaseGameMode {
       grabRadius, 
       incrementCount, 
       setStatus,
-      nextQuestion
+      nextQuestion,
+      motionSensitivity
     } = useStore.getState();
 
     if (status !== 'playing') return;
+
+    // Initial spawn when game starts
+    if (this.objects.length === 0) {
+      this.spawnObjects(p);
+    }
+
+    // motionSensitivity 1-10. 1 = very sensitive (lerp 1), 10 = very smooth (lerp 0.1)
+    const lerpFactor = Math.max(0.1, 1.1 - (motionSensitivity / 10));
 
     const isPinching = handData.active && (handData.distance || 1000) < pinchThreshold;
 
     // Check if any object is being grabbed
     let grabbedAny = this.objects.some(obj => obj.isGrabbed);
+    useStore.getState().setIsGrabbing(grabbedAny);
 
     for (const obj of this.objects) {
       if (obj.isPlaced) continue;
@@ -90,24 +103,26 @@ export class CountingBasketMode extends BaseGameMode {
           obj.isGrabbed = false;
           
           // Align nicely in the basket (grid-like layout)
-          const padding = 40;
+          const padding = 60; // Increased padding for better margin
           const availableW = this.basketBounds.w - padding * 2;
           const cols = 3;
           const col = (useStore.getState().currentCount) % cols;
           const row = Math.floor((useStore.getState().currentCount) / cols);
           
+          // Calculate position with margin
           obj.x = this.basketBounds.x + padding + (col * (availableW / (cols - 1 || 1)));
-          obj.y = this.basketBounds.y + this.basketBounds.h - padding - (row * 60);
+          obj.y = this.basketBounds.y + this.basketBounds.h - padding - (row * 70); // Increased row spacing
           
           incrementCount();
-          this.speak(useStore.getState().currentCount.toString());
+          const count = useStore.getState().currentCount;
+          this.speak(count <= 10 ? this.t(`numbers.${count}`) : count.toString());
           this.playSuccessSound(p);
         } else {
           obj.reset();
         }
       }
 
-      obj.update(handData.x, handData.y, isPinching);
+      obj.update(handData.x, handData.y, isPinching, lerpFactor);
     }
 
     // Check question completion using fresh state
@@ -115,20 +130,29 @@ export class CountingBasketMode extends BaseGameMode {
     if (freshState.currentCount >= freshState.targetCount) {
       this.completionTimer++;
       if (this.completionTimer >= this.completionDelay) {
+        const anchor = {
+          x: this.basketBounds.x + this.basketBounds.w / 2,
+          y: this.basketBounds.y,
+        };
+        const encouragement = this.celebration.trigger(p, {
+          anchor,
+          tone: 'full',
+          speak: false,
+        });
+
         if (freshState.currentQuestion >= freshState.totalQuestions) {
           setStatus('won');
-          this.speak(this.t('game.wellDone'));
+          this.speak(`${encouragement} ${this.t('game.wellDone')}`);
           this.playFeedback(880, 0.3);
-          this.spawnConfetti(p);
         } else {
           nextQuestion();
           this.spawnObjects(p);
           this.completionTimer = 0;
           this.playQuestionCompleteSound();
           
-          // Read next question
+          // Read next question with encouragement
           const nextTarget = useStore.getState().targetCount;
-          this.speak(this.t('game.putObjectsInBasket', { count: nextTarget }));
+          this.speak(`${encouragement} ${this.t('game.putObjectsInBasket', { count: nextTarget })}`);
         }
       }
     } else {
@@ -158,34 +182,6 @@ export class CountingBasketMode extends BaseGameMode {
     notes.forEach((freq, i) => {
       setTimeout(() => this.playFeedback(freq, 0.15), i * 80);
     });
-  }
-
-  private spawnConfetti(p: p5) {
-    for (let i = 0; i < 100; i++) {
-      this.particles.push({
-        x: p.width / 2,
-        y: p.height / 2,
-        vx: p.random(-10, 10),
-        vy: p.random(-15, 5),
-        color: p.color(p.random(255), p.random(255), p.random(255)),
-        size: p.random(5, 15),
-        alpha: 255,
-        update() {
-          this.x += this.vx;
-          this.y += this.vy;
-          this.vy += 0.5; // gravity
-          this.alpha -= 2;
-        },
-        draw(p: p5) {
-          p.push();
-          p.noStroke();
-          const c = this.color;
-          p.fill(p.red(c), p.green(c), p.blue(c), this.alpha);
-          p.rect(this.x, this.y, this.size, this.size);
-          p.pop();
-        }
-      });
-    }
   }
 
   draw(p: p5) {
@@ -233,6 +229,8 @@ export class CountingBasketMode extends BaseGameMode {
     if (status === 'won') {
       this.drawWinState(p);
     }
+
+    this.celebration.draw(p);
 
     // Draw particles
     for (const particle of this.particles) {

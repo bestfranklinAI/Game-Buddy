@@ -24,7 +24,14 @@ export interface DisplayConfig {
 interface AppSettings {
   highContrast: boolean;
   fontSizeMultiplier: number;
-  appleSpeed: number;
+  objectSpeed: number;
+  questionCount: number;
+  motionSensitivity: number;
+  onboardingEnabled: boolean;
+  voiceEnabled: boolean;
+  selectedVoice: string;
+  voiceRate: number;
+  voicePitch: number;
   handSensitivity: number;
   appleSize: number;
   soundVolume: number;
@@ -47,7 +54,10 @@ interface GameState {
   lastCatchTime: number;
   handX: number;
   handY: number;
+  thumbX?: number;
+  thumbY?: number;
   handActive: boolean;
+  isGrabbing: boolean;
   currentQuestion: number;
   totalQuestions: number;
   loadingStage: LoadingStage;
@@ -60,7 +70,14 @@ interface AppStore extends AppSettings, GameState {
   // Actions for Settings
   setHighContrast: (val: boolean) => void;
   setFontSizeMultiplier: (val: number) => void;
-  setAppleSpeed: (val: number) => void;
+  setObjectSpeed: (val: number) => void;
+  setQuestionCount: (val: number) => void;
+  setMotionSensitivity: (val: number) => void;
+  setOnboardingEnabled: (val: boolean) => void;
+  setVoiceEnabled: (val: boolean) => void;
+  setSelectedVoice: (val: string) => void;
+  setVoiceRate: (val: number) => void;
+  setVoicePitch: (val: number) => void;
   setHandSensitivity: (val: number) => void;
   setAppleSize: (val: number) => void;
   setSoundVolume: (val: number) => void;
@@ -83,7 +100,8 @@ interface AppStore extends AppSettings, GameState {
   resetCount: () => void;
   resetGame: () => void;
   setTargetCount: (count: number) => void;
-  setHandData: (x: number, y: number, active: boolean) => void;
+  setHandData: (x: number, y: number, active: boolean, thumbX?: number, thumbY?: number) => void;
+  setIsGrabbing: (val: boolean) => void;
   setCurrentQuestion: (val: number) => void;
   setTotalQuestions: (val: number) => void;
   nextQuestion: () => void;
@@ -99,7 +117,14 @@ export const useStore = create<AppStore>()(
       // Default Settings
       highContrast: true,
       fontSizeMultiplier: 1.0,
-      appleSpeed: 5,
+      objectSpeed: 3,
+      questionCount: 10,
+      motionSensitivity: 0.5,
+      onboardingEnabled: true,
+      voiceEnabled: true,
+      selectedVoice: '',
+      voiceRate: 0.9,
+      voicePitch: 1.1,
       handSensitivity: 50,
       appleSize: 100,
       soundVolume: 100,
@@ -108,7 +133,7 @@ export const useStore = create<AppStore>()(
       visualTrail: true,
       roiHigh: 0,
       roiLow: 480,
-      selectedObjectId: 'apple',
+      selectedObjectId: 'pikachu',
       customObjects: [],
       pinchThreshold: 40,
       grabRadius: 60,
@@ -122,6 +147,7 @@ export const useStore = create<AppStore>()(
       handX: 0,
       handY: 0,
       handActive: false,
+      isGrabbing: false,
       currentQuestion: 1,
       totalQuestions: 10,
       loadingStage: 'idle',
@@ -137,7 +163,14 @@ export const useStore = create<AppStore>()(
       // Settings Actions
       setHighContrast: (highContrast) => set({ highContrast }),
       setFontSizeMultiplier: (fontSizeMultiplier) => set({ fontSizeMultiplier }),
-      setAppleSpeed: (appleSpeed) => set({ appleSpeed }),
+      setObjectSpeed: (objectSpeed) => set({ objectSpeed }),
+      setQuestionCount: (questionCount) => set({ questionCount }),
+      setMotionSensitivity: (motionSensitivity) => set({ motionSensitivity }),
+      setOnboardingEnabled: (onboardingEnabled) => set({ onboardingEnabled }),
+      setVoiceEnabled: (voiceEnabled) => set({ voiceEnabled }),
+      setSelectedVoice: (selectedVoice) => set({ selectedVoice }),
+      setVoiceRate: (voiceRate) => set({ voiceRate }),
+      setVoicePitch: (voicePitch) => set({ voicePitch }),
       setHandSensitivity: (handSensitivity) => set({ handSensitivity }),
       setAppleSize: (appleSize) => set({ appleSize }),
       setSoundVolume: (soundVolume) => set({ soundVolume }),
@@ -184,13 +217,14 @@ export const useStore = create<AppStore>()(
           lastCatchTime: Date.now()
         };
       }),
-      resetCount: () => set({ currentCount: 0 }),
+      resetCount: () => set({ currentCount: 0, isGrabbing: false }),
       resetGame: () => set((state) => {
         const isCounting = state.activeGameId === 'counting-basket';
         return { 
           currentCount: 0, 
-          status: 'playing',
+          status: 'idle',
           lastCatchTime: 0,
+          isGrabbing: false,
           targetCount: isCounting 
             ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
             : Math.floor(Math.random() * 20) + 1,
@@ -198,7 +232,8 @@ export const useStore = create<AppStore>()(
         };
       }),
       setTargetCount: (targetCount) => set({ targetCount }),
-      setHandData: (handX, handY, handActive) => set({ handX, handY, handActive }),
+      setHandData: (handX, handY, handActive, thumbX, thumbY) => set({ handX, handY, handActive, thumbX, thumbY }),
+      setIsGrabbing: (isGrabbing) => set({ isGrabbing }),
       setCurrentQuestion: (currentQuestion) => set({ currentQuestion }),
       setTotalQuestions: (totalQuestions) => set({ totalQuestions }),
       nextQuestion: () => set((state) => ({
@@ -218,7 +253,14 @@ export const useStore = create<AppStore>()(
       partialize: (state) => ({
         highContrast: state.highContrast,
         fontSizeMultiplier: state.fontSizeMultiplier,
-        appleSpeed: state.appleSpeed,
+        objectSpeed: state.objectSpeed,
+        questionCount: state.questionCount,
+        motionSensitivity: state.motionSensitivity,
+        onboardingEnabled: state.onboardingEnabled,
+        voiceEnabled: state.voiceEnabled,
+        selectedVoice: state.selectedVoice,
+        voiceRate: state.voiceRate,
+        voicePitch: state.voicePitch,
         handSensitivity: state.handSensitivity,
         appleSize: state.appleSize,
         soundVolume: state.soundVolume,

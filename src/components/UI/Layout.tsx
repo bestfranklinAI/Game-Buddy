@@ -7,10 +7,35 @@ import { Controls } from '../Settings/Controls';
 import { Home } from './Catalog/Home';
 import { useStore } from '../../store/useStore';
 import { LoadingOverlay } from './LoadingOverlay';
+import { Onboarding } from './Onboarding';
+import { speechEngine } from '../../utils/speech';
 
 export const Layout: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const { activeGameId } = useStore();
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState(false);
+  
+  const activeGameId = useStore(state => state.activeGameId);
+  const loadingStage = useStore(state => state.loadingStage);
+  const setStatus = useStore(state => state.setStatus);
+  const language = useStore(state => state.language);
+
+  // Preload speech engine when language changes
+  React.useEffect(() => {
+    speechEngine.preload();
+  }, [language]);
+
+  const handleOnboardingComplete = React.useCallback(() => {
+    setIsOnboardingComplete(true);
+    setStatus('playing');
+  }, [setStatus]);
+
+  // Reset onboarding when game changes or returns to home
+  React.useEffect(() => {
+    if (!activeGameId) {
+      setIsOnboardingComplete(false);
+      setStatus('idle');
+    }
+  }, [activeGameId, setStatus]);
 
   return (
     <div className={`relative w-full h-[100dvh] bg-black ${activeGameId ? 'overflow-hidden' : 'overflow-y-auto'}`}>
@@ -24,6 +49,11 @@ export const Layout: React.FC = () => {
           
           {/* Loading Overlay */}
           <LoadingOverlay />
+
+          {/* Onboarding Overlay - only show when loading is done */}
+          {!isOnboardingComplete && loadingStage === 'ready' && (
+            <Onboarding onComplete={handleOnboardingComplete} />
+          )}
         </>
       ) : (
         <Home />

@@ -11,6 +11,9 @@ const customImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
 // Cache for loaded default images
 const defaultImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
 
+// Shared AudioContext to avoid "too many instances" and handle resumption
+let sharedAudioCtx: AudioContext | null = null;
+
 /**
  * Abstract base class for all game modes.
  * Provides shared utilities and common state.
@@ -94,23 +97,30 @@ export abstract class BaseGameMode implements IGameMode {
     if (quietMode || soundVolume === 0) return;
 
     try {
-      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume();
+      }
+
+      const oscillator = sharedAudioCtx.createOscillator();
+      const gainNode = sharedAudioCtx.createGain();
 
       oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+      oscillator.frequency.setValueAtTime(frequency, sharedAudioCtx.currentTime);
       
       // Scale volume: soundVolume is 0-100, multiply by 0.5 for max gain of 0.5
       const volume = (soundVolume / 100) * 0.5;
-      gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      gainNode.gain.setValueAtTime(volume, sharedAudioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, sharedAudioCtx.currentTime + duration);
 
       oscillator.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+      gainNode.connect(sharedAudioCtx.destination);
 
       oscillator.start();
-      oscillator.stop(audioCtx.currentTime + duration);
+      oscillator.stop(sharedAudioCtx.currentTime + duration);
     } catch (e) {
       console.warn('Audio feedback failed', e);
     }
@@ -175,11 +185,16 @@ export abstract class BaseGameMode implements IGameMode {
                   if (blob) {
                     const pngUrl = URL.createObjectURL(blob);
                     p.loadImage(pngUrl, (loadedImg) => {
-                      console.log('Pikachu loaded successfully as PNG');
-                      defaultImageCache.set('pikachu', loadedImg);
+                      if (loadedImg && loadedImg.width > 0 && loadedImg.height > 0) {
+                        console.log('Pikachu loaded successfully as PNG');
+                        defaultImageCache.set('pikachu', loadedImg);
+                      } else {
+                        console.error('Loaded Pikachu image is invalid');
+                        defaultImageCache.set('pikachu', null);
+                      }
                       URL.revokeObjectURL(pngUrl);
                     }, () => {
-                      console.error('Failed to load pikachu PNG');
+                      console.error('Failed to load pikachu PNG into p5.Image');
                       defaultImageCache.set('pikachu', null);
                       URL.revokeObjectURL(pngUrl);
                     });
@@ -237,7 +252,12 @@ export abstract class BaseGameMode implements IGameMode {
       const url = await getAssetUrl(objectId);
       if (url) {
         p.loadImage(url, (img) => {
-          customImageCache.set(objectId, img);
+          if (img && img.width > 0 && img.height > 0) {
+            customImageCache.set(objectId, img);
+          } else {
+            console.warn('Loaded custom image is invalid:', objectId);
+            customImageCache.set(objectId, null);
+          }
         }, () => {
           console.warn('Failed to load custom image:', objectId);
           customImageCache.set(objectId, null);
