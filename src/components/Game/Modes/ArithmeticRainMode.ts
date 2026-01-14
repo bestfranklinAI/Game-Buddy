@@ -19,20 +19,24 @@ export class ArithmeticRainMode extends BaseGameMode {
     this.generateProblem();
     this.numbers = [];
     
-    const { resetCount, setTargetCount, questionCount } = useStore.getState();
-    resetCount();
-    setTargetCount(questionCount); // Use configurable question count
+    const { resetGame, setTargetCount, questionCount } = useStore.getState();
+    resetGame();
+    setTargetCount(questionCount);
   }
 
   update(p: p5, hand: HandData): void {
     const { status, objectSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
     if (status !== 'playing') {
-      this.lastSpawnTime = p.millis(); // Keep resetting until we start      this.numbers = []; // Clear any objects that might have spawned      return;
+      if (this.numbers.length > 0) {
+        this.numbers = [];
+      }
+      this.lastSpawnTime = p.millis() - this.spawnInterval;
+      return;
     }
 
     // Check win condition
-    if (currentCount >= targetCount) {
+    if (currentCount >= targetCount && status === 'playing') {
       const message = this.celebration.trigger(p, { tone: 'full', speak: false });
       setStatus('won');
       this.speak(`${message} ${this.t('game.wellDone')}`);
@@ -60,12 +64,15 @@ export class ArithmeticRainMode extends BaseGameMode {
           const caughtValue = parseInt(num.getLabel());
           if (caughtValue === this.currentProblem.answer) {
             incrementCount();
+            const count = useStore.getState().currentCount;
+            
             const encouragement = this.celebration.trigger(p, {
               anchor: { x: num.x, y: num.y },
               tone: 'soft',
               speak: false,
             });
-            this.speak(`${encouragement} ${this.t('game.correct')}`);
+            
+            this.speakCount(count, encouragement);
             this.playFeedback(880, 0.2); // High pitch for correct
             this.generateProblem();
             // Clear other numbers to avoid confusion
@@ -87,22 +94,26 @@ export class ArithmeticRainMode extends BaseGameMode {
   }
 
   draw(p: p5): void {
-    const { status } = useStore.getState();
+    const { status, isMobilePortrait } = useStore.getState();
 
     // Draw Problem (positioned as a centered popup, moved down to avoid HUD)
     p.push();
-    p.translate(p.width / 2, 240);
-    p.scale(this.problemScale);
+    // On mobile portrait, move the problem popup higher or lower to avoid center overlap
+    const problemY = isMobilePortrait ? 200 : 240;
+    p.translate(p.width / 2, problemY);
+    p.scale(isMobilePortrait ? this.problemScale * 0.8 : this.problemScale);
     
     // Draw background box for the "popup"
     p.rectMode(p.CENTER);
+    const boxW = isMobilePortrait ? 280 : 350;
+    const boxH = isMobilePortrait ? 80 : 100;
     p.fill(0, 0, 0, 150 * (this.problemOpacity / 255));
     p.stroke(255, this.problemOpacity);
     p.strokeWeight(4);
-    p.rect(0, 0, 350, 100, 20);
+    p.rect(0, 0, boxW, boxH, 20);
 
     p.textAlign(p.CENTER, p.CENTER);
-    p.textSize(64);
+    p.textSize(isMobilePortrait ? 48 : 64);
     p.fill(255, this.problemOpacity);
     p.noStroke();
     p.text(this.currentProblem.text, 0, 0);

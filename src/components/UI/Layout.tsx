@@ -16,6 +16,7 @@ export const Layout: React.FC = () => {
   
   const activeGameId = useStore(state => state.activeGameId);
   const loadingStage = useStore(state => state.loadingStage);
+  const status = useStore(state => state.status);
   const setStatus = useStore(state => state.setStatus);
   const language = useStore(state => state.language);
 
@@ -29,13 +30,13 @@ export const Layout: React.FC = () => {
     setStatus('playing');
   }, [setStatus]);
 
-  // Reset onboarding when game changes or returns to home
+  // Reset onboarding when game changes or returns to home or status is idle
   React.useEffect(() => {
-    if (!activeGameId) {
+    if (!activeGameId || status === 'idle') {
       setIsOnboardingComplete(false);
-      setStatus('idle');
+      if (!activeGameId) setStatus('idle');
     }
-  }, [activeGameId, setStatus]);
+  }, [activeGameId, status, setStatus]);
 
   return (
     <div className={`relative w-full h-[100dvh] bg-black ${activeGameId ? 'overflow-hidden' : 'overflow-y-auto'}`}>

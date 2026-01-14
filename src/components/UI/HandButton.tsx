@@ -20,41 +20,66 @@ export const HandButton: React.FC<HandButtonProps> = ({
   dwellTime = 1000,
   className 
 }) => {
-  const { handX, handY, handActive } = useStore();
+  const { handX, handY, handActive, interactionSettings } = useStore();
   const [progress, setProgress] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
 
+  const handleClick = () => {
+    if (interactionSettings.enableTapFallback) {
+      if (onTrigger) {
+        onTrigger();
+      } else if (children.props.onClick) {
+        children.props.onClick();
+      }
+    }
+  };
+
   // Use a ref to keep track of the current hover state to avoid useEffect closure issues
   const isInsideRef = useRef(false);
+  const lastInsideTimeRef = useRef(0);
 
   useEffect(() => {
-    if (!handActive || !containerRef.current) {
+    if (!containerRef.current) {
       isInsideRef.current = false;
       return;
     }
 
     const rect = containerRef.current.getBoundingClientRect();
+    const { isMobilePortrait } = useStore.getState();
+    const buffer = isMobilePortrait ? 20 : 10;
     
-    // Add a small buffer to make it easier to hit
-    const buffer = 10;
-    const isInside = 
+    const isActuallyInside = 
+      handActive && 
       handX >= rect.left - buffer && 
       handX <= rect.right + buffer && 
       handY >= rect.top - buffer && 
       handY <= rect.bottom + buffer;
 
-    if (isInside !== isInsideRef.current) {
-      console.log(`HandButton: ${isInside ? 'ENTERED' : 'EXITED'}`, { handX, handY, rect });
+    if (isActuallyInside !== isInsideRef.current) {
+      if (isActuallyInside) {
+        console.log(`HandButton: ENTERED`, { handX, handY });
+        lastInsideTimeRef.current = performance.now();
+      } else {
+        console.log(`HandButton: EXITED`);
+      }
+      isInsideRef.current = isActuallyInside;
+    } else if (isActuallyInside) {
+      lastInsideTimeRef.current = performance.now();
     }
-    isInsideRef.current = isInside;
   }, [handX, handY, handActive]);
 
   useEffect(() => {
     const checkDwell = (now: number) => {
-      if (isInsideRef.current) {
+      // A hand is considered "inside" if it's currently inside OR it was recently inside (grace period)
+      // This helps with detection flickers
+      const gracePeriod = 400; // ms
+      const hasRecentInside = (now - lastInsideTimeRef.current < gracePeriod);
+      const isEffectivelyInside = isInsideRef.current || hasRecentInside;
+
+      if (isEffectivelyInside) {
         if (!startTimeRef.current) {
           startTimeRef.current = now;
           setIsHovered(true);
@@ -92,10 +117,14 @@ export const HandButton: React.FC<HandButtonProps> = ({
         cancelAnimationFrame(timerRef.current);
       }
     };
-  }, [dwellTime, onTrigger, children.props.onClick]);
+  }, [dwellTime, onTrigger, children.props.onClick, handActive]);
 
   return (
-    <div ref={containerRef} className={cn("relative inline-block overflow-visible", className)}>
+    <div 
+      ref={containerRef} 
+      className={cn("relative inline-block overflow-visible cursor-pointer", className)}
+      onClick={handleClick}
+    >
       {children}
       
       {/* Horizontal Progress Bar Overlay */}

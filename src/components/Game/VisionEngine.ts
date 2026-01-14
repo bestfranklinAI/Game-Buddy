@@ -49,13 +49,42 @@ export class VisionEngine {
         setLoadingStage('camera');
         setLoadingProgress(10);
 
-        // Create webcam capture
-        this.video = this.p.createCapture(this.p.VIDEO, (stream: any) => {
+        // Security context check
+        if (typeof window !== 'undefined' && window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          const errorMsg = 'Camera requires a secure HTTPS connection (SSL) on mobile. Please check your URL.';
+          setLoadingError(errorMsg);
+          reject(new Error(errorMsg));
+          return;
+        }
+
+        // Check for getUserMedia support
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          const errorMsg = 'Camera (getUserMedia) is not supported in this browser or over this connection.';
+          setLoadingError(errorMsg);
+          reject(new Error(errorMsg));
+          return;
+        }
+
+        // Check for portrait orientation
+        const isActuallyPortrait = window.innerHeight > window.innerWidth;
+        const mobile = isMobile() || isIPad();
+        
+        const constraints = {
+          video: {
+            facingMode: 'user',
+            width: { ideal: mobile && isActuallyPortrait ? 480 : 640 },
+            height: { ideal: mobile && isActuallyPortrait ? 640 : 480 }
+          },
+          audio: false
+        };
+
+        this.video = this.p.createCapture(constraints as any, (stream: any) => {
           if (!stream) {
             this.hasCameraError = true;
             setLoadingError('Camera access denied');
             reject(new Error('Camera access denied'));
           } else {
+            console.log("Camera stream started");
             setLoadingProgress(40);
             if (this.video?.elt) {
               const videoElt = this.video.elt as HTMLVideoElement;
@@ -78,9 +107,8 @@ export class VisionEngine {
             }
           }
         });
-        this.video.size(640, 480);
         
-        // Safari/iPad fix: hide using CSS instead of .hide() which uses display:none
+        // Hide using CSS instead of .hide() which uses display:none
         if (this.video.elt) {
           const videoElt = this.video.elt as HTMLVideoElement;
           videoElt.style.position = 'fixed';
@@ -134,11 +162,13 @@ export class VisionEngine {
           // Start detecting hands
           if (this.video && this.video.elt) {
             const startDetection = () => {
-              if (!this.video) return; // Cleanup check
+              if (!this.video || !this.video.elt) return; // Cleanup check
               
-              if ((this.video.elt as HTMLVideoElement).readyState >= 2) {
+              const videoElt = this.video.elt as HTMLVideoElement;
+              // Ensure video is ready AND has non-zero dimensions to avoid WebGL texture errors
+              if (videoElt.readyState >= 3 && videoElt.videoWidth > 0) {
                 try {
-                  this.handpose.detectStart(this.video.elt, (results: any[]) => {
+                  this.handpose.detectStart(videoElt, (results: any[]) => {
                     if (results && results.length > 0) {
                       if (this.predictions.length === 0) console.log('Hand tracking active');
                       this.predictions = results;
@@ -192,6 +222,50 @@ export class VisionEngine {
   }
 
   /**
+   * Stops the camera and tracking. 
+   * CRITICAL: Use this to free resources and respect privacy.
+   */
+  stop() {
+    console.log('VisionEngine: Stopping resources...');
+    
+    // Stop ML5 detection first
+    if (this.handpose) {
+      if (typeof this.handpose.detectStop === 'function') {
+        try {
+          this.handpose.detectStop();
+          console.log('VisionEngine: Detection stopped');
+        } catch (e) {
+          console.warn('VisionEngine: detectStop failed', e);
+        }
+      } else if (this.handpose.model && typeof this.handpose.model.stop === 'function') {
+        // Fallback for some ml5 versions
+        this.handpose.model.stop();
+      }
+    }
+
+    // Stop and remove video capture
+    if (this.video && this.video.elt) {
+      const videoElt = this.video.elt as HTMLVideoElement;
+      if (videoElt.srcObject instanceof MediaStream) {
+        videoElt.srcObject.getTracks().forEach(track => {
+          track.stop();
+          console.log(`VisionEngine: Stopped track ${track.label}`);
+        });
+        videoElt.srcObject = null;
+      }
+      
+      // Stop the capture element
+      this.video.remove();
+      this.video = null;
+    }
+
+    this.isModelLoaded = false;
+    this.predictions = [];
+    this.smoothedX = 0;
+    this.smoothedY = 0;
+  }
+
+  /**
    * Returns the current hand position and activity status.
    * Maps coordinates to the specified drawing area using "cover" fit logic.
    */
@@ -232,9 +306,18 @@ export class VisionEngine {
       return { x: 0, y: 0, active: false };
     }
 
+    if (this.p.frameCount % 600 === 0) {
+      console.log('VisionEngine: Raw Index Finger:', { x: indexFinger.x, y: indexFinger.y, flipped: this.profile.flipped });
+    }
+
     // Use actual video dimensions for mapping if available
     const vW = (this.video?.elt as HTMLVideoElement)?.videoWidth || 640;
     const vH = (this.video?.elt as HTMLVideoElement)?.videoHeight || 480;
+
+    // Log dimensions if they differ from what m5 expects
+    if (this.p.frameCount % 300 === 0) {
+      console.log(`VisionEngine: Video ${vW}x${vH}, Canvas ${dW}x${dH}`);
+    }
 
     const { x: targetX, y: targetY } = this.mapVideoToCanvas(
       indexFinger.x, 
@@ -272,13 +355,34 @@ export class VisionEngine {
     dW: number, 
     dH: number
   ): { x: number, y: number } {
-    const { displayConfig } = useStore.getState();
+    const { displayConfig, isMobilePortrait } = useStore.getState();
     const fit = displayConfig.videoFit;
 
     const videoAspect = vW / vH;
     const canvasAspect = dW / dH;
 
-    if (fit === 'cover') {
+    if (isMobilePortrait) {
+      // Logic must match exactly with drawVideo()
+      const targetAspect = 9 / 16;
+      
+      let srcX = 0, srcY = 0, srcW = vW, srcH = vH;
+      if (targetAspect < videoAspect) {
+        const newSrcW = vH * targetAspect;
+        srcX = (vW - newSrcW) / 2;
+        srcW = newSrcW;
+      } else {
+        const newSrcH = vW / targetAspect;
+        srcY = (vH - newSrcH) / 2;
+        srcH = newSrcH;
+      }
+
+      return {
+        // Map to the full canvas width and height on mobile portrait
+        // to ensure the user can reach all parts of the screen
+        x: this.p.map(vX, srcX, srcX + srcW, dX, dX + dW),
+        y: this.p.map(vY, srcY, srcY + srcH, dY, dY + dH)
+      };
+    } else if (fit === 'cover') {
       let srcX = 0;
       let srcY = 0;
       let srcW = vW;
@@ -428,7 +532,7 @@ export class VisionEngine {
     const dH = this.p.height;
     if (dW === 0 || dH === 0) return;
 
-    const { displayConfig } = useStore.getState();
+    const { displayConfig, isMobilePortrait } = useStore.getState();
     const fit = displayConfig.videoFit;
 
     const videoAspect = vW / vH;
@@ -444,7 +548,35 @@ export class VisionEngine {
     let destW = dW;
     let destH = dH;
 
-    if (fit === 'cover') {
+    if (isMobilePortrait) {
+      // FOR MOBILE PORTRAIT:
+      // We ignore the global cover/contain toggle and use a specific 9:16 optimized fit
+      // This centers the video, makes the head smaller, and lets the gradient background show.
+      const targetAspect = 9 / 16; 
+      
+      if (canvasAspect < targetAspect) {
+        // Narrow screen (normal phone)
+        destW = dW;
+        destH = dW / targetAspect;
+        destY = (dH - destH) / 2;
+      } else {
+        destH = dH * 0.8; // Use 80% screen height to avoid being too big
+        destW = destH * targetAspect;
+        destX = (dW - destW) / 2;
+        destY = (dH - destH) / 2;
+      }
+      
+      // Calculate source crop for the 9:16 window from the portrait video (3:4)
+      if (targetAspect < videoAspect) {
+        const newSrcW = vH * targetAspect;
+        srcX = (vW - newSrcW) / 2;
+        srcW = newSrcW;
+      } else {
+        const newSrcH = vW / targetAspect;
+        srcY = (vH - newSrcH) / 2;
+        srcH = newSrcH;
+      }
+    } else if (fit === 'cover') {
       if (canvasAspect > videoAspect) {
         const newSrcH = vW / canvasAspect;
         srcY = (vH - newSrcH) / 2;
@@ -473,7 +605,18 @@ export class VisionEngine {
     // Adjust destX for mirrored coordinate system
     const mirroredDestX = dW - (destX + destW);
     
-    this.p.image(this.video, mirroredDestX, destY, destW, destH, srcX, srcY, srcW, srcH);
+    // Draw with rounded corners for a "fun" feel on mobile
+    if (isMobilePortrait) {
+      // We can't easily use p5 image rounded corners, but we can clip or just draw.
+      // Since it's a game, a clean floating rectangle looks good.
+      this.p.stroke(255, 255, 255, 100);
+      this.p.strokeWeight(4);
+      this.p.image(this.video, mirroredDestX, destY, destW, destH, srcX, srcY, srcW, srcH);
+      this.p.noFill();
+      this.p.rect(mirroredDestX, destY, destW, destH, 20); // Border with rounded corners
+    } else {
+      this.p.image(this.video, mirroredDestX, destY, destW, destH, srcX, srcY, srcW, srcH);
+    }
     this.p.pop();
   }
 

@@ -78,7 +78,7 @@ export const Home: React.FC = () => {
       </div>
 
       <footer className="mt-12 md:mt-16 pb-8 text-gray-400 text-sm">
-        © 2025 Math Buddy - {t('catalog.footer')}
+        © 2026 Math Buddy - {t('catalog.footer')}
       </footer>
     </div>
   );

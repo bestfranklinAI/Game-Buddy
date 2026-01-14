@@ -1,10 +1,11 @@
 import * as tts from '@mintplex-labs/piper-tts-web';
 import * as ort from 'onnxruntime-web';
 import { useStore } from '../store/useStore';
+import { isSafari } from './device';
 
-// Configure ONNX Runtime and Piper TTS to use a more reliable CDN (jsDelivr)
-// This avoids "Failed to fetch dynamically imported module" errors from cdnjs
-if (typeof window !== 'undefined') {
+// Configure ONNX Runtime and Piper TTS only for non-Safari browsers.
+// Safari uses native TTS to avoid WASM overhead and compatibility issues.
+if (typeof window !== 'undefined' && !isSafari()) {
   try {
     console.log('SpeechEngine: Configuring ONNX Runtime and Piper TTS...');
     // Configure global ONNX runtime environment
@@ -43,6 +44,7 @@ class SpeechEngine {
   private voices: SpeechSynthesisVoice[] = [];
   private audio: HTMLAudioElement | null = null;
   private preloadedVoices = new Set<string>();
+  private wavCache = new Map<string, Blob>();
   private isPreloading = false;
   private lastSpeakId = 0;
 
@@ -95,38 +97,61 @@ class SpeechEngine {
   }
 
   /**
-   * Preloads the voice model for the current language to reduce latency.
+   * Preloads the voice model and common phrases to eliminate runtime lag.
    */
   async preload() {
-    const { language } = useStore.getState();
-    console.log(`SpeechEngine: preload() called for language: ${language}`);
+    // Check for secure context and storage support
+    if (typeof window !== 'undefined') {
+      if (!window.isSecureContext) {
+        console.warn('SpeechEngine: Piper TTS requires a secure context (HTTPS/localhost). Preload skipped.');
+        return;
+      }
+      if (!navigator.storage || !navigator.storage.getDirectory) {
+        console.warn('SpeechEngine: File System Access API (OPFS) not supported in this browser. Preload skipped.');
+        return;
+      }
+    }
 
-    // Only preload if Piper supports this language (English or Mandarin)
+    const { language } = useStore.getState();
     const voiceMap: Record<string, string> = {
       'en': 'en_US-hfc_female-medium',
       'zh-CN': 'zh_CN-huayan-medium',
     };
 
     const voiceId = voiceMap[language];
-    console.log(`SpeechEngine: voiceId for ${language}: ${voiceId}`);
-
-    if (!voiceId || this.preloadedVoices.has(voiceId) || this.isPreloading) {
-      console.log(`SpeechEngine: Skipping preload - voiceId: ${voiceId}, already preloaded: ${this.preloadedVoices.has(voiceId)}, isPreloading: ${this.isPreloading}`);
+    if (!voiceId || this.isPreloading || isSafari()) {
+      if (isSafari()) {
+        console.log('SpeechEngine: Safari detected, using native TTS (skipping Piper preload)');
+        useStore.getState().setSpeechEngineReady(true);
+      }
       return;
     }
 
     try {
       this.isPreloading = true;
-      console.log(`SpeechEngine: Preloading voice ${voiceId}...`);
-      // Calling predict with an empty string or a space can trigger model download/caching
-      await tts.predict({
-        text: ' ',
-        voiceId: voiceId as any,
-      });
+      console.log(`SpeechEngine: Pre-caching common phrases for ${language}...`);
+      
+      const phrasesToCache = [
+        '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+        'apple', 'star', 'dog', 'cat'
+      ];
+
+      // Sequential predict to avoid overloading WASM workers during init
+      for (const phrase of phrasesToCache) {
+        const cacheKey = `${voiceId}_${phrase}`;
+        if (!this.wavCache.has(cacheKey)) {
+          const wav = await tts.predict({ text: phrase, voiceId: voiceId as any });
+          this.wavCache.set(cacheKey, wav);
+        }
+      }
+
       this.preloadedVoices.add(voiceId);
-      console.log(`SpeechEngine: Voice ${voiceId} preloaded successfully.`);
+      useStore.getState().setSpeechEngineReady(true);
+      console.log(`SpeechEngine: Pre-caching completed.`);
     } catch (error) {
       console.warn('SpeechEngine: Preload failed', error);
+      // Fallback: still set ready so we don't block forever, but log error
+      useStore.getState().setSpeechEngineReady(true);
     } finally {
       this.isPreloading = false;
     }
@@ -159,6 +184,14 @@ class SpeechEngine {
 
     // Ensure voices are loaded (async-safe)
     await this.ensureVoicesReady();
+
+    // Safari-only behavior: Use native TTS directly to avoid the "Unexpected EOF" Piper error
+    // and provide immediate high-quality local (Siri/Premium) voices.
+    if (isSafari()) {
+      console.log(`SpeechEngine: Safari detected, using native TTS directly for reliability`);
+      await this.nativeSpeak(text, lang, speakId);
+      return;
+    }
 
     // For Cantonese and Hindi, use native TTS directly
     if (lang === 'zh' || lang === 'zh-HK' || lang === 'hi') {
@@ -203,13 +236,40 @@ class SpeechEngine {
 
       console.log(`SpeechEngine: speak("${text}") | lang: ${lang} | voice: ${voiceId} | ID: ${speakId}`);
 
-      // Generate WAV blob locally using Piper WASM
-      console.log(`SpeechEngine: Calling tts.predict() with voiceId: ${voiceId}`);
-      const wav = await tts.predict({
-        text: text,
-        voiceId: voiceId as any,
-      });
-      console.log(`SpeechEngine: tts.predict() completed, wav blob created`);
+      // Check cache first to avoid blocking main thread with inference
+      const cacheKey = `${voiceId}_${text}`;
+      let wav = this.wavCache.get(cacheKey);
+
+      if (!wav) {
+        console.log(`SpeechEngine: Cache miss for "${text}", calling tts.predict()`);
+        
+        // Retry logic for Safari/Network issues (like JSON Parse error: Unexpected EOF)
+        let retryCount = 0;
+        const maxRetries = 2;
+        
+        while (retryCount <= maxRetries) {
+          try {
+            wav = await tts.predict({
+              text: text,
+              voiceId: voiceId as any,
+            });
+            break; // Success!
+          } catch (e: any) {
+            retryCount++;
+            console.warn(`SpeechEngine: tts.predict retry ${retryCount}/${maxRetries} due to:`, e.message);
+            if (retryCount > maxRetries) throw e;
+            // Wait a bit before retry
+            await new Promise(resolve => setTimeout(resolve, 500 * retryCount));
+          }
+        }
+
+        if (wav) {
+          this.wavCache.set(cacheKey, wav);
+          console.log(`SpeechEngine: tts.predict() completed, wav blob cached (size: ${wav.size})`);
+        }
+      } else {
+        console.log(`SpeechEngine: Cache hit for "${text}", skipping inference`);
+      }
 
       // If a newer speak request has started, ignore this one
       if (speakId !== this.lastSpeakId) {
@@ -217,24 +277,52 @@ class SpeechEngine {
         return;
       }
 
+      if (!wav || wav.size < 100) {
+        throw new Error(`SpeechEngine: Invalid or empty WAV blob (size: ${wav?.size})`);
+      }
+
       console.log(`SpeechEngine: Creating Audio element`);
       this.audio = new Audio();
-      this.audio.src = URL.createObjectURL(wav);
+      
+      // Ensure the blob is treated as audio/wav explicitly for Safari
+      const blobUrl = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      this.audio.src = blobUrl;
       this.audio.volume = Math.min(1, (soundVolume / 100));
       this.audio.playbackRate = voiceRate;
+
+      // Safari specific: preservesPitch can help if sound is "bad" when rate is changed
+      if ('preservesPitch' in this.audio) {
+        (this.audio as any).preservesPitch = false;
+      }
 
       console.log(`SpeechEngine: Audio created - volume: ${this.audio.volume}, playbackRate: ${this.audio.playbackRate}`);
       console.log(`SpeechEngine: Calling audio.play()`);
 
-      await this.audio.play();
-      console.log(`SpeechEngine: Audio play() completed successfully`);
-    } catch (error) {
+      try {
+        await this.audio.play();
+        console.log(`SpeechEngine: Audio play() completed successfully`);
+        
+        // Cleanup blob URL after playing starts or ends to avoid memory leaks
+        this.audio.onended = () => {
+          URL.revokeObjectURL(blobUrl);
+          console.log(`SpeechEngine: Audio ended, revoked blob URL`);
+        };
+      } catch (err: any) {
+        URL.revokeObjectURL(blobUrl);
+        if (err.name === 'AbortError') {
+          console.log('SpeechEngine: Playback aborted (expected if interrupted by newer speak request)');
+        } else {
+          console.error('SpeechEngine: audio.play() failed', err);
+          throw err;
+        }
+      }
+    } catch (error: any) {
       console.error('SpeechEngine: Piper TTS error', error);
 
-      // Fallback to English native TTS if Piper fails
+      // Fallback to native TTS if Piper fails
       if (speakId === this.lastSpeakId) {
-        console.log(`SpeechEngine: Falling back to native TTS for English`);
-        await this.nativeSpeak(text, 'en', speakId);
+        console.log(`SpeechEngine: Falling back to native TTS for ${lang} due to Piper error: ${error.message || 'Unknown'}`);
+        await this.nativeSpeak(text, lang, speakId);
       }
     }
   }
@@ -280,6 +368,21 @@ class SpeechEngine {
       startsWith: (candidate: SpeechSynthesisVoice, target: string) => candidate.lang.toLowerCase().startsWith(target.toLowerCase()),
     };
 
+    // Preferred qualities for Safari/macOS/iOS voices (Siri/Premium are high quality)
+    const isHighQuality = (v: SpeechSynthesisVoice) => {
+      const name = v.name.toLowerCase();
+      return name.includes('siri') || name.includes('premium') || name.includes('enhanced') || name.includes('hi-fi');
+    };
+
+    // Prioritize brighter, female-sounding voices for Safari/macOS
+    const isPreferredFemale = (v: SpeechSynthesisVoice) => {
+      const name = v.name.toLowerCase();
+      return name.includes('samantha') || 
+             name.includes('victoria') || 
+             name.includes('siri (voice 4)') || // Usually the clearest female Siri voice
+             name.includes('siri (voice 2)');   // Another common female Siri voice
+    };
+
     const findFirst = (predicates: Array<(voice: SpeechSynthesisVoice) => boolean>) => {
       for (const predicate of predicates) {
         const found = this.voices.find(predicate);
@@ -290,6 +393,7 @@ class SpeechEngine {
 
     // Browser-provided Cantonese voices are inconsistent across engines; explicitly search for common tags and names.
     const cantoneseSearchOrder: Array<(voice: SpeechSynthesisVoice) => boolean> = [
+      (v) => targetLangs.some(tl => voiceMatchers.exact(v, tl)) && isHighQuality(v),
       (v) => v.lang.toLowerCase().includes('yue'),
       (v) => v.lang.toLowerCase().includes('zh-hk'),
       (v) => v.lang.toLowerCase().includes('zh_hk'),
@@ -300,22 +404,49 @@ class SpeechEngine {
       (v) => v.lang.toLowerCase().includes('hk'),
     ];
 
-    // General selection for non-Cantonese languages
-    const generalVoice = this.voices.find(v => targetLangs.some(tl => voiceMatchers.exact(v, tl))) ||
-                         this.voices.find(v => targetLangs.some(tl => voiceMatchers.startsWith(v, tl))) ||
-                         this.voices.find(v => v.lang.startsWith(lang.split('-')[0]));
+    // Better selection logic for non-Cantonese languages: Prioritize High Quality (Siri/Premium)
+    const findBestVoice = () => {
+      // 1. Exact language match + High Quality + Preferred Female
+      let found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.exact(v, tl)) && isHighQuality(v) && isPreferredFemale(v));
+      if (found) return found;
 
-    let voice = generalVoice;
+      // 2. Exact language match + High Quality
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.exact(v, tl)) && isHighQuality(v));
+      if (found) return found;
+
+      // 3. Exact language match + Preferred Female
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.exact(v, tl)) && isPreferredFemale(v));
+      if (found) return found;
+
+      // 4. Exact language match 
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.exact(v, tl)));
+      if (found) return found;
+
+      // 5. Prefix match + High Quality + Preferred Female
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.startsWith(v, tl)) && isHighQuality(v) && isPreferredFemale(v));
+      if (found) return found;
+
+      // 6. Prefix match + High Quality
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.startsWith(v, tl)) && isHighQuality(v));
+      if (found) return found;
+
+      // 7. Prefix match
+      found = this.voices.find(v => targetLangs.some(tl => voiceMatchers.startsWith(v, tl)));
+      if (found) return found;
+
+      // 8. Broadest language match
+      return this.voices.find(v => v.lang.startsWith(lang.split('-')[0]));
+    };
+
+    let voice = isCantonese ? findFirst(cantoneseSearchOrder) : findBestVoice();
 
     if (isCantonese) {
-      const cantoneseVoice = findFirst(cantoneseSearchOrder);
-      if (cantoneseVoice) {
-        voice = cantoneseVoice;
-        console.log(`SpeechEngine: Found Cantonese voice by explicit search: ${voice.name} (${voice.lang})`);
-      } else if (voice && voice.lang.toLowerCase().includes('zh-cn')) {
-        // Avoid accidental Mandarin picks when Cantonese was requested.
-        console.log(`SpeechEngine: Ignoring Mandarin voice ${voice.name} (${voice.lang}) for Cantonese request`);
-        voice = undefined;
+      if (voice) {
+        console.log(`SpeechEngine: Found Cantonese voice: ${voice.name} (${voice.lang})`);
+      } else {
+        // Fallback for Cantonese if no specific Cantonese voice found
+        const generalChinaVoice = this.voices.find(v => v.lang.toLowerCase().includes('zh'));
+        if (generalChinaVoice) voice = generalChinaVoice;
       }
     }
 
@@ -323,6 +454,7 @@ class SpeechEngine {
 
     if (voice) {
       utterance.voice = voice;
+      utterance.lang = voice.lang; // Use the actual voice's lang
       console.log(`SpeechEngine: Selected voice ${voice.name} (${voice.lang}) for ${lang}`);
     } else {
       console.warn(`SpeechEngine: No suitable voice found for ${lang}. Available voices:`, this.voices.map(v => `${v.name} (${v.lang})`));
@@ -339,9 +471,13 @@ class SpeechEngine {
     if (!utterance.lang) {
       utterance.lang = targetLangs[0];
     }
-    utterance.volume = Math.min(1, (soundVolume / 100) * 1.2); // Boost volume slightly
-    utterance.rate = 0.9; // Slightly slower for SEN children
-    utterance.pitch = 1.1; // Slightly higher for engagement
+    
+    // Adjust settings for better sound quality
+    utterance.volume = Math.min(1, (soundVolume / 100));
+    
+    // For Siri voices, a rate of 0.95-1.0 is usually better
+    utterance.rate = (voice?.name.toLowerCase().includes('siri')) ? 1.0 : 0.9;
+    utterance.pitch = 1.0; 
 
     console.log(`SpeechEngine: Utterance settings - lang: ${utterance.lang}, volume: ${utterance.volume}, rate: ${utterance.rate}, pitch: ${utterance.pitch}`);
 

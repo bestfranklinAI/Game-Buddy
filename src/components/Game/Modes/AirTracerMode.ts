@@ -21,8 +21,8 @@ export class AirTracerMode extends BaseGameMode {
     this.initShapes(p);
     this.selectNewShape();
     
-    const { resetCount, setTargetCount, questionCount } = useStore.getState();
-    resetCount();
+    const { resetGame, setTargetCount, questionCount } = useStore.getState();
+    resetGame();
     setTargetCount(questionCount);
   }
 
@@ -90,6 +90,7 @@ export class AirTracerMode extends BaseGameMode {
             tone: 'soft',
             speak: false,
           });
+          
           this.speak(`${encouragement} ${this.t('game.wellDone')}`);
           this.playFeedback(523.25, 0.2);
           this.selectNewShape();

@@ -35,19 +35,23 @@ export class BubblePopperMode extends BaseGameMode {
     this.selectNewCategory();
     this.bubbles = [];
     
-    const { resetCount, setTargetCount } = useStore.getState();
-    resetCount();
-    setTargetCount(10); // Fixed 10 questions for bubble mode
+    const { resetGame, setTargetCount } = useStore.getState();
+    resetGame();
+    setTargetCount(10);
   }
 
   update(p: p5, hand: HandData): void {
     const { status, objectSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
     if (status !== 'playing') {
-      this.lastSpawnTime = p.millis(); // Keep resetting until we start      this.bubbles = []; // Clear any objects that might have spawned      return;
+      if (this.bubbles.length > 0) {
+        this.bubbles = [];
+      }
+      this.lastSpawnTime = p.millis() - this.spawnInterval;
+      return;
     }
 
-    if (currentCount >= targetCount) {
+    if (currentCount >= targetCount && status === 'playing') {
       const message = this.celebration.trigger(p, { tone: 'full', speak: false });
       setStatus('won');
       this.speak(`${message} ${this.t('game.wellDone')}`);
@@ -72,18 +76,22 @@ export class BubblePopperMode extends BaseGameMode {
           const item = bubble.getLabel();
           if (this.currentCategory.items.includes(item)) {
             incrementCount();
+            const count = useStore.getState().currentCount;
             // Use translation key for the emoji to avoid "face" being spoken by TTS
             const key = EMOJI_TO_KEY[item];
+            
             const encouragement = this.celebration.trigger(p, {
               anchor: { x: bubble.x, y: bubble.y },
               tone: 'soft',
               speak: false,
             });
-            const spokenText = key ? this.t(`bubble.${key}`) : item;
-            this.speak(`${encouragement} ${spokenText}`);
+            
+            const spokenItem = key ? this.t(`bubble.${key}`) : item;
+            this.speakCount(count, encouragement);
+            
             // Show the translated name near the bubble
             this.poppedFeedback = {
-              text: spokenText,
+              text: spokenItem,
               x: bubble.x,
               y: bubble.y,
               time: p.millis()

@@ -9,6 +9,7 @@ import { BubblePopperMode } from './Modes/BubblePopperMode';
 import { AirTracerMode } from './Modes/AirTracerMode';
 import { CountingBasketMode } from './Modes/CountingBasketMode';
 import i18n from '../../i18n';
+import { isMobilePortrait } from '../../utils/device';
 
 /**
  * The main p5.js sketch for the multi-game platform.
@@ -18,6 +19,7 @@ export const sketch = (p: p5) => {
   let visionEngine: VisionEngine;
   let gameManager: GameManager;
   let handData: HandData = { x: 0, y: 0, active: false };
+  let unsubscribe: () => void;
   
   const modeRegistry: Record<GameModeId, any> = {
     'apple-catcher': AppleCatcherMode,
@@ -27,9 +29,26 @@ export const sketch = (p: p5) => {
     'counting-basket': CountingBasketMode
   };
 
+  const updateOrientation = () => {
+    const isPortrait = isMobilePortrait();
+    const { setIsMobilePortrait, setAppleSize, appleSize } = useStore.getState();
+    setIsMobilePortrait(isPortrait);
+    
+    // Auto-adjust apple size for mobile portrait if it was set to default 100
+    if (isPortrait && appleSize === 100) {
+      setAppleSize(70);
+    } else if (!isPortrait && appleSize === 70) {
+      setAppleSize(100);
+    }
+    
+    console.log(`Sketch: Orientation updated. isMobilePortrait: ${isPortrait}`);
+  };
+
   p.setup = async () => {
     p.createCanvas(p.windowWidth, p.windowHeight);
     p.frameRate(60);
+
+    updateOrientation();
 
     // Initialize Vision Engine
     visionEngine = new VisionEngine(p);
@@ -43,7 +62,7 @@ export const sketch = (p: p5) => {
     gameManager = new GameManager(p);
 
     // Subscribe to store changes to switch modes
-    useStore.subscribe(async (state, prevState) => {
+    unsubscribe = useStore.subscribe(async (state, prevState) => {
       if (state.activeGameId !== prevState.activeGameId && state.activeGameId) {
         const ModeClass = modeRegistry[state.activeGameId];
         if (ModeClass) {
@@ -66,7 +85,19 @@ export const sketch = (p: p5) => {
     if (resizeTimeout) clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
       p.resizeCanvas(p.windowWidth, p.windowHeight);
+      updateOrientation();
     }, 250);
+  };
+
+  p.remove = () => {
+    console.log('Sketch: p5.remove() called');
+    if (visionEngine) {
+      visionEngine.stop();
+    }
+    if (unsubscribe) {
+      unsubscribe();
+      console.log('Sketch: Unsubscribed from store');
+    }
   };
 
   let noHandTimer = 0;
@@ -75,7 +106,8 @@ export const sketch = (p: p5) => {
   p.draw = () => {
     if (!visionEngine) return;
     
-    p.background(0);
+    // Draw theme gradient background
+    drawThemeBackground(p);
     
     // Draw video background
     visionEngine.drawVideo();
@@ -91,14 +123,19 @@ export const sketch = (p: p5) => {
     }
     
     // Apply ROI mapping
-    const { roiHigh, roiLow } = useStore.getState();
+    const { roiHigh, roiLow, isMobilePortrait } = useStore.getState();
     
     // If using default values (0, 480), adapt to current screen height
     // This prevents the cursor from being offset on screens that aren't 480px high
     let effectiveROIHigh = roiHigh;
     let effectiveROILow = roiLow;
-    if (roiHigh === 0 && roiLow === 480) {
+    
+    // On mobile portrait, we almost always want the full screen unless calibrated
+    if (isMobilePortrait && roiHigh === 0 && roiLow === 480) {
       effectiveROILow = p.height;
+    } else if (roiHigh === 0 && roiLow === 480) {
+      // Desktop default fallback
+      effectiveROILow = Math.max(p.height, 480);
     }
 
     if (rawHandData.active && effectiveROIHigh !== effectiveROILow) {
@@ -159,16 +196,62 @@ export const sketch = (p: p5) => {
     }
   };
 
-  p.windowResized = () => {
-    p.resizeCanvas(p.windowWidth, p.windowHeight);
-  };
-
   function drawVisualTrail(p: p5, hand: HandData, size: number) {
     p.push();
     p.noFill();
     p.stroke(250, 204, 21, 150); // Yellow with alpha
     p.strokeWeight(4);
     p.ellipse(hand.x, hand.y, size, size);
+    p.pop();
+  }
+
+  function drawThemeBackground(p: p5) {
+    p.push();
+    
+    // Smooth, lively background gradient - Pale Yellow Theme
+    const time = p.frameCount * 0.005;
+    const step = 20; // Increased step for performance
+    
+    p.noStroke();
+    for (let y = 0; y < p.height; y += step) {
+      const inter = y / p.height;
+      
+      // Transition from a warm cream to a soft pale yellow
+      // Cream: rgb(255, 253, 245) | Pale Yellow: rgb(254, 243, 199)
+      const r = p.lerp(255, 254 + p.sin(time) * 1, inter);
+      const g = p.lerp(253, 243 + p.cos(time * 0.5) * 2, inter);
+      const b = p.lerp(245, 199, inter);
+      
+      p.fill(r, g, b);
+      p.rect(0, y, p.width, step);
+    }
+    
+    // Atmospheric "lively" glow spots (soft blurs)
+    p.blendMode(p.MULTIPLY); // Multiply looks better on light backgrounds
+    
+    // Soft golden glows
+    const glow1X = p.width * 0.2 + p.sin(time * 0.4) * 50;
+    const glow1Y = p.height * 0.3 + p.cos(time * 0.5) * 50;
+    drawGlow(p, glow1X, glow1Y, 400, [255, 249, 196, 40]);
+    
+    const glow2X = p.width * 0.8 + p.cos(time * 0.6) * 60;
+    const glow2Y = p.height * 0.7 + p.sin(time * 0.3) * 60;
+    drawGlow(p, glow2X, glow2Y, 500, [253, 230, 138, 30]);
+    
+    p.pop();
+  }
+
+  function drawGlow(p: p5, x: number, y: number, size: number, color: [number, number, number, number]) {
+    p.push();
+    p.noStroke();
+    // Simple radial gradient approximation using nested ellipses
+    const steps = 4;
+    for (let i = steps; i > 0; i--) {
+      const s = (i / steps) * size;
+      const alpha = color[3] * (1 - i / steps);
+      p.fill(color[0], color[1], color[2], alpha);
+      p.ellipse(x, y, s, s);
+    }
     p.pop();
   }
 

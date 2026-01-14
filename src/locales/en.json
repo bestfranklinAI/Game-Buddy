@@ -71,11 +71,19 @@
     "cameraNeeded": "Camera needed to play! Please click the lock icon in your browser to allow.",
     "start_game": "Start Game",
     "play_again": "Play Again",
-    "wellDone": "WELL DONE!",
-    "tapToPlayAgain": "Tap to play again",
+    "wellDone": "Well done!",
+    "tapToPlayAgain": "Play Again",
     "findCategory": "Find: {{category}}",
-    "questionProgress": "Question {{current}} of {{total}}",
-    "objectsInBasket": "{{count}} / {{target}} objects"
+    "questionProgress": "Quest {{current}}/{{total}}",
+    "objectsInBasket": "{{count}} / {{target}} objects",
+    "score": "Score",
+    "putObjectsInBasket": "Basket: {{count}}",
+    "correct": "Correct!",
+    "tryAgain": "Keep going!",
+    "greatJob": "Great job!",
+    "awesome": "Awesome!",
+    "keepGoing": "Keep going!",
+    "youDidIt": "You did it!"
   },
   "settings": {
     "title": "Teacher Settings",
@@ -134,20 +142,6 @@
     "star": "Star",
     "basket": "Basket"
   },
-  "game": {
-    "score": "Score",
-    "wellDone": "Well done! You are amazing!",
-    "tapToPlayAgain": "Tap to play again",
-    "putObjectsInBasket": "Put {{count}} objects in the basket",
-    "correct": "Correct! Great job!",
-    "tryAgain": "Nice try! Let's try again!",
-    "questionProgress": "Question {{current}} of {{total}}",
-    "objectsInBasket": "{{count}} / {{target}} in basket",
-    "greatJob": "Great job!",
-    "awesome": "Awesome!",
-    "keepGoing": "Keep going! You can do it!",
-    "youDidIt": "You did it! Fantastic!"
-  },
   "shapes": {
     "circle": "Circle",
     "square": "Square",
@@ -170,7 +164,17 @@
     "7": "Seven",
     "8": "Eight",
     "9": "Nine",
-    "10": "Ten"
+    "10": "Ten",
+    "11": "Eleven",
+    "12": "Twelve",
+    "13": "Thirteen",
+    "14": "Fourteen",
+    "15": "Fifteen",
+    "16": "Sixteen",
+    "17": "Seventeen",
+    "18": "Eighteen",
+    "19": "Nineteen",
+    "20": "Twenty"
   },
   "bubble": {
     "apple": "Apple",
@@ -186,18 +190,12 @@
     "triangle": "Triangle",
     "star": "Star"
   },
-  "objects": {
-    "apple": "Apple",
-    "pikachu": "Pikachu",
-    "spider": "Spider",
-    "star": "Star"
-  },
   "celebration": {
-    "keepGoing": "Great focus! Keep going!",
-    "youRock": "You rock! Ready for the next one?",
-    "sparkle": "Sparkles! Let's keep playing!",
-    "proud": "I'm proud of you!",
-    "nextUp": "Nice work—get ready for the next challenge!",
-    "mathMagic": "Math magic! You nailed it!"
+    "keepGoing": "Keep going!",
+    "youRock": "You rock!",
+    "sparkle": "Sparkles!",
+    "proud": "Magnificent!",
+    "nextUp": "Nice work!",
+    "mathMagic": "Math magic!"
   }
 }

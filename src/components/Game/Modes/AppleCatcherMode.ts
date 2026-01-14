@@ -17,22 +17,34 @@ export class AppleCatcherMode extends BaseGameMode {
     this.lastSpawnTime = p.millis();
     
     // Reset game state with random target for Apple Catcher
-    const { resetCount, setTargetCount } = useStore.getState();
-    resetCount();
-    setTargetCount(Math.floor(Math.random() * 20) + 1); // Random 1-20
+    const { resetGame } = useStore.getState();
+    resetGame();
   }
 
   update(p: p5, handData: HandData) {
     const { status, objectSpeed, appleSize, handSensitivity, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
+    // Reset logic when not in playing state
     if (status !== 'playing') {
-      this.lastSpawnTime = p.millis(); // Keep resetting until we start
-      this.objects = []; // Clear any objects that might have spawned
+      if (this.objects.length > 0) {
+        this.objects = [];
+      }
+      // Seeding lastSpawnTime so that objects fall immediately when status changes to 'playing'
+      // By setting it to now - interval, the first frame of 'playing' will trigger a spawn.
+      this.lastSpawnTime = p.millis() - this.spawnInterval;
+      return;
+    }
+
+    // Safety: ensure we have a valid target
+    if (targetCount === 0) {
+      console.warn('AppleCatcher: targetCount is 0, resetting target');
+      useStore.getState().setTargetCount(10);
       return;
     }
 
     // Check win condition
-    if (currentCount >= targetCount) {
+    if (currentCount >= targetCount && status === 'playing') {
+      console.log(`AppleCatcher: Game Won! Count: ${currentCount}/${targetCount}`);
       const message = this.celebration.trigger(p, { tone: 'full', speak: false });
       setStatus('won');
       this.speak(`${message} ${this.t('game.wellDone')}`);
@@ -41,11 +53,15 @@ export class AppleCatcherMode extends BaseGameMode {
     }
 
     // Spawn logic
-    if (p.millis() - this.lastSpawnTime > this.spawnInterval) {
-      const margin = p.width * 0.15;
+    const now = p.millis();
+    if (now - this.lastSpawnTime > this.spawnInterval) {
+      const { isMobilePortrait } = useStore.getState();
+      const margin = isMobilePortrait ? p.width * 0.1 : p.width * 0.15;
       const x = p.random(margin, p.width - margin);
+      
+      console.log(`AppleCatcher: Spawning object at ${Math.round(x)}. status: ${status}`);
       this.objects.push(new FallingObject(x, -appleSize, appleSize, objectSpeed));
-      this.lastSpawnTime = p.millis();
+      this.lastSpawnTime = now;
     }
 
     // Update objects
@@ -57,13 +73,14 @@ export class AppleCatcherMode extends BaseGameMode {
       if (handData.active && obj.checkCollision(handData.x, handData.y, handSensitivity)) {
         incrementCount();
         const count = useStore.getState().currentCount;
+        
         const encouragement = this.celebration.trigger(p, {
           anchor: { x: obj.x, y: obj.y },
           tone: 'soft',
           speak: false,
         });
-        const countWord = count <= 10 ? this.t(`numbers.${count}`) : count.toString();
-        this.speak(`${encouragement} ${countWord}`);
+        
+        this.speakCount(count, encouragement);
         this.playFeedback(440 + (currentCount * 20), 0.1); // Pitch increases with count
         this.objects.splice(i, 1);
         continue;

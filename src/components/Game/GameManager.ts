@@ -39,6 +39,21 @@ export class GameManager {
     }
 
     this.currentMode.setup(this.p);
+    
+    // Wait for speech engine to be ready if it's not already
+    const checkSpeechReady = async () => {
+      const state = useStore.getState();
+      if (!state.speechEngineReady && state.voiceEnabled && !state.quietMode) {
+        console.log('GameManager: Waiting for SpeechEngine readiness...');
+        // Wait up to 5 seconds
+        for (let i = 0; i < 50; i++) {
+          if (useStore.getState().speechEngineReady) break;
+          await new Promise(r => setTimeout(r, 100));
+        }
+      }
+    };
+    
+    await checkSpeechReady();
     setLoadingStage('ready');
   }
 

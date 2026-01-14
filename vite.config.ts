@@ -6,6 +6,9 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/SEN-GAME/',
+  server: {
+    allowedHosts: ['7dbf2ac38407.ngrok-free.app']
+  },
   optimizeDeps: {
     exclude: ['onnxruntime-web', '@mintplex-labs/piper-tts-web']
   },

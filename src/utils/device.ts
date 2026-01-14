@@ -13,6 +13,19 @@ export const isIPad = () => {
   );
 };
 
+export const isSafari = () => {
+  const ua = navigator.userAgent.toLowerCase();
+  return ua.indexOf('safari') !== -1 && ua.indexOf('chrome') === -1 && ua.indexOf('android') === -1;
+};
+
 export const getOrientation = (): 'landscape' | 'portrait' => {
+  // Use screen.orientation if available, fallback to aspect ratio
+  if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.type) {
+    return screen.orientation.type.includes('portrait') ? 'portrait' : 'landscape';
+  }
   return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+};
+
+export const isMobilePortrait = () => {
+  return isMobile() && getOrientation() === 'portrait';
 };

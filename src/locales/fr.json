@@ -124,7 +124,17 @@
     "7": "Sept",
     "8": "Huit",
     "9": "Neuf",
-    "10": "Dix"
+    "10": "Dix",
+    "11": "Onze",
+    "12": "Douze",
+    "13": "Treize",
+    "14": "Quatorze",
+    "15": "Quinze",
+    "16": "Seize",
+    "17": "Dix-sept",
+    "18": "Dix-huit",
+    "19": "Dix-neuf",
+    "20": "Vingt"
   },
   "bubble": {
     "apple": "Pomme",
@@ -141,11 +151,11 @@
     "star": "Étoile"
   },
   "celebration": {
-    "keepGoing": "Belle concentration ! Continue !",
-    "youRock": "Tu gères ! Prêt(e) pour la suite ?",
-    "sparkle": "Des étincelles ! On continue !",
-    "proud": "Je suis fier de toi !",
-    "nextUp": "Bravo, on enchaîne la prochaine étape !",
-    "mathMagic": "Magie des maths ! Tu as réussi !"
+    "keepGoing": "Continue !",
+    "youRock": "Bravo !",
+    "sparkle": "Super !",
+    "proud": "Magnifique !",
+    "nextUp": "Génial !",
+    "mathMagic": "Bravo !"
   }
 }

@@ -21,6 +21,10 @@ export interface DisplayConfig {
   videoFit: 'cover' | 'contain';
 }
 
+export interface InteractionSettings {
+  enableTapFallback: boolean;
+}
+
 interface AppSettings {
   highContrast: boolean;
   fontSizeMultiplier: number;
@@ -44,6 +48,7 @@ interface AppSettings {
   customObjects: Array<{ id: string; name: string; type: 'image' }>;
   pinchThreshold: number;
   grabRadius: number;
+  interactionSettings: InteractionSettings;
 }
 
 interface GameState {
@@ -60,10 +65,12 @@ interface GameState {
   isGrabbing: boolean;
   currentQuestion: number;
   totalQuestions: number;
+  speechEngineReady: boolean;
   loadingStage: LoadingStage;
   loadingProgress: number;
   loadingError: string | null;
   displayConfig: DisplayConfig;
+  isMobilePortrait: boolean;
 }
 
 interface AppStore extends AppSettings, GameState {
@@ -92,6 +99,7 @@ interface AppStore extends AppSettings, GameState {
   removeCustomObject: (id: string) => void;
   setPinchThreshold: (val: number) => void;
   setGrabRadius: (val: number) => void;
+  setInteractionSettings: (settings: Partial<InteractionSettings>) => void;
 
   // Actions for Game
   setActiveGameId: (id: GameModeId | null) => void;
@@ -105,10 +113,12 @@ interface AppStore extends AppSettings, GameState {
   setCurrentQuestion: (val: number) => void;
   setTotalQuestions: (val: number) => void;
   nextQuestion: () => void;
+  setSpeechEngineReady: (ready: boolean) => void;
   setLoadingStage: (stage: LoadingStage) => void;
   setLoadingProgress: (progress: number) => void;
   setLoadingError: (error: string | null) => void;
   setDisplayConfig: (config: Partial<DisplayConfig>) => void;
+  setIsMobilePortrait: (val: boolean) => void;
 }
 
 export const useStore = create<AppStore>()(
@@ -137,6 +147,9 @@ export const useStore = create<AppStore>()(
       customObjects: [],
       pinchThreshold: 40,
       grabRadius: 60,
+      interactionSettings: {
+        enableTapFallback: true,
+      },
 
       // Default Game State
       status: 'idle',
@@ -149,7 +162,8 @@ export const useStore = create<AppStore>()(
       handActive: false,
       isGrabbing: false,
       currentQuestion: 1,
-      totalQuestions: 10,
+      totalQuestions: 5,
+      speechEngineReady: false,
       loadingStage: 'idle',
       loadingProgress: 0,
       loadingError: null,
@@ -157,8 +171,9 @@ export const useStore = create<AppStore>()(
         isMobile: false,
         orientation: 'landscape',
         canvasScale: 1,
-        videoFit: 'cover'
+        videoFit: 'cover' // Restored to cover for iPad/Laptop
       },
+      isMobilePortrait: false,
 
       // Settings Actions
       setHighContrast: (highContrast) => set({ highContrast }),
@@ -192,6 +207,9 @@ export const useStore = create<AppStore>()(
       })),
       setPinchThreshold: (pinchThreshold) => set({ pinchThreshold }),
       setGrabRadius: (grabRadius) => set({ grabRadius }),
+      setInteractionSettings: (interactionSettings) => set((state) => ({
+        interactionSettings: { ...state.interactionSettings, ...interactionSettings }
+      })),
 
       // Game Actions
       setActiveGameId: (activeGameId) => set({ activeGameId }),
@@ -202,7 +220,7 @@ export const useStore = create<AppStore>()(
           const isCounting = state.activeGameId === 'counting-basket';
           newState.targetCount = isCounting 
             ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
-            : Math.floor(Math.random() * 20) + 1;
+            : Math.floor(Math.random() * (20 - 5 + 1)) + 5;
           newState.currentCount = 0; // Ensure count is reset when starting
           if (isCounting) newState.currentQuestion = 1;
           console.log(`Store: Reset game state for new session. targetCount: ${newState.targetCount}`);
@@ -218,16 +236,13 @@ export const useStore = create<AppStore>()(
         };
       }),
       resetCount: () => set({ currentCount: 0, isGrabbing: false }),
-      resetGame: () => set((state) => {
-        const isCounting = state.activeGameId === 'counting-basket';
+      resetGame: () => set(() => {
         return { 
           currentCount: 0, 
           status: 'idle',
           lastCatchTime: 0,
           isGrabbing: false,
-          targetCount: isCounting 
-            ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
-            : Math.floor(Math.random() * 20) + 1,
+          targetCount: Math.floor(Math.random() * (20 - 5 + 1)) + 5,
           currentQuestion: 1
         };
       }),
@@ -241,12 +256,14 @@ export const useStore = create<AppStore>()(
         currentCount: 0,
         targetCount: Math.floor(Math.random() * (15 - 5 + 1)) + 5
       })),
+      setSpeechEngineReady: (speechEngineReady) => set({ speechEngineReady }),
       setLoadingStage: (loadingStage) => set({ loadingStage }),
       setLoadingProgress: (loadingProgress) => set({ loadingProgress }),
       setLoadingError: (loadingError) => set({ loadingError }),
       setDisplayConfig: (config) => set((state) => ({
         displayConfig: { ...state.displayConfig, ...config }
       })),
+      setIsMobilePortrait: (isMobilePortrait) => set({ isMobilePortrait }),
     }),
     {
       name: 'sen-apple-catcher-storage',
@@ -274,6 +291,7 @@ export const useStore = create<AppStore>()(
         targetCount: state.targetCount,
         pinchThreshold: state.pinchThreshold,
         grabRadius: state.grabRadius,
+        interactionSettings: state.interactionSettings,
       }),
     }
   )

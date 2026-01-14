@@ -67,18 +67,24 @@ export abstract class BaseGameMode implements IGameMode {
    */
   protected drawWinState(p: p5) {
     p.push();
-    p.fill(0, 0, 0, 150);
+    p.fill(0, 0, 0, 180); // Darker for better contrast
     p.rect(0, 0, p.width, p.height);
     
     p.textAlign(p.CENTER, p.CENTER);
-    p.textSize(64);
+    
+    // Scale text based on width
+    const titleSize = Math.min(64, p.width * 0.12);
+    const subSize = Math.min(32, p.width * 0.06);
+
+    p.textSize(titleSize);
     p.fill(255);
     p.stroke(0);
     p.strokeWeight(4);
-    p.text(this.t('game.wellDone'), p.width / 2, p.height / 2);
+    p.text(this.t('game.wellDone'), p.width / 2, p.height / 2 - 20);
     
-    p.textSize(32);
-    p.text(this.t('game.tapToPlayAgain'), p.width / 2, p.height / 2 + 80);
+    p.textSize(subSize);
+    p.noStroke();
+    p.text(this.t('game.tapToPlayAgain'), p.width / 2, p.height / 2 + 60);
     p.pop();
   }
 
@@ -87,6 +93,27 @@ export abstract class BaseGameMode implements IGameMode {
    */
   protected t(key: string, options?: any): string {
     return i18n.t(key, options) as string;
+  }
+
+  /**
+   * Helper to speak a success message with conditional encouragement.
+   * Only includes encouragement every 4 correct catches to reduce repetitive voice overs.
+   */
+  /**
+   * Speaks the count and optional encouragement.
+   * Encouragement is only spoken every 4 correct actions to reduce repetitiveness.
+   */
+  protected speakCount(count: number, encouragement?: string) {
+    const isEncouragementTurn = count > 0 && count % 4 === 0;
+    const countWord = count <= 20 ? this.t(`numbers.${count}`) : count.toString();
+    
+    if (isEncouragementTurn && encouragement) {
+      // Speak encouragement, then the number
+      this.speak(`${encouragement} ${countWord}`);
+    } else {
+      // Just speak the number for rhythm
+      this.speak(countWord);
+    }
   }
 
   /**

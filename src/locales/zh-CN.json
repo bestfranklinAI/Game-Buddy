@@ -47,7 +47,7 @@
     "cameraNeeded": "需要相机才能玩！请点击浏览器中的锁定图标以允许。",
     "start_game": "开始游戏",
     "play_again": "再玩一次",
-    "wellDone": "太棒了！",
+    "wellDone": "太厲害！",
     "tapToPlayAgain": "点击再玩一次",
     "findCategory": "找出：{{category}}",
     "questionProgress": "第 {{current}} 题，共 {{total}} 题",
@@ -103,7 +103,7 @@
     }
   },
   "game": {
-    "wellDone": "太棒了！",
+    "wellDone": "太厲害了！",
     "tapToPlayAgain": "点击再玩一次",
     "putObjectsInBasket": "请将 {{count}} 个物体放入篮子",
     "correct": "正确！",
@@ -126,7 +126,17 @@
     "7": "七",
     "8": "八",
     "9": "九",
-    "10": "十"
+    "10": "十",
+    "11": "十一",
+    "12": "十二",
+    "13": "十三",
+    "14": "十四",
+    "15": "十五",
+    "16": "十六",
+    "17": "十七",
+    "18": "十八",
+    "19": "十九",
+    "20": "二十"
   },
   "bubble": {
     "apple": "苹果",
@@ -143,11 +153,11 @@
     "star": "星星"
   },
   "celebration": {
-    "keepGoing": "专注得很好！继续加油！",
-    "youRock": "你太棒了！准备好下一题了吗？",
-    "sparkle": "闪闪发光！我们继续玩！",
-    "proud": "我为你感到骄傲！",
-    "nextUp": "太棒了，准备迎接下一关！",
-    "mathMagic": "数学魔法！你成功了！"
+    "keepGoing": "加油！",
+    "youRock": "太厲害了！",
+    "sparkle": "太厲害了！",
+    "proud": "非常好！",
+    "nextUp": "不错！",
+    "mathMagic": "真聪明！"
   }
 }
