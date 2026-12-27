@@ -31,23 +31,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
     }
 
     if (isStarted && countdown > 0) {
-      // Speak the initial countdown number
       speechEngine.speak(t(`numbers.${countdown}`));
-      
-      const timer = setInterval(() => {
-        setCountdown(prev => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          const next = prev - 1;
-          speechEngine.speak(t(`numbers.${next}`));
-          return next;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
+      const timer = window.setTimeout(() => setCountdown(value => value - 1), 1000);
+      return () => clearTimeout(timer);
     }
-  }, [isStarted, onboardingEnabled, onComplete]);
+  }, [isStarted, countdown, onboardingEnabled, onComplete, t]);
 
   // Separate effect for completion to avoid interval issues
   useEffect(() => {
@@ -56,7 +44,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
     }
   }, [countdown, isStarted, onComplete]);
 
-  if (!onboardingEnabled) return null;
+
 
   const getGameTitle = () => {
     if (!activeGameId) return '';
@@ -114,25 +102,20 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
 
   const isPinchGame = activeGameId === 'counting-basket';
 
-  // Speak instructions when onboarding appears
+  const message = [getGameTitle(), getGameInstructions(), ...getGameSteps().map(step => step.text)].join('. ');
   useEffect(() => {
-    if (onboardingEnabled && !isStarted) {
-      const title = getGameTitle();
-      const instructions = getGameInstructions();
-      const steps = getGameSteps().map(s => s.text).join('. ');
-      
-      // Speak title and instructions with a slight delay to ensure engine is ready
-      const timer = setTimeout(() => {
-        speechEngine.speak(`${title}. ${instructions}. ${steps}`);
-      }, 500);
-      
+    if (activeGameId && onboardingEnabled && !isStarted) {
+      const timer = window.setTimeout(() => speechEngine.speak(message), 500);
       return () => clearTimeout(timer);
     }
-  }, [activeGameId, onboardingEnabled, isStarted]);
+  }, [activeGameId, onboardingEnabled, isStarted, message]);
+
+  if (!onboardingEnabled || !activeGameId) return null;
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-      <div className="text-center space-y-8 max-w-4xl w-full">
+    <div className="fixed inset-0 z-[150] flex overflow-y-auto items-center justify-center bg-black/70 backdrop-blur-md p-4">
+      <button aria-label={t('common.home')} className="fixed top-4 left-4 text-white bg-slate-800 rounded-full px-5 py-4 z-10" onClick={() => useStore.getState().setActiveGameId(null)}>← {t('common.home')}</button>
+      <div className="text-center my-auto space-y-8 max-w-4xl w-full">
         <div className="space-y-4">
           <h2 className="text-5xl md:text-7xl font-black text-white font-nunito tracking-tight">
             {getGameTitle()}

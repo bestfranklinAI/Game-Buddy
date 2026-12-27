@@ -1,10 +1,6 @@
-import { Layout } from './components/UI/Layout';
-import './i18n';
+import { Garden } from './garden/Garden'
 
-function App() {
-  return (
-    <Layout />
-  );
+export default function App() {
+  const query = new URLSearchParams(location.search)
+  return <Garden cameraHub={query.has('camera') || query.has('classic')} />
 }
-
-export default App;

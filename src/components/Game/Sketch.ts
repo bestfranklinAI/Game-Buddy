@@ -1,7 +1,7 @@
 import p5 from 'p5';
-import { useStore, type GameModeId } from '../../store/useStore';
+import { useStore, usePointer, type GameModeId } from '../../store/useStore';
 import { VisionEngine } from './VisionEngine';
-import type { HandData } from './types';
+import type { HandData, IGameMode } from './types';
 import { GameManager } from './GameManager';
 import { AppleCatcherMode } from './Modes/AppleCatcherMode';
 import { ArithmeticRainMode } from './Modes/ArithmeticRainMode';
@@ -19,7 +19,7 @@ export const sketch = (p: p5) => {
   let gameManager: GameManager;
   let handData: HandData = { x: 0, y: 0, active: false };
   
-  const modeRegistry: Record<GameModeId, any> = {
+  const modeRegistry: Record<GameModeId, new () => IGameMode> = {
     'apple-catcher': AppleCatcherMode,
     'arithmetic-rain': ArithmeticRainMode,
     'bubble-popper': BubblePopperMode,
@@ -27,46 +27,18 @@ export const sketch = (p: p5) => {
     'counting-basket': CountingBasketMode
   };
 
-  p.setup = async () => {
+  let disposed = false;
+  p.setup = () => {
+    if (disposed) return;
+    p.pixelDensity(1);
     p.createCanvas(p.windowWidth, p.windowHeight);
     p.frameRate(60);
-
-    // Initialize Vision Engine
-    visionEngine = new VisionEngine(p);
-    try {
-      await visionEngine.init();
-    } catch (error) {
-      console.error('Failed to initialize Vision Engine:', error);
-    }
-
-    // Initialize Game Manager
     gameManager = new GameManager(p);
-
-    // Subscribe to store changes to switch modes
-    useStore.subscribe(async (state, prevState) => {
-      if (state.activeGameId !== prevState.activeGameId && state.activeGameId) {
-        const ModeClass = modeRegistry[state.activeGameId];
-        if (ModeClass) {
-          useStore.getState().setStatus('loading');
-          await gameManager.switchMode(new ModeClass());
-          // Status will be set to 'playing' by the Onboarding component or Layout
-        }
-      }
+    visionEngine = new VisionEngine();
+    visionEngine.start(() => {
+      const id = useStore.getState().activeGameId;
+      if (id && !disposed) gameManager.switchMode(new modeRegistry[id]());
     });
-
-    // Initial mode setup if already set in store
-    const initialModeId = useStore.getState().activeGameId;
-    if (initialModeId && modeRegistry[initialModeId]) {
-      await gameManager.switchMode(new modeRegistry[initialModeId]());
-    }
-  };
-
-  let resizeTimeout: any;
-  p.windowResized = () => {
-    if (resizeTimeout) clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      p.resizeCanvas(p.windowWidth, p.windowHeight);
-    }, 250);
   };
 
   let noHandTimer = 0;
@@ -77,25 +49,14 @@ export const sketch = (p: p5) => {
     
     p.background(0);
     
-    // Draw video background
-    visionEngine.drawVideo();
-    
-    // Update hand data from vision engine
-    const activeGameId = useStore.getState().activeGameId;
-    let rawHandData: HandData;
-    
-    if (activeGameId === 'counting-basket') {
-      rawHandData = visionEngine.getPinchData(0, 0, p.width, p.height);
-    } else {
-      rawHandData = visionEngine.getHandData(0, 0, p.width, p.height);
-    }
-    
+    const rawHandData = visionEngine.draw(p, useStore.getState().activeGameId === 'counting-basket');
+
     // Apply ROI mapping
     const { roiHigh, roiLow } = useStore.getState();
     
     // If using default values (0, 480), adapt to current screen height
     // This prevents the cursor from being offset on screens that aren't 480px high
-    let effectiveROIHigh = roiHigh;
+    const effectiveROIHigh = roiHigh;
     let effectiveROILow = roiLow;
     if (roiHigh === 0 && roiLow === 480) {
       effectiveROILow = p.height;
@@ -121,12 +82,9 @@ export const sketch = (p: p5) => {
       handData = rawHandData;
     }
 
-    // Update store with hand data for UI components (like HandButton)
-    const { setHandData, isGrabbing } = useStore.getState();
-    setHandData(handData.x, handData.y, handData.active, handData.thumbX, handData.thumbY);
-    
-    if (p.frameCount % 60 === 0 && handData.active) {
-      console.log(`Sketch: Hand at (${Math.round(handData.x)}, ${Math.round(handData.y)})`);
+    const { isGrabbing } = useStore.getState();
+    if (p.frameCount % 4 === 0) {
+      usePointer.setState({ handX: handData.x, handY: handData.y, handActive: handData.active });
     }
 
     // Update and draw active game mode
@@ -198,4 +156,10 @@ export const sketch = (p: p5) => {
     
     p.pop();
   }
+
+  return () => {
+    disposed = true;
+    visionEngine?.stop();
+    usePointer.setState({handActive:false});
+  };
 };

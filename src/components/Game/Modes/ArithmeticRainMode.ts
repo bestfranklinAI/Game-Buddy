@@ -15,7 +15,7 @@ export class ArithmeticRainMode extends BaseGameMode {
   private problemOpacity: number = 0;
   private celebration = new CelebrationLayer();
 
-  setup(_p: p5): void {
+  setup(): void {
     this.generateProblem();
     this.numbers = [];
     
@@ -28,7 +28,9 @@ export class ArithmeticRainMode extends BaseGameMode {
     const { status, objectSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
     if (status !== 'playing') {
-      this.lastSpawnTime = p.millis(); // Keep resetting until we start      this.numbers = []; // Clear any objects that might have spawned      return;
+      this.lastSpawnTime = p.millis();
+      this.numbers = [];
+      return;
     }
 
     // Check win condition

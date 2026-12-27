@@ -1,7 +1,7 @@
 import p5 from 'p5';
 import { BaseGameMode } from '../BaseGameMode';
 import type { HandData } from '../types';
-import { useStore } from '../../../store/useStore';
+import { useStore, usePointer } from '../../../store/useStore';
 import { defaultShapes, type Point, type Shape } from '../../../assets/shapes';
 import { CelebrationLayer } from '../CelebrationLayer';
 
@@ -99,7 +99,8 @@ export class AirTracerMode extends BaseGameMode {
   }
 
   draw(p: p5): void {
-    const { status, handActive } = useStore.getState();
+    const { status } = useStore.getState();
+    const { handActive } = usePointer.getState();
 
     // Draw Trail
     p.push();

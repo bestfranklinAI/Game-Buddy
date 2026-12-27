@@ -6,14 +6,12 @@ export class FallingObject {
   size: number;
   speed: number;
   caught: boolean = false;
-  value: any;
 
-  constructor(x: number, y: number, size: number, speed: number, value?: any) {
+  constructor(x: number, y: number, size: number, speed: number) {
     this.x = x;
     this.y = y;
     this.size = size;
     this.speed = speed;
-    this.value = value;
   }
 
   update() {

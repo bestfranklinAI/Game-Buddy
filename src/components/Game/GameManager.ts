@@ -17,7 +17,7 @@ export class GameManager {
    * Switches the active game mode.
    * Handles cleanup of the previous mode and setup of the new one.
    */
-  async switchMode(newMode: IGameMode) {
+  switchMode(newMode: IGameMode) {
     const { setLoadingStage, setLoadingProgress } = useStore.getState();
     
     if (this.currentMode) {
@@ -31,13 +31,7 @@ export class GameManager {
     setLoadingStage('assets');
     setLoadingProgress(0);
     
-    // Simulate asset loading or actually preload if modes support it
-    // For now, we just give it a small delay to show the loading state
-    for (let i = 0; i <= 100; i += 20) {
-      setLoadingProgress(i);
-      await new Promise(resolve => setTimeout(resolve, 50));
-    }
-
+    setLoadingProgress(100);
     this.currentMode.setup(this.p);
     setLoadingStage('ready');
   }

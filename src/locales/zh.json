@@ -45,8 +45,8 @@
     "banana": "香蕉",
     "grapes": "葡萄",
     "strawberry": "草莓",
-    "dog": "狗狗",
-    "cat": "貓咪",
+    "dog": "狗",
+    "cat": "貓",
     "lion": "獅子",
     "elephant": "大象",
     "circle": "圓形",
@@ -56,9 +56,10 @@
   },
   "objects": {
     "apple": "蘋果",
-    "pikachu": "比卡超",
+    "pikachu": "皮卡丘",
     "spider": "蜘蛛",
-    "star": "星星"
+    "star": "星星",
+    "basket": "籃子"
   },
   "game": {
     "count": "計數：{{count}}",
@@ -67,11 +68,19 @@
     "cameraNeeded": "需要相機才能玩！請點擊瀏覽器中的鎖定圖標以允許。",
     "start_game": "開始遊戲",
     "play_again": "玩多一次",
-    "wellDone": "好犀利呀！",
-    "tapToPlayAgain": "點擊玩多一次",
+    "wellDone": "太棒了！你真厲害！",
+    "tapToPlayAgain": "點擊再玩一次",
     "findCategory": "找出：{{category}}",
     "questionProgress": "第 {{current}} 題，共 {{total}} 題",
-    "objectsInBasket": "{{count}} / {{target}} 個物體"
+    "objectsInBasket": "籃子裡有 {{count}} / {{target}} 個",
+    "score": "得分",
+    "putObjectsInBasket": "請將 {{count}} 個物體放入籃子",
+    "correct": "正確！做得好！",
+    "tryAgain": "沒關係，再試一次！",
+    "greatJob": "做得好！",
+    "awesome": "太棒了！",
+    "keepGoing": "繼續加油！你可以的！",
+    "youDidIt": "你做到了！太神奇了！"
   },
   "settings": {
     "title": "教師設定",
@@ -118,27 +127,6 @@
       "touch": "觸摸物體來捕捉或戳破它們"
     }
   },
-  "objects": {
-    "apple": "蘋果",
-    "pikachu": "皮卡丘",
-    "spider": "蜘蛛",
-    "star": "星星",
-    "basket": "籃子"
-  },
-  "game": {
-    "score": "得分",
-    "wellDone": "太棒了！你真厲害！",
-    "tapToPlayAgain": "點擊再玩一次",
-    "putObjectsInBasket": "請將 {{count}} 個物體放入籃子",
-    "correct": "正確！做得好！",
-    "tryAgain": "沒關係，再試一次！",
-    "questionProgress": "第 {{current}} 題，共 {{total}} 題",
-    "objectsInBasket": "籃子裡有 {{count}} / {{target}} 個",
-    "greatJob": "做得好！",
-    "awesome": "太棒了！",
-    "keepGoing": "繼續加油！你可以的！",
-    "youDidIt": "你做到了！太神奇了！"
-  },
   "shapes": {
     "circle": "圓形",
     "square": "正方形",
@@ -162,20 +150,6 @@
     "8": "八",
     "9": "九",
     "10": "十"
-  },
-  "bubble": {
-    "apple": "蘋果",
-    "banana": "香蕉",
-    "grapes": "葡萄",
-    "strawberry": "草莓",
-    "dog": "狗",
-    "cat": "貓",
-    "lion": "獅子",
-    "elephant": "大象",
-    "circle": "圓形",
-    "square": "正方形",
-    "triangle": "三角形",
-    "star": "星星"
   },
   "celebration": {
     "keepGoing": "專心做得好！繼續加油！",

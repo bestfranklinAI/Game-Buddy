@@ -31,7 +31,7 @@ export class BubblePopperMode extends BaseGameMode {
   private poppedFeedback: { text: string; x: number; y: number; time: number } | null = null;
   private celebration = new CelebrationLayer();
 
-  setup(_p: p5): void {
+  setup(): void {
     this.selectNewCategory();
     this.bubbles = [];
     
@@ -44,7 +44,9 @@ export class BubblePopperMode extends BaseGameMode {
     const { status, objectSpeed, appleSize, incrementCount, currentCount, targetCount, setStatus } = useStore.getState();
 
     if (status !== 'playing') {
-      this.lastSpawnTime = p.millis(); // Keep resetting until we start      this.bubbles = []; // Clear any objects that might have spawned      return;
+      this.lastSpawnTime = p.millis();
+      this.bubbles = [];
+      return;
     }
 
     if (currentCount >= targetCount) {

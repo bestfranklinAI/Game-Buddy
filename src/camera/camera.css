@@ -1,0 +1,193 @@
+.apple-catcher .scene {background:linear-gradient(#90defe,#e4ffff)}
+.arithmetic-rain .scene {background:linear-gradient(#a9ceff,#d9f6ff)}
+.bubble-popper .scene {background:linear-gradient(#cfbaff,#fce2ff)}
+.air-tracer .scene {background:linear-gradient(#89e3cf,#dfffdc)}
+.counting-basket .scene {background:linear-gradient(#ffd58f,#fff0c5)}
+.camera-hub .world-name {padding-left:.36em;font-size:clamp(16px,min(2vw,3.03vh),32px)}
+@media (max-aspect-ratio:1/1) {
+  .camera-hub .world-name {font-size:min(3.82vw,2.45vh);gap:2px}
+  .camera-hub .simple-games .world-name {font-size:min(4.35vw,3vh)}
+}
+@media (orientation:landscape) and (max-height:630px){
+  .camera-hub .world-name {font-size:min(2.4vw,3.48vh)}
+}
+.world:is(:hover,:focus-visible) .cover {transform:scale(1.035);transition:transform .3s}
+.camera-options summary {cursor:pointer;padding-block:10px;color:#265b9a}
+.camera-options label:not([class]) {display:block;margin:.5em 0;font-size:.9em}
+.camera-options input[type=range] {display:block;width:100%;height:35px;accent-color:#117453}
+.camera-options>div {margin:16px 0}
+.camera-options .game-link {font-size:16px}
+.ar {position:absolute;inset:0;isolation:isolate;background:#def6ff}
+.ar-feed {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:-1;opacity:.79}
+.ar-intro {position:absolute;inset:13% 0 2%;display:grid;place-items:center;overflow:auto;padding:12px}
+.ar-card {width:min(91vw,55vh,520px);background:#fff;border-radius:34px;padding:9px;box-shadow:0 6px #b8d4dc,0 12px 28px #4263811a}
+.ar-card .scene {border-radius:26px}
+.ar-card section {display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.75vh,23px);padding:2vh 8px 1vh;text-align:center;font-size:clamp(17px,min(2.8vh,5vw),24px);line-height:1.28}
+.ar-card h2 {font-size:1.5em;letter-spacing:-.035em}
+.ar-card p {max-width:95%;color:#374f6d}
+.ar-card small {color:#52677d;font-size:max(13px,.71em)}
+.ar-card .primary,.ar-card .ar-tap {min-height:max(46px,var(--button));width:90%;padding:.5em;gap:.55em;font-size:1em;border-radius:50px}
+.ar-card .ar-tap {background:#e4f2ff;color:#205490;box-shadow:0 4px #c6dff7}
+.ar-card .primary {margin-top:.23em}
+.ar .question {top:14%;font-size:min(4.2vw,4.7vh);background:white;z-index:1}
+.ar .question:after {display:none}
+.ar .garden-actions {bottom:3.5%;pointer-events:none}
+.ar .garden-actions button {pointer-events:auto}
+.ar .hint {background:white;color:#304e68;min-height:46px;font-size:clamp(16px,min(3.7vw,2.75vh),26px)}
+.ar .fact {color:#19653e}
+.ar .primary {font-size:clamp(17px,min(3.7vw,2.95vh),28px)}
+.ar-board {position:absolute;inset:26% 4% 15%;display:flex;align-items:center;justify-content:center;touch-action:none}
+.ar-slot.collected {visibility:hidden}
+.ar .ar-target {position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:transparent;transition:none;touch-action:none}
+.ar-target svg,.ar-target img,.ar-bin svg,.ar-stash img {width:100%;height:100%;object-fit:contain}
+.ar-emoji {font-size:min(13vw,12vh);line-height:1}
+.ar-target:not(.carried) svg,.ar-item {filter:drop-shadow(0 4px 0 #34638226)}
+.ar .ar-slot:not(.collected) .ar-target.carried {z-index:4;pointer-events:none;transition:none}
+.ar .ar-target.carried>* {transform:scale(1.12)}
+.ar-target.nudge {outline:5px solid #216354;outline-offset:5px}
+.ar .tick {font-size:min(5vw,4vh)}
+.ar .ar-target .tick svg {width:70%;height:70%}
+.ar .ar-target:focus-visible {outline-offset:2px}
+.ar-dots {position:absolute;top:0;display:flex;background:white;gap:1.5em;padding:10px 16px;border-radius:99px}
+.ar-dots span {display:flex;gap:4px}
+.ar-dots i {width:min(3.8vw,3vh);aspect-ratio:1;border-radius:50%;background:#337dd1}
+.ar-dots span+span i {background:#e67735}
+.ar-trace {position:relative;height:min(57vh,85vw);aspect-ratio:1;touch-action:none}
+.ar-trace>svg {width:100%;height:100%;pointer-events:none}
+.ar-trace button {position:absolute;transform:translate(-50%,-50%);width:19%;min-width:45px;aspect-ratio:1;border-radius:50%;background:#ffda53;border:4px solid white;box-shadow:0 0 0 3px #72511b;font-size:clamp(21px,3.5vh,34px);touch-action:none}
+.garden .ar-trace button:active:enabled {transform:translate(-50%,-50%)}
+.ar-trace button:before {content:"";position:absolute;inset:-8%;border:4px solid #e9ac23;border-radius:50%;animation:ar-halo 1.8s ease-out infinite;pointer-events:none}
+@keyframes ar-halo {to{transform:scale(1.4);opacity:0}}
+.ar-bin {position:relative;width:min(30vw,38vh);display:grid;place-items:center;padding:3% 0}
+.ar-bin>div {position:relative;display:flex;width:100%}
+.ar-stash {position:absolute;inset:-26% 12% 63%;display:grid;grid-template-columns:repeat(3,1fr);align-content:end;align-items:end;justify-items:center;pointer-events:none}
+.ar-stash span {width:85%;aspect-ratio:1;display:flex;transform:rotate(calc((var(--pos) - 2) * 6deg))}
+.ar-stash span:nth-child(n+4) {margin-top:-22%}
+.ar-stash .ar-emoji {font-size:min(5vw,6vh)}
+.ar-count {position:absolute;bottom:-2%;transform:translateY(34%);font-size:clamp(19px,3.8vh,40px);background:#fff;color:#633f29;border-radius:30px;padding:.05em .65em;box-shadow:0 4px #cd873e}
+.ar:is(.arithmetic-rain,.bubble-popper) .complete .ar-slot.collected {display:none}
+.ar.apple-catcher .complete .ar-bin {width:min(55vw,40vh);margin:0}
+.ar .complete .ar-bin>div {animation:ar-hop .5s ease-out}
+
+.apple-catcher .ar-bin {width:min(31vw,26vh);padding:0;margin-top:3vh}
+.apple-catcher .ar-count {bottom:-23%;font-size:min(5.6vw,3.3vh)}
+.ar-land {animation:ar-hop .48s ease-out}
+@keyframes ar-hop {45%{transform:translateY(-6%) scale(1.06)}}
+.ar-spark {position:fixed;pointer-events:none;z-index:6;width:18px;height:18px;background:#ffbf28;clip-path:polygon(50% 0,64% 34%,100% 48%,64% 64%,50% 100%,34% 64%,0 48%,34% 34%)}
+.ar-spark:nth-child(odd) {background:#fff}
+.ar-reward {position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:space-around;color:#ffce36;font-size:clamp(26px,5vw,67px);opacity:0;animation:ar-stars .94s ease-out}
+.ar-reward svg {stroke:#e99425;stroke-width:1.6}
+.ar-reward svg:nth-child(even) {margin-top:-16%}
+@keyframes ar-stars {0%{transform:scale(.28);opacity:0}30%{opacity:1}100%{opacity:0;transform:translateY(-32%) scale(1.13)}}
+.contrast .ar-feed {opacity:.32}
+.contrast .ar-card,.contrast .ar .hint,.contrast .ar .question {border:3px solid #142c35}
+@media (max-aspect-ratio:1/1) {
+  .ar .question {top:15%;font-size:min(6vw,4vh)}
+  .ar .question h2 {font-size:min(5.8vw,4vh)}
+  .ar-board {inset:27% 3% 19%}
+  .ar .garden-actions:not(.victory) {bottom:7%}
+  .ar .garden-actions .hint {max-width:96%;font-size:clamp(15px,4.65vw,23px)}
+  .ar-bin {width:min(42vw,25vh);padding:0}
+  .ar-count {font-size:min(5vw,3vh);bottom:-19%}
+}
+@media (orientation:landscape) and (max-height:650px) {
+  .ar-intro {inset:17% 0 1%}
+  .ar-card {display:flex;align-items:center;width:min(94vw,151vh);gap:2%;border-radius:24px}
+  .ar-card .scene {width:45%;border-radius:16px}
+  .ar-card section {width:53%;gap:2vh;font-size:min(2.55vw,4.35vh);padding:1vh 0}
+  .ar-card .primary,.ar-card .ar-tap {min-height:44px}
+  .ar-card small {font-size:12px}
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .ar .question {top:3%;font-size:min(2.7vw,5vh)}
+  .ar .garden-actions {bottom:2%}
+  .ar .hint,.ar .primary {font-size:clamp(14px,4vh,18px);min-height:44px}
+  .ar-board {inset:20% 3% 19%}
+  .ar .ar-count {font-size:4vh}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ar-target svg,.ar-item {filter:none}
+}
+.calm .ar-trace button:before {animation:none}
+@media (prefers-reduced-motion:reduce) {
+  .ar-trace button:before {animation:none}
+}
+
+/* Only the play field is measured. The question, basket and controls have
+   their own space, independent of how many targets remain. */
+.ar-targets {position:relative;flex:1;min-height:0;min-width:0;align-self:stretch}
+.ar-slot {position:absolute;aspect-ratio:1;display:grid;place-items:center}
+.ar-slot .ar-target>*:first-child {animation:ar-arrive .38s var(--delay) backwards cubic-bezier(.16,.75,.23,1)}
+@keyframes ar-arrive {from{transform:scale(.5);opacity:.3}70%{transform:scale(1.045)}}
+.ar:is(.apple-catcher,.bubble-popper,.arithmetic-rain) .ar-slot {
+  animation:ar-float var(--duration) ease-in-out calc(var(--phase) * var(--duration)) infinite;
+}
+.ar.apple-catcher .ar-slot {animation-name:ar-drop;animation-duration:calc(var(--duration)*.65)}
+.ar.arithmetic-rain .ar-slot {animation-name:ar-drop}
+@keyframes ar-float {
+  0%,100% {transform:translate(calc(-1 * var(--x)),var(--y))}
+  48% {transform:translate(var(--x),calc(-1 * var(--y)))}
+}
+@keyframes ar-drop {
+  0%,100% {transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)))}
+  53% {transform:translate(var(--x),var(--y))}
+  64% {transform:translate(var(--x),calc(var(--y)*.64))}
+  76% {transform:translate(var(--x),calc(var(--y)*.9))}
+}
+.ar .ar-board.complete .ar-slot,.ar.ar-paused .ar-slot,.ar .ar-slot:focus-within,.ar .ar-slot:has(.hand-over) {animation-play-state:paused}
+.ar .ar-target.hand-over,.ar .ar-trace button.hand-over {box-shadow:0 0 0 3px white,0 0 0 7px #1c8eab;background:#ffffff4d}
+.ar .ar-trace button.hand-over {background:#ffda53}
+.ar-dots+.ar-targets {margin-top:clamp(34px,7vh,56px)}
+.ar .ar-bin {width:min(26vw,39vh);margin:0 2% 0 4%;padding:0;flex:none;border-radius:24px}
+.ar .ar-bin .ar-count {bottom:-19%;font-size:clamp(16px,3.3vh,34px)}
+.ar:is(.holding,.over-bin) .ar-bin,.ar-board.over-bin .ar-bin {outline:4px dashed white;outline-offset:10px}
+.ar.over-bin .ar-bin,.ar-board.over-bin .ar-bin {outline:5px solid #20bd86;background:#9dfcd085;box-shadow:0 0 0 15px #e0fff2}
+.ar .ar-slot:has(.carried) {z-index:5}
+.ar .ar-board.complete .ar-bin {margin:0;width:min(50vw,40vh)}
+.ar:is(.counting-basket,.apple-catcher) .complete .ar-targets {display:none}
+.ar .ar-target.carried>svg {filter:drop-shadow(0 6px 0 #114b6254)}
+.ar.holding .carried {transition:transform 65ms linear}
+@media (max-aspect-ratio:1/1){
+  .ar:is(.counting-basket,.apple-catcher) .ar-board {flex-direction:column}
+  .ar .ar-bin {width:min(36vw,21vh);margin:5vh 0 2.4vh}
+  .ar .ar-bin .ar-count {font-size:min(5vw,3vh)}
+  .ar .ar-board.complete .ar-bin {width:min(54vw,34vh)}
+}
+
+.star-trails .scene {background:linear-gradient(#665ed1,#a797ff)}
+.ar.star-trails .scenery {background:radial-gradient(ellipse at 45% 100%,#a0a2f8,#635cb6 55%,#2b326e)}
+.ar.star-trails .scenery svg {display:none}
+.ar.star-trails .scenery:before {content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20px 35px,#fff9,transparent),radial-gradient(3px 3px at 56px 67px,#fffc,transparent);background-size:103px 114px,151px 123px}
+.star-trails .hud h1 {color:white;text-shadow:none}
+.star-trails .ar-feed {opacity:.64}
+.star-trails .ar-target svg {filter:drop-shadow(0 3px 0 #34226580)}
+.star-trails .ar-target[data-lit] svg {animation:ar-hop .38s ease-out}
+.star-trails .ar-target.nudge {outline:4px dashed white;box-shadow:0 0 0 10px #ffdc5780}
+.constellation {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.constellation line {stroke:#dcffff;stroke-width:6;stroke-linecap:round;stroke-dasharray:1;animation:ar-connect .3s ease-out}
+@keyframes ar-connect {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.star-trails .ar-slot:has(:focus-visible) button {outline-color:white}
+.contrast .ar.star-trails .scenery {background:#182451}
+.contrast .ar.star-trails .scenery:before {display:none}
+
+/* Fingertip positions interpolate between camera detections. */
+.finger-effects {position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.finger-effects>* {position:absolute;top:0;left:0;transition:transform 65ms linear;pointer-events:none}
+.finger-effects .ar-dot {width:42px;height:42px;margin:-21px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px #195077;background:conic-gradient(#ffdb47 var(--arc,0deg),#008ec08c 0);display:grid;place-items:center}
+.ar-dot i {width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px #0faec2;transform:scale(calc(1 + var(--close,0)*.45))}
+.finger-effects.pinching .ar-dot {background:#14bd98;border-color:#ebfff4}
+.pinching .ar-dot i {background:#fff7bb;box-shadow:none;clip-path:polygon(50% 0,64% 34%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 34%)}
+.pinching .ar-dot:after {content:"";position:absolute;inset:-4px;border:4px solid #baffd2;border-radius:50%;animation:ar-halo .42s ease-out forwards}
+.tip-light,.comet-bead {border-radius:50%;width:15px;height:15px;margin:-7.5px;background:#95ddff;border:2px solid #fff;box-shadow:0 0 0 1px #306b93}
+.tip-light:nth-last-child(4) {background:#d3a9ff}
+.tip-light:nth-last-child(3) {background:#ffb4c6}
+.tip-light:nth-last-child(2) {background:#ffe474}
+.tip-light:nth-last-child(5) {background:#ffb840;width:24px;height:24px;margin:-12px;border:3px solid white}
+.pinching .tip-light:nth-last-child(5) {background:#52edb8}
+.pinch-thread {width:1px;height:4px;margin-top:-2px;transform-origin:0 50%;background:#fff1ae;transition:none}
+.comet-bead {background:#71f7ff;opacity:.84;border:0;box-shadow:none;margin:0;translate:-50% -50%}
+.comet-bead:nth-child(even) {background:#fcdf6a}
+.calm .comet-bead,.calm .pinching .ar-dot:after,.calm .tip-light:not(:nth-last-child(5)) {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .comet-bead,.pinching .ar-dot:after,.tip-light:not(:nth-last-child(5)) {display:none}
+}

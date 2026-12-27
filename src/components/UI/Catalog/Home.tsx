@@ -59,6 +59,7 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen bg-blue-50 p-4 md:p-8 flex flex-col items-center relative">
       <header className="text-center mb-8 md:mb-12 mt-8 md:mt-0">
+        <a className="inline-block p-3 mb-2 text-blue-800 font-bold" href="./">← Math Buddy</a>
         <h1 className="text-4xl md:text-6xl font-black text-blue-600 mb-2 md:mb-4 tracking-tight">
           Math Buddy
         </h1>

@@ -71,11 +71,19 @@
     "cameraNeeded": "Camera needed to play! Please click the lock icon in your browser to allow.",
     "start_game": "Start Game",
     "play_again": "Play Again",
-    "wellDone": "WELL DONE!",
+    "wellDone": "Well done! You are amazing!",
     "tapToPlayAgain": "Tap to play again",
     "findCategory": "Find: {{category}}",
     "questionProgress": "Question {{current}} of {{total}}",
-    "objectsInBasket": "{{count}} / {{target}} objects"
+    "objectsInBasket": "{{count}} / {{target}} in basket",
+    "score": "Score",
+    "putObjectsInBasket": "Put {{count}} objects in the basket",
+    "correct": "Correct! Great job!",
+    "tryAgain": "Nice try! Let's try again!",
+    "greatJob": "Great job!",
+    "awesome": "Awesome!",
+    "keepGoing": "Keep going! You can do it!",
+    "youDidIt": "You did it! Fantastic!"
   },
   "settings": {
     "title": "Teacher Settings",
@@ -134,20 +142,6 @@
     "star": "Star",
     "basket": "Basket"
   },
-  "game": {
-    "score": "Score",
-    "wellDone": "Well done! You are amazing!",
-    "tapToPlayAgain": "Tap to play again",
-    "putObjectsInBasket": "Put {{count}} objects in the basket",
-    "correct": "Correct! Great job!",
-    "tryAgain": "Nice try! Let's try again!",
-    "questionProgress": "Question {{current}} of {{total}}",
-    "objectsInBasket": "{{count}} / {{target}} in basket",
-    "greatJob": "Great job!",
-    "awesome": "Awesome!",
-    "keepGoing": "Keep going! You can do it!",
-    "youDidIt": "You did it! Fantastic!"
-  },
   "shapes": {
     "circle": "Circle",
     "square": "Square",
@@ -171,26 +165,6 @@
     "8": "Eight",
     "9": "Nine",
     "10": "Ten"
-  },
-  "bubble": {
-    "apple": "Apple",
-    "banana": "Banana",
-    "grapes": "Grapes",
-    "strawberry": "Strawberry",
-    "dog": "Dog",
-    "cat": "Cat",
-    "lion": "Lion",
-    "elephant": "Elephant",
-    "circle": "Circle",
-    "square": "Square",
-    "triangle": "Triangle",
-    "star": "Star"
-  },
-  "objects": {
-    "apple": "Apple",
-    "pikachu": "Pikachu",
-    "spider": "Spider",
-    "star": "Star"
   },
   "celebration": {
     "keepGoing": "Great focus! Keep going!",

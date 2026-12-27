@@ -34,7 +34,7 @@ export const ObjectSelector: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const id = `custom-${Date.now()}`;
+    const id = `custom-${crypto.getRandomValues(new Uint32Array(3)).join("-")}`;
     
     // Convert SVG to PNG for better compatibility with p5.js
     if (file.type === 'image/svg+xml') {
@@ -96,7 +96,7 @@ export const ObjectSelector: React.FC = () => {
     await deleteAsset(id);
     removeCustomObject(id);
     if (selectedObjectId === id) {
-      setSelectedObjectId('pikachu');
+      setSelectedObjectId('apple');
     }
   };
 

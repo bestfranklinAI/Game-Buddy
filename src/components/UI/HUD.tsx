@@ -1,10 +1,11 @@
 import React from 'react';
-import { useStore } from '../../store/useStore';
+import { useStore, usePointer } from '../../store/useStore';
 import { Play, RotateCcw, Hand, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { HandButton } from './HandButton';
 
 export const HUD: React.FC = () => {
+  const handActive = usePointer(state => state.handActive);
   const { t } = useTranslation();
   const { 
     status, 
@@ -12,9 +13,7 @@ export const HUD: React.FC = () => {
     targetCount, 
     setStatus, 
     resetGame, 
-    handActive, 
-    handX, 
-    handY, 
+    activeGameId,
     setActiveGameId,
     currentQuestion,
     totalQuestions,
@@ -42,7 +41,7 @@ export const HUD: React.FC = () => {
           <span className="text-xl md:text-3xl font-bold text-sen-green font-nunito">
             {currentCount} / {targetCount}
           </span>
-          {totalQuestions > 1 && (
+          {activeGameId === 'counting-basket' && totalQuestions > 1 && (
             <span className="text-sm md:text-lg font-bold text-sen-green/70 whitespace-nowrap border-t border-sen-green/20 mt-1 pt-1 w-full text-center">
               {t('game.questionProgress', { current: currentQuestion, total: totalQuestions })}
             </span>
@@ -52,18 +51,6 @@ export const HUD: React.FC = () => {
         {/* Spacer to balance layout */}
         <div className="w-[44px] md:w-[56px]" />
       </div>
-
-      {/* Debug Hand Position (React side) */}
-      {handActive && (
-        <div 
-          className="fixed w-6 h-6 bg-sen-yellow rounded-full pointer-events-none z-[200] border-2 border-white shadow-[0_0_15px_rgba(255,215,0,0.8)]"
-          style={{ 
-            left: handX, 
-            top: handY,
-            transform: 'translate(-50%, -50%)'
-          }}
-        />
-      )}
 
       {/* Center: Action Buttons */}
       <div className="flex-1 flex items-center justify-center pointer-events-auto">

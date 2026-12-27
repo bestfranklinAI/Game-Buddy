@@ -40,15 +40,12 @@ export class CountingObject {
 
     p.push();
     const displaySize = this.isGrabbed ? this.size * 1.2 : this.size;
-    
+
     if (this.isGrabbed) {
       p.stroke(highContrast ? '#FFFF00' : '#22C55E');
       p.strokeWeight(4);
-      // @ts-ignore
-      if (p.drawingContext) {
-        // @ts-ignore
+      if (p.drawingContext instanceof CanvasRenderingContext2D) {
         p.drawingContext.shadowBlur = 15;
-        // @ts-ignore
         p.drawingContext.shadowColor = highContrast ? '#FFFF00' : '#22C55E';
       }
     } else {

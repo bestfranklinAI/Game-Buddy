@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStore } from '../../store/useStore';
+import { useStore, usePointer } from '../../store/useStore';
 import { Target, ArrowUp, ArrowDown, Check } from 'lucide-react';
 
 export const ROICalibrator: React.FC = () => {
   const { t } = useTranslation();
-  const { roiHigh, roiLow, setROIHigh, setROILow, handY, handActive } = useStore();
+  const { roiHigh, roiLow, setROIHigh, setROILow } = useStore();
+  const { handY, handActive } = usePointer();
   const [step, setStep] = useState<'idle' | 'high' | 'low'>('idle');
 
   const startCalibration = () => setStep('high');

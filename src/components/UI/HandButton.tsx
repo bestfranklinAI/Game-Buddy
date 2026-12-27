@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useStore } from '../../store/useStore';
+import { usePointer } from '../../store/useStore';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -20,7 +20,8 @@ export const HandButton: React.FC<HandButtonProps> = ({
   dwellTime = 1000,
   className 
 }) => {
-  const { handX, handY, handActive } = useStore();
+  const { handX, handY, handActive } = usePointer();
+  const handleClick = children.props.onClick;
   const [progress, setProgress] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -67,8 +68,8 @@ export const HandButton: React.FC<HandButtonProps> = ({
         if (newProgress >= 1) {
           if (onTrigger) {
             onTrigger();
-          } else if (children.props.onClick) {
-            children.props.onClick();
+          } else if (handleClick) {
+            handleClick();
           }
           // Reset
           startTimeRef.current = null;
@@ -92,7 +93,7 @@ export const HandButton: React.FC<HandButtonProps> = ({
         cancelAnimationFrame(timerRef.current);
       }
     };
-  }, [dwellTime, onTrigger, children.props.onClick]);
+  }, [dwellTime, onTrigger, handleClick]);
 
   return (
     <div ref={containerRef} className={cn("relative inline-block overflow-visible", className)}>

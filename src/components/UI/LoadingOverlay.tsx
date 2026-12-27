@@ -11,6 +11,7 @@ export const LoadingOverlay: React.FC = () => {
 
   return (
     <div className="absolute inset-0 z-[200] flex flex-col items-center justify-center bg-black text-white p-8">
+      <a href="./" className="absolute left-4 top-4 p-4 font-bold text-white">← Math Buddy</a>
       {/* Pulsing Apple Icon */}
       <div className="relative mb-8">
         <div className="w-32 h-32 bg-green-500 rounded-full animate-pulse flex items-center justify-center">

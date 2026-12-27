@@ -1,65 +1,57 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { createRequire } from 'node:module'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// MediaPipe loads its graph, workers and binary assets by their original names.
+// Keep them same-origin and out of the default service worker download.
+function handModel(): Plugin {
+  const folder = dirname(createRequire(import.meta.url).resolve('@mediapipe/hands'))
+  const files = readdirSync(folder).filter(name =>
+    /\.(js|data|binarypb|wasm|tflite)$/.test(name) && !name.endsWith('_full.tflite'))
+  return {
+    name: 'local-hand-model',
+    configureServer(server) {
+      server.middlewares.use(server.config.base + 'hand-model/', (request, response, next) => {
+        const name = request.url?.slice(1) ?? ''
+        if (!files.includes(name)) return next()
+        response.setHeader('Content-Type', name.endsWith('.js') ? 'text/javascript'
+          : name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream')
+        response.end(readFileSync(join(folder,name)))
+      })
+    },
+    generateBundle() {
+      for (const name of files) {
+        this.emitFile({type:'asset',fileName:'hand-model/'+name,source:readFileSync(join(folder,name))})
+      }
+    }
+  }
+}
+
 export default defineConfig({
   base: '/SEN-GAME/',
-  optimizeDeps: {
-    exclude: ['onnxruntime-web', '@mintplex-labs/piper-tts-web']
-  },
   plugins: [
+    handModel(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      includeAssets: ['buddy.svg'],
       manifest: {
-        name: 'Apple Catcher',
-        short_name: 'AppleCatcher',
-        description: 'A fun apple counting game for SEN students.',
-        theme_color: '#22C55E',
+        name: 'Math Buddy',
+        short_name: 'Math Buddy',
+        description: 'Explore numbers, shapes, patterns, fractions and time.',
+        theme_color: '#d6f2ff',
         background_color: '#ffffff',
         display: 'standalone',
-        icons: [
-          {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
+        icons: [{ src:'buddy.svg', sizes:'any', type:'image/svg+xml' }]
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,mp3,wav}'],
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'external-resources',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
-        ]
+        globIgnores: ['hand-model/**'],
       }
     })
   ],

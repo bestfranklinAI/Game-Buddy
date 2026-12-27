@@ -1,3 +1,4 @@
+import { preferences } from '../../garden/rounds';
 import p5 from 'p5';
 import i18n from '../../i18n';
 import { useStore } from '../../store/useStore';
@@ -38,6 +39,7 @@ const ENCOURAGEMENT_KEYS = [
  * after each question without extra React wiring.
  */
 export class CelebrationLayer {
+  private readonly calm = preferences().calm || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private particles: CelebrationParticle[] = [];
   private banners: CelebrationBanner[] = [];
 
@@ -56,7 +58,7 @@ export class CelebrationLayer {
     const anchor = options.anchor || { x: p.width / 2, y: p.height / 2 };
     const tone = options.tone || 'full';
 
-    this.spawnConfetti(p, anchor, tone === 'soft' ? 35 : 70);
+    if (!this.calm) this.spawnConfetti(p, anchor, tone === 'soft' ? 35 : 70);
     this.banners.push({
       text: message,
       x: anchor.x,
@@ -94,7 +96,7 @@ export class CelebrationLayer {
       p.fill(255, 255, 255, alpha);
       p.stroke(0, 0, 0, alpha);
       p.strokeWeight(6);
-      p.text(banner.text, banner.x, banner.y - progress * 20);
+      p.text(banner.text, banner.x, this.calm ? banner.y : banner.y - progress * 20);
       p.pop();
     }
 
@@ -149,7 +151,7 @@ export class CelebrationLayer {
     if (quietMode || soundVolume === 0) return;
 
     try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const ctx = new AudioContext();
       const gain = ctx.createGain();
       gain.gain.setValueAtTime((soundVolume / 100) * 0.4, ctx.currentTime);
       gain.connect(ctx.destination);

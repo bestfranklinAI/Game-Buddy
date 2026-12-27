@@ -11,16 +11,14 @@ export class CountingBasketMode extends BaseGameMode {
   private basketBounds = { x: 0, y: 0, w: 0, h: 0 };
   private completionTimer: number = 0;
   private readonly completionDelay: number = 60; // 1 second delay
-  private particles: any[] = [];
   private celebration = new CelebrationLayer();
 
   setup(p: p5) {
     this.objects = [];
-    this.particles = [];
     const { resetGame, setCurrentQuestion } = useStore.getState();
     resetGame();
     setCurrentQuestion(1);
-    
+
     this.basketBounds = {
       x: p.width * 0.65,
       y: p.height * 0.3,
@@ -34,7 +32,7 @@ export class CountingBasketMode extends BaseGameMode {
   private spawnObjects(p: p5) {
     const { targetCount, appleSize } = useStore.getState();
     this.objects = [];
-    
+
     // Spawn objects on the left side in a grid-like fashion to avoid overlap
     const cols = 3;
     const marginX = p.width * 0.1;
@@ -55,11 +53,11 @@ export class CountingBasketMode extends BaseGameMode {
   }
 
   update(p: p5, handData: HandData) {
-    const { 
-      status, 
-      pinchThreshold, 
-      grabRadius, 
-      incrementCount, 
+    const {
+      status,
+      pinchThreshold,
+      grabRadius,
+      incrementCount,
       setStatus,
       nextQuestion,
       motionSensitivity
@@ -75,11 +73,11 @@ export class CountingBasketMode extends BaseGameMode {
     // motionSensitivity 1-10. 1 = very sensitive (lerp 1), 10 = very smooth (lerp 0.1)
     const lerpFactor = Math.max(0.1, 1.1 - (motionSensitivity / 10));
 
-    const isPinching = handData.active && (handData.distance || 1000) < pinchThreshold;
+    const isPinching = handData.active && (handData.distance ?? 1000) < pinchThreshold;
 
     // Check if any object is being grabbed
     let grabbedAny = this.objects.some(obj => obj.isGrabbed);
-    useStore.getState().setIsGrabbing(grabbedAny);
+    if (useStore.getState().isGrabbing !== grabbedAny) useStore.getState().setIsGrabbing(grabbedAny);
 
     for (const obj of this.objects) {
       if (obj.isPlaced) continue;
@@ -94,29 +92,29 @@ export class CountingBasketMode extends BaseGameMode {
       // Check if released in basket
       if (obj.isGrabbed && !isPinching) {
         if (
-          obj.x > this.basketBounds.x && 
+          obj.x > this.basketBounds.x &&
           obj.x < this.basketBounds.x + this.basketBounds.w &&
           obj.y > this.basketBounds.y &&
           obj.y < this.basketBounds.y + this.basketBounds.h
         ) {
           obj.isPlaced = true;
           obj.isGrabbed = false;
-          
+
           // Align nicely in the basket (grid-like layout)
           const padding = 60; // Increased padding for better margin
           const availableW = this.basketBounds.w - padding * 2;
           const cols = 3;
           const col = (useStore.getState().currentCount) % cols;
           const row = Math.floor((useStore.getState().currentCount) / cols);
-          
+
           // Calculate position with margin
           obj.x = this.basketBounds.x + padding + (col * (availableW / (cols - 1 || 1)));
           obj.y = this.basketBounds.y + this.basketBounds.h - padding - (row * 70); // Increased row spacing
-          
+
           incrementCount();
           const count = useStore.getState().currentCount;
           this.speak(count <= 10 ? this.t(`numbers.${count}`) : count.toString());
-          this.playSuccessSound(p);
+          this.playSuccessSound();
         } else {
           obj.reset();
         }
@@ -149,7 +147,7 @@ export class CountingBasketMode extends BaseGameMode {
           this.spawnObjects(p);
           this.completionTimer = 0;
           this.playQuestionCompleteSound();
-          
+
           // Read next question with encouragement
           const nextTarget = useStore.getState().targetCount;
           this.speak(`${encouragement} ${this.t('game.putObjectsInBasket', { count: nextTarget })}`);
@@ -159,16 +157,9 @@ export class CountingBasketMode extends BaseGameMode {
       this.completionTimer = 0;
     }
 
-    // Update particles
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      this.particles[i].update();
-      if (this.particles[i].alpha <= 0) {
-        this.particles.splice(i, 1);
-      }
-    }
   }
 
-  private playSuccessSound(_p: p5) {
+  private playSuccessSound() {
     // Arpeggio for success
     const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
     notes.forEach((freq, i) => {
@@ -193,7 +184,7 @@ export class CountingBasketMode extends BaseGameMode {
     p.stroke(highContrast ? '#FFFF00' : '#22C55E');
     p.strokeWeight(8);
     p.rect(this.basketBounds.x, this.basketBounds.y, this.basketBounds.w, this.basketBounds.h, 20);
-    
+
     // Basket Label
     p.textAlign(p.CENTER, p.TOP);
     p.textSize(32);
@@ -209,20 +200,17 @@ export class CountingBasketMode extends BaseGameMode {
       if (obj.isGrabbed) {
         p.stroke(highContrast ? '#FFFF00' : '#22C55E');
         p.strokeWeight(4);
-        // @ts-ignore
-        if (p.drawingContext) {
-          // @ts-ignore
+        if (p.drawingContext instanceof CanvasRenderingContext2D) {
           p.drawingContext.shadowBlur = 15;
-          // @ts-ignore
           p.drawingContext.shadowColor = highContrast ? '#FFFF00' : '#22C55E';
         }
       } else if (obj.isPlaced) {
-        if (p.drawingContext) (p.drawingContext as any).globalAlpha = 0.8;
+        if (p.drawingContext instanceof CanvasRenderingContext2D) p.drawingContext.globalAlpha = 0.8;
       }
-      
+
       this.drawSelectedObject(p, obj.x, obj.y, obj.isGrabbed ? obj.size * 1.2 : obj.size, selectedObjectId, highContrast);
-      
-      if (p.drawingContext) (p.drawingContext as any).globalAlpha = 1.0;
+
+      if (p.drawingContext instanceof CanvasRenderingContext2D) p.drawingContext.globalAlpha = 1.0;
       p.pop();
     }
 
@@ -232,9 +220,5 @@ export class CountingBasketMode extends BaseGameMode {
 
     this.celebration.draw(p);
 
-    // Draw particles
-    for (const particle of this.particles) {
-      particle.draw(p);
-    }
   }
 }

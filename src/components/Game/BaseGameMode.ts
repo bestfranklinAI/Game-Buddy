@@ -39,7 +39,7 @@ export abstract class BaseGameMode implements IGameMode {
   /**
    * Called when switching away from this mode.
    */
-  cleanup(_p: p5): void {
+  cleanup(): void {
     // Default cleanup: clear arrays, stop sounds, etc.
   }
 
@@ -85,7 +85,7 @@ export abstract class BaseGameMode implements IGameMode {
   /**
    * Translation helper.
    */
-  protected t(key: string, options?: any): string {
+  protected t(key: string, options?: Record<string, string | number>): string {
     return i18n.t(key, options) as string;
   }
 
@@ -98,7 +98,7 @@ export abstract class BaseGameMode implements IGameMode {
 
     try {
       if (!sharedAudioCtx) {
-        sharedAudioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        sharedAudioCtx = new AudioContext();
       }
 
       if (sharedAudioCtx.state === 'suspended') {
@@ -160,7 +160,7 @@ export abstract class BaseGameMode implements IGameMode {
         case 'apple':
           p.text('🍎', x, y);
           break;
-        case 'pikachu':
+        case 'pikachu': {
           const pikachuImg = defaultImageCache.get('pikachu');
           if (pikachuImg instanceof p5.Image) {
             p.imageMode(p.CENTER);
@@ -215,6 +215,7 @@ export abstract class BaseGameMode implements IGameMode {
             p.text('⚡', x, y);
           }
           break;
+        }
         case 'spider':
           p.text('🕷️', x, y);
           break;

@@ -1,41 +1,18 @@
-import React, { useEffect, useRef } from 'react';
-import p5 from 'p5';
+import { useEffect, useRef } from 'react'
+import p5 from 'p5'
+import { speechEngine } from '../../utils/speech'
 
-interface BridgeProps {
-  sketch: (p: p5) => void;
-}
-
-/**
- * Bridge component that hosts the p5.js canvas.
- * It initializes p5 in instance mode and attaches it to a DOM element.
- */
-export const Bridge: React.FC<BridgeProps> = ({ sketch }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const p5InstanceRef = useRef<p5 | null>(null);
-  const initializedRef = useRef(false);
-
+export function Bridge({ sketch }: { sketch: (p:p5) => () => void }) {
+  const container = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    // Guard against double initialization (React StrictMode or HMR)
-    if (containerRef.current && !p5InstanceRef.current && !initializedRef.current) {
-      initializedRef.current = true;
-      // Initialize p5 in instance mode
-      p5InstanceRef.current = new p5(sketch, containerRef.current);
-    }
-
-    // Cleanup on unmount
+    let release: (() => void) | undefined
+    const instance = new p5(p => { release = sketch(p) },container.current!)
     return () => {
-      if (p5InstanceRef.current) {
-        p5InstanceRef.current.remove();
-        p5InstanceRef.current = null;
-      }
-    };
-  }, [sketch]);
+      release?.()
+      speechEngine.stop()
+      instance.remove()
+    }
+  },[sketch])
 
-  return (
-    <div 
-      ref={containerRef} 
-      className="w-full h-full flex items-center justify-center overflow-hidden bg-black touch-none"
-      aria-label="Game Canvas"
-    />
-  );
-};
+  return <div ref={container} className="w-full h-full flex items-center justify-center overflow-hidden bg-black touch-none" aria-label="Game Canvas" />
+}

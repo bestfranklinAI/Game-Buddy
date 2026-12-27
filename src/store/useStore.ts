@@ -1,3 +1,4 @@
+import { preferences, storageKey } from '../garden/rounds';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import i18n from '../i18n';
@@ -5,14 +6,6 @@ import i18n from '../i18n';
 export type GameStatus = 'idle' | 'loading' | 'playing' | 'won' | 'calibrating';
 export type GameModeId = 'apple-catcher' | 'arithmetic-rain' | 'bubble-popper' | 'air-tracer' | 'counting-basket';
 export type LoadingStage = 'idle' | 'camera' | 'model' | 'assets' | 'ready';
-
-export interface VisionProfile {
-  modelComplexity: 0 | 1;
-  minDetectionConfidence: number;
-  minTrackingConfidence: number;
-  maxHands: number;
-  flipped: boolean;
-}
 
 export interface DisplayConfig {
   isMobile: boolean;
@@ -52,11 +45,6 @@ interface GameState {
   currentCount: number;
   targetCount: number;
   lastCatchTime: number;
-  handX: number;
-  handY: number;
-  thumbX?: number;
-  thumbY?: number;
-  handActive: boolean;
   isGrabbing: boolean;
   currentQuestion: number;
   totalQuestions: number;
@@ -100,7 +88,6 @@ interface AppStore extends AppSettings, GameState {
   resetCount: () => void;
   resetGame: () => void;
   setTargetCount: (count: number) => void;
-  setHandData: (x: number, y: number, active: boolean, thumbX?: number, thumbY?: number) => void;
   setIsGrabbing: (val: boolean) => void;
   setCurrentQuestion: (val: number) => void;
   setTotalQuestions: (val: number) => void;
@@ -118,7 +105,7 @@ export const useStore = create<AppStore>()(
       highContrast: true,
       fontSizeMultiplier: 1.0,
       objectSpeed: 3,
-      questionCount: 10,
+      questionCount: 5,
       motionSensitivity: 0.5,
       onboardingEnabled: true,
       voiceEnabled: true,
@@ -129,11 +116,11 @@ export const useStore = create<AppStore>()(
       appleSize: 100,
       soundVolume: 100,
       language: 'en',
-      quietMode: false,
+      quietMode: !preferences().sound,
       visualTrail: true,
       roiHigh: 0,
       roiLow: 480,
-      selectedObjectId: 'pikachu',
+      selectedObjectId: 'apple',
       customObjects: [],
       pinchThreshold: 40,
       grabRadius: 60,
@@ -144,9 +131,6 @@ export const useStore = create<AppStore>()(
       currentCount: 0,
       targetCount: 5,
       lastCatchTime: 0,
-      handX: 0,
-      handY: 0,
-      handActive: false,
       isGrabbing: false,
       currentQuestion: 1,
       totalQuestions: 10,
@@ -178,7 +162,12 @@ export const useStore = create<AppStore>()(
         i18n.changeLanguage(language);
         set({ language });
       },
-      setQuietMode: (quietMode) => set({ quietMode }),
+      setQuietMode: (quietMode) => {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ ...preferences(), sound: !quietMode }));
+        } catch { /* Keep in memory when storage is blocked. */ }
+        set({ quietMode });
+      },
       setVisualTrail: (visualTrail) => set({ visualTrail }),
       setROI: (roiHigh, roiLow) => set({ roiHigh, roiLow }),
       setROIHigh: (roiHigh) => set({ roiHigh }),
@@ -194,15 +183,20 @@ export const useStore = create<AppStore>()(
       setGrabRadius: (grabRadius) => set({ grabRadius }),
 
       // Game Actions
-      setActiveGameId: (activeGameId) => set({ activeGameId }),
+      setActiveGameId: (activeGameId) => set({ activeGameId, loadingStage: 'idle', loadingError: null, status:'idle' }),
       setStatus: (status) => set((state) => {
         console.log(`Store: Status changing from ${state.status} to ${status}`);
         const newState: Partial<AppStore> = { status };
         if (state.status !== 'playing' && status === 'playing') {
           const isCounting = state.activeGameId === 'counting-basket';
-          newState.targetCount = isCounting 
-            ? Math.floor(Math.random() * (15 - 5 + 1)) + 5
-            : Math.floor(Math.random() * 20) + 1;
+          if (isCounting) {
+            newState.targetCount = Math.floor(Math.random() * 11) + 5;
+            newState.totalQuestions = state.questionCount;
+          } else if (state.activeGameId === 'apple-catcher') {
+            newState.targetCount = Math.floor(Math.random() * 20) + 1;
+          } else {
+            newState.targetCount = state.questionCount;
+          }
           newState.currentCount = 0; // Ensure count is reset when starting
           if (isCounting) newState.currentQuestion = 1;
           console.log(`Store: Reset game state for new session. targetCount: ${newState.targetCount}`);
@@ -232,7 +226,6 @@ export const useStore = create<AppStore>()(
         };
       }),
       setTargetCount: (targetCount) => set({ targetCount }),
-      setHandData: (handX, handY, handActive, thumbX, thumbY) => set({ handX, handY, handActive, thumbX, thumbY }),
       setIsGrabbing: (isGrabbing) => set({ isGrabbing }),
       setCurrentQuestion: (currentQuestion) => set({ currentQuestion }),
       setTotalQuestions: (totalQuestions) => set({ totalQuestions }),
@@ -250,6 +243,7 @@ export const useStore = create<AppStore>()(
     }),
     {
       name: 'sen-apple-catcher-storage',
+      merge: (stored, current) => ({ ...current, ...(stored as Partial<typeof current>), quietMode: current.quietMode }),
       partialize: (state) => ({
         highContrast: state.highContrast,
         fontSizeMultiplier: state.fontSizeMultiplier,
@@ -266,6 +260,7 @@ export const useStore = create<AppStore>()(
         soundVolume: state.soundVolume,
         language: state.language,
         quietMode: state.quietMode,
+
         visualTrail: state.visualTrail,
         roiHigh: state.roiHigh,
         roiLow: state.roiLow,
@@ -278,3 +273,6 @@ export const useStore = create<AppStore>()(
     }
   )
 );
+
+// Live coordinates change many times a second. Never send them through localStorage.
+export const usePointer = create(() => ({ handX: 0, handY: 0, handActive: false }))
