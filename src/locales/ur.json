@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "object_speed": "چیزوں کی رفتار",
+    "apple_size": "چیزوں کا سائز",
+    "targetObject": "کھیل کی چیز",
+    "upload": "تصویر شامل کریں",
+    "remove": "تصویر ہٹائیں",
+    "soundVolume": "آواز کی سطح",
+    "roiCalibration": "ہاتھ کی حرکت کی حد",
+    "calibrate": "حد مقرر کریں",
+    "step_high": "ہاتھ آرام سے اوپر اٹھائیں",
+    "step_low": "ہاتھ آرام سے نیچے کریں",
+    "capture": "جگہ محفوظ کریں",
+    "roiHigh": "اوپری حد",
+    "roiLow": "نچلی حد",
+    "roiDescription": "بچے کی سہولت کے مطابق ہاتھ کی حرکت کی حد مقرر کریں۔",
+    "pinchThreshold": "انگلیاں ملانے کی حساسیت",
+    "grabRadius": "پکڑنے کی حد",
+    "totalQuestions": "سوالوں کی تعداد"
+  },
+  "objects": {
+    "apple": "سیب",
+    "pikachu": "پکاچو",
+    "spider": "مکڑی",
+    "star": "ستارہ",
+    "basket": "ٹوکری"
+  }
+}

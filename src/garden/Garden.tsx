@@ -1,10 +1,15 @@
-import type { CameraGame } from '../camera/tasks'
+import { carrotHint, counters, puzzleStep } from './coaching'
+import { useVoice } from './useVoice'
+import { languages, locale, translate, formula } from './language'
+import { Practice } from './Practice'
+import { useAutoNext } from './useAutoNext'
+import { isCameraGame, isPlayId, type CardId, type PlayId } from './catalogue'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Check, ChevronRight, Hand, Lightbulb, Pointer, RotateCcw, Undo2, Video, Volume2, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Lightbulb, RotateCcw, Undo2, Video, Volume2, X } from 'lucide-react'
 import { GameBar } from './GameBar'
 import { Bunny } from './Bunny'
 import { Meadow } from './Meadow'
-import { labels, makeRounds, preferences, rounds, storageKey, type Activity, type Preferences } from './rounds'
+import { labels, levelAt, makeRounds, preferences, rounds, storageKey, type Activity, type Difficulty, type Preferences } from './rounds'
 import { cue, say, silence } from './audio'
 import carrot from './carrot.svg'
 import soil from './soil.svg'
@@ -13,6 +18,9 @@ import { PuzzleBoard } from './PuzzleBoard'
 import { describe, isGarden, puzzles, words, type Game, type World } from './activities'
 import './garden.css'
 import './hub.css'
+import './practice.css'
+import '../camera/camera.css'
+import '../camera/maths.css'
 
 const CameraGames = lazy(()=>import('../components/UI/Layout'))
 const CameraOptions = lazy(()=>import('../camera/CameraOptions'))
@@ -52,84 +60,118 @@ function flyToBasket(from: HTMLElement, to: HTMLElement) {
   animation.onfinish = animation.oncancel = () => sprite.remove()
 }
 
-export function Garden({cameraHub=false}:{cameraHub?:boolean}) {
-  const [cameraGame,setCameraGame]=useState<CameraGame|null>(null)
+export function Garden() {
+  const [active,setActive]=useState<PlayId|null>(null)
+  const cameraGame=isCameraGame(active)?active:null
+  const mode=isCameraGame(active)?null:active
   const [prefs,setPrefs] = useState(preferences)
-  const [mode,setMode] = useState<Game|null>(null)
+  const available=useVoice(prefs.lang)
   const [panel,setPanel] = useState<Panel|null>(null)
   const [tracking,setTracking] = useState(false)
   const [session,setSession] = useState(0)
   const lastGame = useRef<HTMLElement | null>(null)
+  useLayoutEffect(()=>{
+    const card=lastGame.current
+    if(active||!card)return
+    card.focus({preventScroll:true})
+    // Rotation or a change of text size may have moved the card out of view.
+    card.scrollIntoView({block:'nearest',inline:'nearest'})
+  },[active])
   useEffect(()=>{
-    if (!mode) lastGame.current?.focus({preventScroll:true})
-  },[mode])
+    function navigate(event:PopStateEvent){
+      silence()
+      setPanel(null)
+      setTracking(false)
+      setActive(isPlayId(event.state?.buddyGame)?event.state.buddyGame:null)
+      setSession(s=>s+1)
+    }
+    window.addEventListener('popstate',navigate)
+    return ()=>window.removeEventListener('popstate',navigate)
+  },[])
+  useEffect(()=>{
+    // Returning from another game menu may restore a cached document.
+    const restore=(event:PageTransitionEvent)=>{if(event.persisted)setPrefs(preferences())}
+    window.addEventListener('pageshow',restore)
+    return ()=>window.removeEventListener('pageshow',restore)
+  },[])
   const stop = useCallback(()=>setTracking(false),[])
   const t=labels[prefs.lang], w=words[prefs.lang]
 
   useEffect(()=>{
     try { localStorage.setItem(storageKey,JSON.stringify(prefs)) } catch { /* Keep in memory. */ }
-    document.documentElement.lang = prefs.lang === 'zh' ? 'zh-HK' : 'en'
+    const current=locale[prefs.lang]
+    document.documentElement.lang=current.tag
+    document.documentElement.dir=current.dir
+    document.title=current.brand
     if (!prefs.sound) silence()
   },[prefs])
   function change(values:Partial<Preferences>) { setPrefs({...prefs,...values}) }
+  function level(difficulty:Difficulty) {
+    if(difficulty===prefs.difficulty)return
+    change({difficulty,limit:difficulty==='gentle'?3:6})
+    if(mode||cameraGame){silence();setSession(s=>s+1)}
+  }
   function sound() {
     if (!prefs.sound) cue('open')
     change({sound:!prefs.sound})
   }
-  function start(game: Game|null) {
+  function start(game:PlayId) {
     silence()
-    if (prefs.sound && game) cue('open')
-    setMode(game)
+    if(prefs.sound)cue('open')
+    if(!active)history.pushState({buddyGame:game},'')
+    setActive(game)
     setSession(s=>s+1)
     setPanel(null)
-    if (!game) stop()
+    stop()
+  }
+  function home(){
+    stop()
+    silence()
+    if(history.state?.buddyGame===active)history.back()
+    else setActive(null)
   }
   function open(which:Panel) {
     stop()
     silence()
     setPanel(which)
   }
-  function select(id:World) {
-    lastGame.current=document.querySelector('.world.'+(id==='garden'?'bunny-card':id))
+  function select(id:CardId,button:HTMLButtonElement) {
+    lastGame.current=button
     if(id==='garden') open('games')
     else start(id)
   }
-  const switches=['voice','calm','contrast','simple'] as const
+  const switches=['autoNext','voice','calm','contrast','simple'] as const
   const title=panel==='language'?w.language:panel==='games'?w.lesson:panel?t[panel]:''
-  return <main className={`garden ${prefs.calm?'calm':''} ${prefs.contrast?'contrast':''}`}>
-    {cameraHub?<Suspense fallback={<p className="question">{w.classic}</p>}>
-      <CameraGames game={cameraGame} choose={setCameraGame} prefs={prefs} sound={sound}
-        settings={()=>open('settings')} language={()=>open('language')} paused={!!panel} session={session}/>
-    </Suspense>:<div hidden={!!mode}><Home prefs={prefs} settings={()=>open('settings')} sound={sound}
-      language={()=>open('language')} onOpen={select}/></div>}
-    {mode && <Session key={session} game={mode} prefs={prefs} tracking={tracking}
-      home={()=>start(null)} sound={sound} camera={()=>tracking?stop():open('camera')} settings={()=>open('settings')}/>}
+  return <main lang={locale[prefs.lang].tag} dir={locale[prefs.lang].dir} className={`garden ${prefs.calm?'calm':''} ${prefs.contrast?'contrast':''}`}>
+    <div hidden={!!active}><Home level={level} prefs={prefs} settings={()=>open('settings')} sound={sound}
+      language={()=>open('language')} onOpen={select}/></div>
+    {cameraGame&&<Suspense fallback={<p className="question">{t.games}</p>}>
+      <CameraGames key={session} game={cameraGame} home={home} prefs={prefs} sound={sound}
+        settings={()=>open('settings')} paused={!!panel}/>
+    </Suspense>}
+    {mode && <Session key={session} paused={!!panel} game={mode} prefs={prefs} tracking={tracking}
+      home={home} sound={sound} camera={()=>tracking?stop():open('camera')} settings={()=>open('settings')}/>}
     {panel && <Dialog title={title} close={t.close} onClose={()=>setPanel(null)}>
       {panel==='games' && (['count','add','subtract'] as Activity[]).map((item,i)=>
         <button className="game-link" key={item} onClick={()=>start(item)}>
           <span>{['123','+','−'][i]}</span>{t[item]}<ChevronRight/></button>)}
-      {panel==='language' && (['en','zh'] as const).map(lang=>
+      {panel==='language' && languages.map(lang=>
         <button className="game-link" key={lang} onClick={()=>{change({lang});setPanel(null)}}>
-          {lang==='zh'?'繁體中文':'English'}{prefs.lang===lang&&<Check/>}
+          <bdi lang={locale[lang].tag}>{locale[lang].name}</bdi>{prefs.lang===lang&&<Check/>}
         </button>)}
       {panel==='settings' && <>
         <div className="setting">{t.language}
-          <select aria-label={t.language} value={prefs.lang} onChange={e=>change({lang:e.target.value==='zh'?'zh':'en'})}>
-            <option value="en">English</option><option value="zh">繁體中文</option>
+          <select aria-label={t.language} value={prefs.lang} onChange={e=>change({lang:languages[e.currentTarget.selectedIndex]})}>
+            {languages.map(lang=><option key={lang} lang={locale[lang].tag} value={lang}>{locale[lang].name}</option>)}
           </select>
         </div>
-        <div className="setting">{w.level}
-          <select aria-label={w.level} value={prefs.limit} onChange={e=>{
-            change({limit:e.target.value==='3'?3:6})
-            setSession(s=>s+1)
-          }}><option value="3">{w.easy}</option><option value="6">{w.regular}</option></select>
-        </div>
+        <Practice prefs={prefs} change={level}/>
         {switches.map(k=><button key={k} role="switch" aria-checked={prefs[k]} className="setting"
           onClick={()=>change({[k]:!prefs[k],...(k==='voice'&&!prefs.voice?{sound:true}:{})})}>
-          {k==='simple'||k==='voice'?w[k]:t[k]}<i/></button>)}
-        {cameraHub && <Suspense fallback={null}><CameraOptions lang={prefs.lang}/></Suspense>}
-        {cameraGame && <button className="primary" onClick={()=>{setSession(s=>s+1);setPanel(null)}}><RotateCcw/>{t.start}</button>}
-        {mode && <button className="primary" onClick={()=>start(mode)}><RotateCcw/>{t.start}</button>}
+          {k==='autoNext'?(translate(prefs.lang)('Auto next round','自動下一題','خودکار اگلا سوال')):k==='simple'||k==='voice'?w[k]:t[k]}<i/></button>)}
+        {!available&&<p className="voice-note" role="status">{translate(prefs.lang)('Enable an English voice on this device to hear the questions.','請在裝置上啟用廣東話語音，便可聆聽題目。','سوال سننے کے لیے اس آلے پر اردو کی آواز فعال کریں۔')}</p>}
+        {!mode && <Suspense fallback={null}><CameraOptions lang={prefs.lang}/></Suspense>}
+        {active && <button className="primary" onClick={()=>start(active)}><RotateCcw/>{t.start}</button>}
       </>}
       {panel==='camera' && <>
         <p>{mode&&isGarden(mode)?t.cameraInfo:w.camera}</p>
@@ -141,22 +183,32 @@ export function Garden({cameraHub=false}:{cameraHub?:boolean}) {
 }
 
 type SessionProps = {
-  game:Game, prefs:Preferences, tracking:boolean,
+  game:Game, prefs:Preferences, tracking:boolean, paused:boolean,
   home:()=>void, sound:()=>void, camera:()=>void, settings:()=>void
 }
 
-function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) {
-  const [questions,setQuestions]=useState(()=>isGarden(game)?makeRounds(game,prefs.limit):puzzles(game,prefs.limit))
+function Session({game,prefs,paused,tracking,home,sound,camera,settings}:SessionProps) {
+  function makeSet(){
+    const sets=([1,2,3] as const).map(level=>{
+      const range=level===1?3:6
+      return isGarden(game)?makeRounds(game,range,level===3):puzzles(game,range,level===3)
+    })
+    return Array.from({length:rounds},(_,i)=>sets[levelAt(prefs.difficulty,i,rounds)-1][i])
+  }
+  const [questions,setQuestions]=useState(makeSet)
   const [index,setIndex]=useState(0)
+  const hasVoice=useVoice(prefs.lang)
   const [picked,setPicked]=useState<number[]>([])
   const [won,setWon]=useState(false)
-  const [help,setHelp]=useState(false)
+  const [hints,setHints]=useState(0)
+  const help=hints>0
   const basket=useRef<HTMLDivElement>(null)
   const patch=useRef<HTMLDivElement>(null)
   const nextButton=useRef<HTMLButtonElement>(null)
   const prompt=useRef<HTMLHeadingElement>(null)
   const t=labels[prefs.lang], w=words[prefs.lang]
   const counting=game==='count', pizza=game==='fractions'
+  const limit=levelAt(prefs.difficulty,index,rounds)===1?3:6
   const q=questions[index]
   const garden='expression' in q
   const count=picked.length
@@ -165,10 +217,11 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
   const stars=index+Number(won)
   const problem=!garden&&!isGarden(game)?describe(game,q,prefs.lang):null
   const suffix=counting&&target===1?t.one:t.many
-  const speech=garden?t.prefix+q.expression.replace('−',prefs.lang==='zh'?'減':'minus').replace('+',prefs.lang==='zh'?'加':'plus')+suffix:problem!.prompt
-  const fact=garden?(counting?w.result+' '+target+suffix:q.expression+' = '+target):problem!.fact
+  const speech=garden?t.prefix+q.expression+suffix:problem!.prompt
+  const fact=garden?(counting?(prefs.lang==='ur'?target+(target===1?' گاجر نکالی':' گاجریں نکالیں'):w.result+' '+target+suffix):formula(q.expression+' = '+target,prefs.lang)):problem!.fact
   const title=garden?t.title:w[game as World]
-  const hint=garden?(count<target?t.more:t.less):problem!.clue
+  const hint=garden&&isGarden(game)?carrotHint(game,count,target,prefs.lang):problem!.clue
+  const step=!garden&&!isGarden(game)?puzzleStep(game,q,count,prefs.lang):hint
 
   useEffect(()=>{
     if(won) nextButton.current?.focus({preventScroll:true})
@@ -180,13 +233,13 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
   }
   function succeed() {
     setWon(true)
-    setHelp(false)
-    if(prefs.sound && !(prefs.voice && window.speechSynthesis)) cue(last?'finish':'success')
+    setHints(0)
+    if(prefs.sound && !(prefs.voice && hasVoice)) cue(last?'finish':'success')
     feedback(w.good[index]+' '+fact)
   }
   function showHint() {
-    setHelp(true)
-    feedback(hint)
+    setHints(Math.min(2,hints+1))
+    feedback(help?step:hint)
   }
   function pickCarrot(i:number,button:HTMLButtonElement) {
     if(won || picked.includes(i)) return
@@ -194,7 +247,6 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
       flyToBasket(button.querySelector('.crop')!,basket.current)
     }
     setPicked([...picked,i])
-    setHelp(false)
     if(counting && count+1===target) return succeed()
     if(prefs.sound) cue('pick')
     feedback(String(count+1))
@@ -219,11 +271,12 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
     if(prefs.sound) cue(wasSelected?'undo':'pick')
     feedback(String(result.length))
   }
+  useAutoNext(prefs.autoNext&&won&&!last&&!paused,prefs.voice&&prefs.sound&&hasVoice,advance)
   function advance() {
     silence()
-    if(last) setQuestions(isGarden(game)?makeRounds(game,prefs.limit):puzzles(game,prefs.limit))
+    if(last) setQuestions(makeSet())
     setPicked([])
-    setHelp(false)
+    setHints(0)
     setWon(false)
     setIndex(last?0:index+1)
   }
@@ -231,9 +284,9 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
     {garden?<Meadow/>:<Scenery/>}
     <GameBar lang={prefs.lang} enabled={prefs.sound} tracking={tracking} home={home} sound={sound} camera={camera}
       settings={settings} title={title} stars={stars} rounds={rounds} won={won}/>
-    <div className={'question'+(won?' solved':'')} aria-live="polite">
-      <h2 ref={prompt} tabIndex={-1}>{won?w.good[index]:garden?<>{t.prefix}<strong>{q.expression}</strong>{suffix}</>:problem!.prompt}</h2>
-      {prefs.sound && 'speechSynthesis' in window && <button className="listen" title={t.listen} aria-label={t.listen}
+    <div className={'question'+(won?' solved':garden&&q.expression.length>6?' long-sum':'')} aria-live="polite">
+      <h2 ref={prompt} tabIndex={-1}>{won?w.good[index]:garden?<>{t.prefix}<strong dir="ltr">{q.expression}</strong>{suffix}</>:problem!.prompt}</h2>
+      {prefs.sound && hasVoice && <button className="listen" title={t.listen} aria-label={t.listen}
         onClick={()=>say(won?w.good[index]+' '+fact:speech,prefs.lang)}><Volume2/></button>}
     </div>
     {garden?<div className="garden-board">
@@ -243,26 +296,33 @@ function Session({game,prefs,tracking,home,sound,camera,settings}:SessionProps) 
           <img src={carrot} alt=""/><span>{count}</span>{counting&&<><b>/</b>{target}</>}
         </div>
       </div>
-      <div className={`patch ${prefs.limit===3?'small-patch':''}`} ref={patch} key={index}>
-        {Array.from({length:prefs.limit},(_,i)=>
+      <div className={`patch ${limit===3?'small-patch':''}`} ref={patch} key={index}>
+        {Array.from({length:limit},(_,i)=>
           <button key={i} className="plant" data-id={i} data-dwell="" disabled={picked.includes(i)||won}
             aria-label={`${t.carrot} ${i+1}${picked.includes(i)?' '+t.picked:''}`} onClick={e=>pickCarrot(i,e.currentTarget)}>
             <img className="soil" alt="" src={soil} draggable="false"/>
             {!picked.includes(i)&&<span className="sprout"><img className="crop" src={carrot} alt="" draggable="false"/></span>}
           </button>)}
       </div>
-    </div>:!isGarden(game)&&<PuzzleBoard game={game} q={q} lang={prefs.lang} onPick={answer} picked={picked} won={won} helped={help}/>}
+    </div>:!isGarden(game)&&<PuzzleBoard game={game} q={q} lang={prefs.lang} onPick={answer} picked={picked} won={won} helped={help} guided={hints>1&&!won}/>}
     <div className={'garden-actions'+(won?' victory':'')}>
       {won?<><p className="hint fact" role="status">{fact}</p>
         <button ref={nextButton} className="primary" data-dwell="" onClick={advance}>
           {last?<RotateCcw/>:null}{last?t.again:t.next}{!last&&<ArrowRight/>}
         </button></>:garden?<>
         {count>0&&<button className="round-btn" data-dwell="" title={t.undo} aria-label={t.undo}
-          onClick={()=>{setPicked(picked.slice(0,-1));setHelp(false);if(prefs.sound) cue('undo')}}><Undo2/></button>}
-        {(!count || counting || help)&&<p role="status" className="hint">{tracking?<Hand/>:<Pointer/>}{help?hint:tracking?t.point:t.tap}</p>}
-        {!counting && count>0 && !help && <button className="primary check-answer" data-dwell="" onClick={count===target?succeed:showHint}><Check/>{t.check}</button>}
-      </>:help?<p role="status" className="hint"><Lightbulb/>{hint}</p>:
-        <button className="hint" data-dwell="" onClick={showHint}><Lightbulb/>{w.help}</button>}
+          onClick={()=>{setPicked(picked.slice(0,-1));if(prefs.sound) cue('undo')}}><Undo2/></button>}
+        <button className="hint coach garden-guide" data-dwell="" onClick={showHint}
+          aria-live="polite" aria-label={help?hint:w.help}>
+          {help?<><span className="counters" dir="ltr" aria-hidden="true">
+            {counters(q.expression).map(({group,removed},i)=><i key={i} data-group={group}
+              className={removed?'removed':i<count?'matched':''}>{!removed&&i<count&&<Check/>}</i>)}
+          </span><span>{hint}</span></>:<><Lightbulb/>{(!count||counting)&&(tracking?t.point:t.tap)}</>}
+        </button>
+        {!counting && count>0 && <button className="primary check-answer" data-dwell="" onClick={count===target?succeed:showHint}><Check/>{t.check}</button>}
+      </>:<button className="hint coach" aria-live="polite" data-dwell="" onClick={showHint}>
+        <Lightbulb/>{hints>1?step:help?hint:w.help}
+      </button>}
     </div>
   </div>
 }

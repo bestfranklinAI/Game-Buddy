@@ -96,7 +96,7 @@ test('simple home and comfort settings persist, including the original mute pref
   })
   saved.set('sen-apple-catcher-storage', JSON.stringify({state:{quietMode:true}}))
   assert.equal(preferences().sound, false)
-  const prefs = {lang:'zh',limit:3,sound:true,voice:false,calm:true,contrast:true,simple:true}
+  const prefs = {difficulty:'gentle',autoNext:false,lang:'zh',limit:3,sound:true,voice:false,calm:true,contrast:true,simple:true}
   saved.set('math-buddy-garden-v1', JSON.stringify(prefs))
   assert.deepEqual(preferences(), prefs)
 })

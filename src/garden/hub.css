@@ -10,13 +10,12 @@
 .foothills {bottom:-1px;height:34%}
 .scenery .sprigs {width:min(21vw,32vh);bottom:-2px;left:0}
 .scenery .mirror {left:auto;right:0;transform:scaleX(-1);width:min(18vw,31vh)}
-.hub-bar,.hub-body,.wordmark,.game-grid,.world-name,.garden .hub nav,.camera-link {display:flex;align-items:center}
-.hub-bar {position:absolute;z-index:1;top:max(3.5%,env(safe-area-inset-top));left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right));justify-content:space-between}
+.hub-bar,.hub-body,.wordmark,.game-grid,.world-name {display:flex;align-items:center}
 .wordmark {gap:.28em;color:#2b4266;font-size:clamp(26px,min(3vw,4.4vh),45px);letter-spacing:-.055em;line-height:1;-webkit-text-stroke:.025em}
 .wordmark b {color:#317dde;font-weight:inherit}
 .wordmark svg {width:1.55em}
 .hub .tools {gap:clamp(10px,1vw,18px)}
-.hub .tools button,.garden .language,.garden .camera-link,.garden .page-game,.lesson .hint {
+.hub .tools button,.garden .language,.lesson .hint {
   color:#33486b;
   background:#fff;
   border-radius:999px;
@@ -24,22 +23,11 @@
   box-shadow:0 4px 0 #a3cdde80,0 5px 14px #497c930e;
   border:2px solid #ffffff;
 }
-.garden .language,.garden .camera-link,.garden .page-game {font-size:clamp(17px,2.4vh,22px);gap:.52em;padding-inline:1em}
+.garden .language {font-size:clamp(17px,2.4vh,22px);gap:.52em;padding-inline:1em}
 .garden .language svg:first-child {width:1.24em;height:1.24em}
-.garden .language svg:last-child {width:1em}
-.hub-body {position:absolute;inset:0;flex-direction:column;justify-content:center;gap:clamp(22px,4.3vh,50px);overflow:auto;padding:10vh 12px 2vh}
+.hub h1:after {transform:scaleX(-1)}
 .garden .hub h1 {display:flex;align-items:center;gap:.36em;color:var(--navy);text-shadow:none;font-size:clamp(33px,min(4.6vw,6.8vh),75px);line-height:1.07;letter-spacing:-.04em;-webkit-text-stroke:.022em}
 .hub h1:before,.hub h1:after {content:"";display:block;width:.85em;height:.96em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 53'%3E%3Cpath d='M10 9L27 21M5 32L22 33M31 3L39 14' fill='none' stroke='%23ffb535' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.hub h1:after {transform:scaleX(-1)}
-.game-grid {
-  --gap:clamp(18px,min(2vw,3.3vh),34px);
-  --rim:clamp(6px,.89vh,10px);
-  --curve:clamp(24px,3.8vh,40px);
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  width:min(83vw,126vh,1300px);
-  gap:var(--gap);
-}
 .garden .world {
   position:relative;flex-direction:column;align-items:stretch;
   background:white;border-radius:var(--curve);padding:var(--rim);
@@ -53,18 +41,14 @@
 .world.compare .scene {background:linear-gradient(#ffdc95,#ffeabd)}
 .world.fractions .scene {background-color:#ffc7ce;background-image:linear-gradient(90deg,#fff3 50%,transparent 50%),linear-gradient(#fff3 50%,transparent 50%);background-size:18% 36%}
 .world.time .scene {background:linear-gradient(#99e8e1,#d4fff2)}
-.world-name {justify-content:space-between;line-height:1.14;font-size:clamp(19px,min(2.13vw,3.25vh),34px);letter-spacing:-.035em;text-align:left;gap:5px;padding:.45em .43em .26em .58em}
+.world-name {justify-content:space-between;line-height:1.14;font-size:clamp(19px,min(2.13vw,3.25vh),34px);letter-spacing:-.035em;text-align:start;gap:5px;padding:.45em .43em .26em .58em}
 .world-name i,.tick {display:grid;place-items:center;color:white;background:var(--accent);border-radius:50%;width:1.52em;height:1.52em;flex:none;box-shadow:inset 0 -3px #0001}
 .world-name i svg {width:.72em!important;height:.72em!important;margin-left:.09em}
-.garden .hub nav {gap:14px}
-.garden .camera-link,.garden .page-game {height:clamp(48px,6.4vh,62px);font-size:clamp(17px,2.34vh,22px);padding:0 1.25em;box-shadow:0 4px 0 #557f6033}
-.camera-link svg {color:#427cc4}
-.garden .page-game {background:#315cad;color:white;border-color:#315cad}
 @media (hover:hover) {
-  .world:hover,.hub .tools button:hover,.hub nav>*:hover,.lesson .hint:hover {transform:translateY(-3px)}
+  .world:hover,.hub .tools button:hover,.lesson .hint:hover {transform:translateY(-3px)}
   .answer:hover:enabled {border-color:#5d8ed8}
 }
-.garden.contrast .world,.contrast .hub .tools button,.contrast .answer,.contrast .camera-link,.contrast .lesson .hint {border:3px solid #142c35;color:#142c35}
+.garden.contrast .world,.contrast .hub .tools button,.contrast .answer,.contrast .lesson .hint {border:3px solid #142c35;color:#142c35}
 .contrast .scenery {background:#f6fbff}
 .contrast .scenery svg {display:none}
 .garden .question.solved {color:#19633d}
@@ -74,47 +58,6 @@
 .burst i:nth-child(even) svg {animation-delay:.1s}
 @keyframes sprinkle {0%{opacity:0;transform:translateY(-.5em) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateY(-2.6em) scale(.9)}}
 .garden-actions .fact {color:#145339;background:#fbfff2}
-@media (max-aspect-ratio: 1/1) {
-  .hub-body {gap:3.7vh;padding-top:10vh}
-  .game-grid {grid-template-columns:repeat(2,minmax(0,1fr));width:min(88vw,64vh);--curve:clamp(18px,5vw,32px);--gap:clamp(14px,3.6vw,26px);--rim:clamp(5px,1.2vw,8px)}
-  .garden .hub h1 {font-size:min(8.2vw,5.4vh)}
-  .world-name {font-size:min(3.95vw,2.48vh);padding:.58em .29em .41em .37em}
-  .wordmark {font-size:min(5.6vw,3.75vh)}
-  .hub .tools {gap:8px}
-  .hub .language {font-size:17px}
-  .garden .hub {--button:clamp(44px,10.5vw,60px)}
-  .scenery .sprigs {width:29%}
-  .scenery .clouds {height:28%}
-  .clouds path:nth-child(n+3) {display:none}
-}
-@media(max-width:620px) {
-  .hub .language {padding:0;width:var(--button)}
-  .hub .language span,.hub .language svg:last-child {display:none}
-  .garden .hub nav {gap:8px;flex-wrap:wrap;justify-content:center}
-  .garden .camera-link,.garden .page-game {padding-inline:.8em;font-size:min(4vw,17px)}
-  .game-grid {width:min(92vw,63vh)}
-  .hub .scene {border-bottom-left-radius:9px;border-bottom-right-radius:9px}
-  .world-name {font-size:min(4.13vw,2.55vh)}
-  .hub-body {gap:min(4.8vh,8vw);padding-block:10vh 2vh}
-}
-@media(max-aspect-ratio:1/1) and (min-aspect-ratio: 4/5) {
-  .game-grid {width:min(86vw,59vh);--gap:1.8vh}
-  .hub-body {gap:2.2vh}
-}
-@media (orientation:landscape) and (max-height:630px) {
-  .garden .hub {--button:clamp(44px,8vh,50px)}
-  .hub .tools {gap:7px}
-  .hub .language {font-size:15px}
-  .wordmark {font-size:4.7vh}
-  .hub .hub-body {padding:2vh 0;gap:3.2vh}
-  .garden .hub h1 {font-size:6.3vh}
-  .game-grid {width:min(85vw,135vh);--gap:3vh;--curve:4vh;--rim:1vh}
-  .world-name {font-size:3.8vh;padding-block:.32em .12em}
-  .garden .camera-link,.garden .page-game {height:max(44px,9.4vh);font-size:3.7vh}
-  .hub .scene {border-bottom-left-radius:2vh;border-bottom-right-radius:2vh}
-}
-
-
 .lesson .question {top:16%;font-size:min(4.4vw,5.4vh);border-radius:999px;background:white}
 .lesson .question:after {display:none}
 .lesson .question strong {font-size:1em}
@@ -196,20 +139,99 @@
 @media (orientation:landscape) and (max-height:560px) {
   .question,.lesson .question {top:3%;padding-block:0}
   .garden .listen {margin-right:-.33em}
-  .hub-bar {pointer-events:none}
-  .hub-bar button {pointer-events:auto}
-}
-@media (max-height:560px) and (min-aspect-ratio:1/1) and (max-aspect-ratio: 1.6/1) {
-  .hub .language {width:var(--button);padding:0}
-  .hub .language span,.hub .language svg:last-child {display:none}
-  .garden .hub h1 {font-size:4vw}
 }
 
-/* Simple home offers a single reading direction, even on a narrow phone. */
-@media (max-aspect-ratio:1/1) {
-  .game-grid.simple-games {width:min(92vw,69vh);grid-template-columns:1fr;gap:2.4vh}
-  .simple-games .world {flex-direction:row;align-items:center}
-  .simple-games .scene {width:37%;border-radius:calc(var(--curve) - var(--rim))}
-  .simple-games .cover {width:106%;margin-left:-3%}
-  .simple-games .world-name {flex:1;padding:0 .35em 0 .65em;font-size:min(4.8vw,3.45vh)}
+/* One native scroll surface. The settings stay within reach on short screens. */
+.hub {display:flex;flex-direction:column;--span:min(92vw,1100px);--button:clamp(46px,5vw,60px)}
+.hub-bar {flex:none;width:var(--span);margin-inline:auto;justify-content:space-between;padding-block:max(14px,env(safe-area-inset-top)) 16px}
+.hub .tools {gap:clamp(7px,1vw,16px)}
+.hub .wordmark {font-size:clamp(20px,3vw,37px);white-space:nowrap}
+.hub .hub-body {
+  flex:1;min-height:0;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;scroll-padding-block:16px 28px;
+  padding:12px max(12px,env(safe-area-inset-left),env(safe-area-inset-right)) max(38px,env(safe-area-inset-bottom));
+  gap:clamp(24px,3.2vw,40px)
+}
+.hub-body>* {width:var(--span);max-width:100%;flex:none}
+.hub-heading {display:flex;justify-content:space-between;align-items:center;gap:14px}
+.garden .hub h1 {font-size:clamp(25px,3.5vw,46px);text-align:center}
+.hub .practice {width:55%;font-size:clamp(14px,1.38vw,18px)}
+.hub .topic h2 {display:flex;align-items:center;gap:.43em;font-size:clamp(19px,2.2vw,28px);margin-bottom:.64em;letter-spacing:-.025em}
+.topic h2 svg {color:#2171ae}
+.topic:nth-of-type(2) h2 svg {color:#7941aa}
+.topic:nth-of-type(3) h2 svg {color:#14654c}
+.game-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);--curve:clamp(17px,3vw,32px);--rim:clamp(5px,.75vw,9px)}
+.hub .world {touch-action:pan-y pinch-zoom;scroll-margin-block:8px}
+.hub .world:active:enabled {transform:scale(.985)}
+.hub .world>* {pointer-events:none}
+.hub .game-grid {align-items:stretch}
+.hub .world-name {font-size:clamp(15px,2.1vw,26px);padding:.45em .3em .25em .42em;flex:1}
+.hub .world .scene {aspect-ratio:2;flex:none}
+.hub .simple-games {grid-template-columns:1fr;max-width:730px;margin:auto}
+.simple-games .world {flex-direction:row;align-items:center}
+.simple-games .scene {width:35%;border-radius:calc(var(--curve) - var(--rim))}
+.simple-games .world-name {padding-inline:.7em .35em;font-size:clamp(16px,4.7vw,28px)}
+.garden:lang(ur) .hub .world-name {padding-block:.25em;line-height:1.55}
+@media(hover:hover) and (pointer:fine) {
+  .world:hover .cover {transform:scale(1.035);transition:transform .25s}
+}
+@media(max-width:900px){
+  .hub .practice {padding:5px;font-size:clamp(13px,1.6vw,15px)}
+  .hub .practice-label {max-width:5em}
+  .hub .hub-heading {gap:8px}
+}
+@media(max-width:740px){
+  .hub .language {width:var(--button);padding:0}
+  .hub .language span,.hub .language svg:last-child {display:none}
+  .hub .hub-heading {flex-direction:column;gap:14px}
+  .hub .practice {width:100%;font-size:clamp(13px,3.3vw,17px)}
+}
+@media(max-width:650px){
+  .game-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub .game-grid:not(.simple-games) .world-name {font-size:clamp(12px,3.8vw,22px)}
+}
+@media(max-width:520px){
+  .hub .practice {flex-direction:column;align-items:stretch;gap:0}
+  .hub .practice-label {max-width:none;text-align:center;font-size:1.12em}
+  .hub .wordmark {font-size:5vw}
+  .hub .hub-bar {padding-bottom:10px}
+  .hub .hub-body {gap:20px;padding-top:8px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .hub {--button:44px}
+  .hub .hub-bar {padding-block:max(6px,env(safe-area-inset-top)) 9px}
+  .hub .hub-body {padding-top:6px;gap:15px}
+  .hub .hub-heading {flex-direction:row}
+  .garden .hub h1 {font-size:3.3vw}
+  .hub .practice {width:60%;font-size:clamp(12px,1.77vw,15px)}
+  .hub .practice-label {display:none}
+  .game-grid:not(.simple-games) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hub .game-grid:not(.simple-games) .world-name {font-size:2.13vw}
+  .hub .topic h2 {margin-bottom:8px;font-size:17px}
+  .hub .wordmark {font-size:22px}
+}
+@media(max-width:310px){
+  .hub .wordmark span {display:none}
+  .game-grid {grid-template-columns:1fr}
+  .hub .game-grid:not(.simple-games) .world-name {font-size:17px}
+}
+
+.garden .coach {min-height:44px;min-width:46px;max-width:100%;box-shadow:0 4px 0 #37608033}
+.garden .coach>svg {flex:none;color:#97580c;fill:#ffdf73}
+.garden [data-suggested]:not(:focus-visible) {outline:4px dashed #194c80;outline-offset:3px}
+.garden .garden-guide {background:#fffef0;color:#274053;padding:.38em .7em}
+.garden-guide:has(.counters) {flex-direction:column;gap:3px;font-size:clamp(13px,min(3.6vw,3.6vh),21px);line-height:1.15}
+.counters {display:flex;gap:3px;align-items:center}
+.counters i {display:grid;place-items:center;background:#2378b9;border-radius:50%;height:min(4.4vw,4.5vh,28px);aspect-ratio:1}
+.counters [data-group="1"] {background:#bc500a}
+.counters [data-group="2"] {background:#6744ab}
+.counters i+i:is([data-group="1"],[data-group="2"]) {margin-left:0}
+.counters [data-group="0"]+[data-group="1"],.counters [data-group="1"]+[data-group="2"] {margin-left:.38em}
+.counters .removed {background:#dedfe3}
+.counters .removed:after {content:"";width:2px;height:120%;background:#7c3444;transform:rotate(45deg)}
+.counters i .lucide {height:86%;width:86%;color:white;stroke-width:4}
+@media(max-width:460px),(max-height:490px) {
+  .garden-play .garden-actions:not(.victory) {gap:7px;padding-inline:6px}
+  .garden-play .garden-actions .check-answer {padding-inline:.72em}
+  .garden-play .garden-actions .garden-guide:has(.counters) {font-size:clamp(12px,min(3.6vw,3.7vh),16px);padding:.35em .55em;line-height:1.25;border-radius:15px}
 }

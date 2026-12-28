@@ -1,3 +1,5 @@
+import { MathsBoard } from './MathsBoard'
+import { Adventure } from './Adventure'
 import type { CameraGame } from './tasks'
 import { scatter } from './placement'
 import { useLayoutEffect, useMemo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
@@ -10,7 +12,7 @@ import type { Task } from './tasks'
 import mascot from '../assets/images/pikachu.svg'
 
 type Props = {
-  game:CameraGame, q:Task, items:string[], picked:number[], help:boolean,
+  game:CameraGame, q:Task, trial:number|null, items:string[], picked:number[], help:boolean,
   prefs:Preferences, pick:(value:number)=>void
 }
 
@@ -52,7 +54,7 @@ function Trace({q,picked,pick,prefs}:Props) {
       {q.path.slice(0,-1).map(([x,y],i)=>
         <circle key={i} cx={x} cy={y} r="2.6" stroke="white" strokeWidth="1.2" fill={i<current?'#10826e':'#6689aa'}/>)}
     </svg>
-    {point&&<button data-play="" data-trace="" aria-label={(prefs.lang==='zh'?'圓點 ':'Dot ')+(current+1)}
+    {point&&<button data-play="" data-trace="" aria-label={(prefs.lang==='ur'?'نقطہ ':prefs.lang==='zh'?'圓點 ':'Dot ')+(current+1)}
       style={{left:point[0]+'%',top:point[1]+'%'}} onClick={()=>pick(current)}>{current+1}</button>}
   </div>
 }
@@ -128,6 +130,8 @@ export function Board(props:Props) {
     node.classList.remove('carried')
     cancelClick.current=d.moved && !document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bin]')
   }
+  if(q.model)return <MathsBoard {...props} model={q.model}/>
+  if(game==='moon-shop'||game==='bee-pilot')return <Adventure {...props}/>
   if(game==='air-tracer')return <div className="ar-board"><Trace {...props}/></div>
   const values=catchGame?q.values.filter(v=>!picked.includes(v)).slice(0,3):q.values
   const points=picked.map(v=>slots[q.values.indexOf(v)]).filter(Boolean)
@@ -148,15 +152,15 @@ export function Board(props:Props) {
         if(!slot)return null
         const lit=stars&&picked.includes(value)
         const used=pack?picked.includes(value):!stars&&won&&value!==q.answer
-        const label=bubble?items[value]:counting?(zh?'物件 ':'Item ')+(value+1):String(value)
+        const label=bubble?items[value]:counting?(prefs.lang==='ur'?'چیز ':zh?'物件 ':'Item ')+(value+1):String(value)
         return <div className={'ar-slot'+(used?' collected':'')} key={value} style={{
           left:slot.x-slot.diameter/2,top:slot.y-slot.diameter/2,width:slot.diameter,
           '--x':slot.dx+'px','--y':slot.dy+'px','--phase':-slot.phase,'--delay':Math.min(i,3)*65+'ms',
         } as CSSProperties}>
           <button data-play="" data-pack={pack?'':undefined} disabled={used||won||lit} data-lit={lit||undefined} aria-label={label}
-            className={'ar-target'+(help&&((q.answer===value&&bubble)||nextStar===value)?' nudge':'')}
+            className={'ar-target'+(help&&((q.answer===value&&bubble)||stars&&nextStar===value)?' nudge':'')}
             onPointerDown={e=>{
-              if(!pack||drag.current)return
+              if(!pack||drag.current||!e.isPrimary)return
               cancelClick.current=false
               drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
               e.currentTarget.setPointerCapture(e.pointerId)

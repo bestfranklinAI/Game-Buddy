@@ -32,5 +32,20 @@ export function scatter(width:number,height:number,count:number,requested:number
     const j=Math.floor(random()*(i+1))
     ;[slots[i],slots[j]]=[slots[j],slots[i]]
   }
+  // Apple Catcher reveals three at a time. Keep the random starting point
+  // and spread the first group across the field, leaving later slots random.
+  if(moving&&count>3){
+    for(let i=1;i<3;i++){
+      let best=i, separation=0
+      for(let j=i;j<count;j++){
+        let nearest=Infinity
+        for(let k=0;k<i;k++){
+          nearest=Math.min(nearest,Math.hypot(slots[j].x-slots[k].x,slots[j].y-slots[k].y))
+        }
+        if(nearest>separation){best=j;separation=nearest}
+      }
+      ;[slots[i],slots[best]]=[slots[best],slots[i]]
+    }
+  }
   return slots
 }

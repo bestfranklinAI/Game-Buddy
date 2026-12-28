@@ -86,6 +86,7 @@
     "youDidIt": "You did it! Fantastic!"
   },
   "settings": {
+    "remove": "Remove picture",
     "title": "Teacher Settings",
     "object_speed": "Object Speed",
     "hand_sensitivity": "Hand Sensitivity",

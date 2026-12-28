@@ -1,3 +1,4 @@
+import ur from './locales/ur.json';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
@@ -25,6 +26,7 @@ i18n
   .init({
     resources: {
       en: { translation: en },
+      ur: { translation: ur },
       fr: { translation: fr },
       zh: { translation: zh },
       'zh-CN': { translation: zhCN },

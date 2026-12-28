@@ -83,6 +83,7 @@
     "youDidIt": "你做到了！太神奇了！"
   },
   "settings": {
+    "remove": "移除圖片",
     "title": "教師設定",
     "object_speed": "物件速度",
     "hand_sensitivity": "手部靈敏度",

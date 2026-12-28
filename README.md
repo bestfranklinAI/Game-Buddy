@@ -1,6 +1,6 @@
 # Math Buddy
 
-Math Buddy is a frontend-only maths game for students aged 6–15. The six
+Math Buddy is a frontend-only maths game for students aged 5–15. The
 illustrated games work with touch, mouse or keyboard (Tab and Enter or Space).
 No account or camera is needed.
 
@@ -11,41 +11,97 @@ No account or camera is needed.
   adjust the basket with Undo.
 - **Shape Match** – Match a shape to its outline.
 - **Pattern Train** – Complete a repeating sequence of shapes.
-- **More or Less** – Find the bowl with more or fewer strawberries.
-- **Pizza Party** – Choose equal slices to make halves, thirds or quarters.
+- **More or Less** – Compare bowls of strawberries and read < and >.
+- **Pizza Party** – Choose equal slices to make halves, thirds, quarters or fifths. Challenge links each slice to a percentage.
 - **Tell the Time** – Match an analogue clock to the digital time.
 
-Each session has five untimed questions. Hints and retries cost no stars.
-The answer stays visible until the student chooses Next round or Play again.
+Choose **More games** for six activities with touch, keyboard and camera controls.
 
-Settings include English and Traditional Chinese, optional spoken feedback,
-reduced motion, high contrast and Simple home (three games per page).
-Gentle uses numbers up to three, pairs of choices, simpler patterns and whole
-hours. Standard goes up to six and adds half hours and quarters. Changing levels
-restarts the game. The speaker in the top bar mutes sound and speech. The one
-beside a question reads it aloud when a browser voice is available. Preferences
-are stored locally when possible.
+- **Mirror Wings** – Reflect the spots, then double a number or divide the total between two wings.
+- **Moon Shop** – Add coins to buy rocket fuel. Subtract the amount paid to find the balance.
+- **Bee Pilot** – Follow directions, then locate a flower by its coordinates.
+- **Reef Rescue** – Predict where a submarine lands after a jump on a number line.
+- **Panda Scales** – Balance the pans by finding a missing number or solving for x.
+- **Tile Bloom** – Plant equal rows of flowers to explore repeated addition, multiplication and division.
+
+Sessions default to five untimed questions. Hints and retries cost no stars.
+After a success, the game waits two seconds before advancing, allowing longer
+for spoken feedback. Turn off **Auto next round** to wait for a manual choice.
+The last result stays visible until the student chooses Play again or Home.
+
+Use the globe to switch between English, Traditional Chinese (Cantonese)
+and Urdu. Urdu menus read right to left. Number lines, sums, clock faces
+and coordinate grids keep their mathematical orientation.
+
+The **Practice level** slider on each home screen also works by tapping a
+level name or using the arrow keys. The same slider is available in Settings.
+Settings also include spoken feedback, reduced motion, high contrast and
+Simple home (three games per page).
+The default **Step up** level starts gently and increases difficulty within a set.
+Choose **Gentle**, **Standard** or **Challenge** to practise at a fixed level.
+Challenge introduces two-step sums, larger amounts and more complex patterns.
+Changing levels restarts the game. The speaker in the top bar mutes sound and speech. The one
+beside a question reads it aloud when a matching browser voice is available.
+Traditional Chinese uses an explicit Cantonese or Hong Kong Chinese voice.
+Urdu prefers a Pakistani Urdu voice. If no matching voice is available,
+Settings explains how to enable one. Visual cues and nonverbal sound effects
+remain available. Preferences are stored locally when possible.
 
 ## Optional camera play
 
-Choose the hand icon, Start camera and allow access. Point at an answer for
+In the six original touch games, choose the hand icon, Start camera and allow access. Point at an answer for
 about 0.85 seconds. Touch and keyboard continue to work. Hand tracking runs
 on-device and requires HTTPS or localhost and camera permission.
-Home → Camera games opens Apple Catcher, Maths Rain, Bubble Pop,
-Air Tracer and Counting Basket. Choose Start camera to see a mirrored live view
-or Play by touch to use taps, drags or the keyboard. Air Tracer accepts a continuous
-path or individual dots. Counting Basket accepts pinch and release or a short
-hold. The camera stops on Home, on switching to touch and when the page is hidden.
+
+**Camera games** opens twelve games with a mirrored live view or Play by touch.
+Only the thumb and index finger are marked. Open your fingers between pinches.
+
+- Pinch to select in Apple Catcher, Maths Rain and Bubble Pop.
+- In Counting Basket, pinch an item, move it to the basket and open your
+  fingers there. Hovering never selects an item. Brief interruptions keep
+  the item in place. Losing tracking for half a second cancels the grab.
+- In Air Tracer, point along the path or touch individual dots.
+- In Star Trails, link numbers in order and practise skip counting.
+- Choose More games for the six additional activities above.
+
+The camera stops on Home, on switching to touch and when the page is hidden.
 
 Settings → Camera game settings offers session length, movement speed, size,
 volume, hand smoothing, pinch and reach controls, custom objects and calibration.
 Calibrate with a camera running and the hand in view. The camera games use
-the same English and Traditional Chinese interface as the main games.
+the same three languages and practice settings as the main games.
+
+## Teaching with Math Buddy
+
+Use these curriculum stages as broad examples. Choose the level for the individual
+skill. Step up changes difficulty by round number and does not assess mastery.
+For explicit teaching, use a fixed practice level and turn off Auto next round.
+Model one example, let the learner try, then use the completed picture to explain
+the equation. A retry or assisted answer earns the same star.
+
+| Approximate age | Suggested starting point | One question to ask |
+| --- | --- | --- |
+| 5–7 | Gentle Mirror Wings or Apple Catcher. Match each object to one number. | Can you touch each spot once as you count? |
+| 7–9 | Mirror Wings or Tile Bloom. Compare addition with equal groups. | How does 3 + 3 give the same total as 2 × 3? |
+| 9–12 | Pizza Party or Tile Bloom. Explore equivalent fractions, percentages and grouping. | If one slice is 20%, how many slices make 60%? |
+| 12–15 | Challenge Reef Rescue, Panda Scales or Bee Pilot. Practise signed numbers, unknowns and coordinates. | Two boxes and 3 weigh 9. What do the boxes weigh together? |
+
+These examples cover selected skills. They are neither a full syllabus nor a
+validated assessment. A learner may need different levels across topics.
+To check transfer, try another example using counters, coins or a paper number
+line. Permit pointing, tapping or speaking as appropriate.
+
+### Curriculum and teaching references
+
+- [Hong Kong Education Bureau, Kindergarten Education Curriculum Guide, section 2.6.3](https://www.edb.gov.hk/attachment/en/curriculum-development/major-level-of-edu/preprimary/ENG_KGECG_2017.pdf)
+- [Hong Kong Education Bureau, primary and junior secondary mathematics curriculum documents](https://www.edb.gov.hk/en/curriculum-development/kla/ma/curr/index2.html)
+- [Hong Kong Education Bureau, mathematics learning progression for students with intellectual disabilities, P1–S3 (2021, Chinese)](https://www.edb.gov.hk/attachment/tc/curriculum-development/major-level-of-edu/special-educational-needs/P1-S3/Four%20Strands%20and%20Performance%20Examples/MTH_ID_LPF_June%202021.pdf)
+- [What Works Clearinghouse, elementary maths intervention guide (2021)](https://ies.ed.gov/ncee/wwc/PracticeGuide/26) informed the use of visual representations, clear language and number lines.
 
 ## Development
 
 Use the Node version in `.nvmrc`. Run `npm ci` and `npm run dev`, then open
-the printed URL under `/SEN-GAME/`. Camera games use `?camera`. Older `?classic` links open the same screen.
+the printed URL under `/SEN-GAME/`. Camera games use `?camera` and extra touch games use `?more`. Older `?classic` links open the same screen.
 
 - `npm test` checks the questions, translations and storage fallback.
 - `npm run lint` checks the project.
@@ -63,7 +119,7 @@ the printed URL under `/SEN-GAME/`. Camera games use `?camera`. Older `?classic`
 - Camera games use React, SVG artwork and CSS motion in `src/camera/` and
   `src/components/UI/Layout.tsx`. Teacher options use Zustand and IndexedDB.
 
-Before a classroom rollout, verify touch size, dwell accuracy, camera teardown,
+Before a classroom rollout, verify touch size, pinch and dwell accuracy, camera teardown,
 speech and temperature during a full session on each intended device.
 
 ## License

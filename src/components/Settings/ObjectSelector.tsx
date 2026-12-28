@@ -109,6 +109,7 @@ export const ObjectSelector: React.FC = () => {
         {DEFAULT_OBJECTS.map((obj) => (
           <button
             key={obj.id}
+            aria-label={t(obj.name)}
             onClick={() => setSelectedObjectId(obj.id)}
             className={`relative p-2 md:p-4 rounded-2xl border-2 md:border-4 transition-all flex items-center justify-center aspect-square ${
               selectedObjectId === obj.id 
@@ -154,6 +155,7 @@ export const ObjectSelector: React.FC = () => {
             </button>
             
             <button
+              aria-label={t('settings.remove')+' '+obj.name}
               onClick={() => handleDeleteCustom(obj.id)}
               className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 bg-red-500 text-white rounded-full p-1 md:p-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow-lg"
             >

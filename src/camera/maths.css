@@ -1,0 +1,63 @@
+.panda-scales .scene {background:linear-gradient(#ffe4ae,#fff5dc)}
+.tile-bloom .scene {background:linear-gradient(#b6f5bb,#e6ffc8)}
+.reef-rescue .scene {background:linear-gradient(#78e3ef,#2085bc)}
+.ar .maths {gap:2vh}
+.ar .math-choices {display:flex;gap:min(4vw,4vh)}
+.ar .math-choices button {width:clamp(46px,min(17vw,11vh),92px)}
+.ar .math-choices button[aria-pressed=true] {background:#ffecae;border-color:#bd8028;color:#663c16;box-shadow:0 4px #946624}
+.ar .complete .math-choices button[aria-pressed=true] {opacity:1;background:#d0ffcb;border-color:#188264;color:#07583f;box-shadow:0 4px #188264}
+.ar .maths:not(.copying) .wings {width:min(95%,68vh);height:auto;aspect-ratio:240/136}
+.ar .maths:not(.copying) .spots span:not(.lit) {visibility:hidden}
+.ar .spots .lit {animation:bloom .26s ease-out}
+.ar .maths:not(.copying) .spots>* {width:min(76%,7vh)}
+.ar .maths .spots button:disabled {opacity:1}
+.scale-stage,.plot {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
+.scale-stage svg {width:min(91vw,64vh,660px);display:block}
+.scale-stage .tilt {transition:transform .36s ease-in-out}
+.maths output {padding:.15em .76em;border-radius:1em;background:white;color:#244767;line-height:1.26;font-size:clamp(18px,3vh,32px);box-shadow:0 3px #26496126}
+.flower-grid {display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;padding:5px;background:#fff;border-radius:16px;box-shadow:0 5px #41664255}
+.flower-grid span {width:min(calc(74vw / var(--cols)),calc(29vh / var(--rows)),84px);aspect-ratio:1;border-radius:18%;background:#dbefe3}
+.flower-grid .planted {background:#459972}
+.flower-grid svg {display:block;width:100%;animation:bloom .26s ease-out}
+.ar.reef-rescue .scenery {background:linear-gradient(#d6fbff,#86dbf4)}
+.sea {width:min(100%,82vh,720px);background:linear-gradient(#50c3d9,#236aa5);border:4px solid white;border-radius:26px;box-shadow:0 6px #20639152;padding:1vh 4px 2vh}
+.sea svg {width:100%;display:block}
+.sea .sub {transition:transform .6s ease-in-out}
+.sea .math-choices {display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:1.25vh;justify-items:center}
+.sea .math-choices button {width:min(90%,12vh);border-radius:28%;font-size:min(6.8vw,5vh,40px)}
+@media (max-aspect-ratio:1/1){
+  .ar .maths:not(.copying) .wings {width:min(98%,61vh);height:min(34vh,62vw)}
+  .ar .maths:not(.copying) .wings .spots>* {width:min(70%,5.7vh)}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .ar .maths {gap:4vw}
+  .ar .maths:not(.copying) .wings {width:min(46vw,84vh)}
+  .scale-stage svg {width:min(48vw,84vh)}
+  .ar .math-choices button {width:clamp(46px,13vh,74px)}
+  .ar .math-choices {gap:2vw}
+  .flower-grid span {width:min(calc(40vw / var(--cols)),calc(38vh / var(--rows)))}
+  .sea {width:99vh}
+  .sea .math-choices {gap:0}
+  .sea .math-choices button {width:clamp(44px,14vh,80px)}
+}
+
+
+.grid-flight,.flight {position:relative;display:grid}
+.grid-flight {margin-bottom:3vh}
+.grid-flight .bee-map {height:min(32vh,69vw)}
+.x-axis,.y-axis {display:grid;place-items:center;position:absolute;color:#214970;background:white;border-radius:1em;font-size:clamp(14px,2.3vh,22px)}
+.x-axis {grid-template-columns:repeat(4,1fr);top:calc(100% + 10px);width:100%}
+.y-axis {grid-template-rows:repeat(4,1fr);right:calc(100% + 10px);height:100%;width:1.45em}
+@media (orientation:landscape) and (max-height:560px){
+  .grid-flight .bee-map {height:43vh}
+  .grid-flight {margin-bottom:6vh}
+}
+
+.sea-star {animation:bloom .42s .45s backwards}
+@media (orientation:landscape) and (max-height:560px){
+  .ar .maths.copying .wings {width:min(90vw,max(446px,112vh));height:57vh}
+  .ar .maths.copying .wings>svg {height:100%}
+  .ar .maths.copying .spots>* {width:clamp(44px,11.5vh,64px)}
+}
+.flower-grid span:has(b) {display:grid;place-items:center;color:#194236;font-size:clamp(12px,2.7vh,26px)}
+.flower-grid .planted:has(b) {color:white;background:#176045}

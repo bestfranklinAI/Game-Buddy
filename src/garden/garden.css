@@ -257,3 +257,5 @@
   .stars {font-size:3.2vh;padding:0 9px;gap:3px;height:9vh;margin-left:6px}
   .question {top:4%;font-size:min(5.7vh,3.4vw)}
 }
+
+.garden .question.long-sum h2 {font-size:min(1em,5.1vw,5vh)}

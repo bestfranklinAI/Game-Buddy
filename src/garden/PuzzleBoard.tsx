@@ -33,7 +33,7 @@ function Train({q,won,help}:{q:Problem,won:boolean,help:boolean}) {
 }
 
 const wedgePoint=(angle:number,r:number)=>[50+Math.sin(angle)*r,50-Math.cos(angle)*r]
-function Pizza({q,picked,onPick,won,lang}:Pick<BoardProps,'q'|'picked'|'onPick'|'won'|'lang'>) {
+function Pizza({q,picked,onPick,won,lang,guided}:Pick<BoardProps,'q'|'picked'|'onPick'|'won'|'lang'|'guided'>) {
   const arc=2*Math.PI/q.parts
   return <div className="pie">
     {q.options.map(i=>{
@@ -41,14 +41,14 @@ function Pizza({q,picked,onPick,won,lang}:Pick<BoardProps,'q'|'picked'|'onPick'|
       const edges=[0,.5,1].map(k=>wedgePoint((i+k)*arc,90).map(x=>x+'%').join(' '))
       const selected=picked.includes(i)
       const [x,y]=wedgePoint(angle,27)
-      return <button key={i} aria-label={lang==='en'?'Slice '+(i+1):'第 '+(i+1)+' 塊'} data-dwell=""
+      return <button key={i} aria-label={lang==='ur'?'ٹکڑا '+(i+1):lang==='en'?'Slice '+(i+1):'第 '+(i+1)+' 塊'} data-dwell=""
         disabled={won} aria-pressed={selected} className="wedge" onClick={()=>onPick(i)}
         style={{clipPath:'polygon(50% 50%, '+edges.join(',')+')'}}>
         {[.24,.76].map(f=>{
           const [a,b]=wedgePoint((i+f)*arc,33)
           return <span className="tomato" key={f} style={{left:a+'%',top:b+'%'}}/>
         })}
-        <span className="slice-mark" style={{left:x+'%',top:y+'%'}}>{selected&&<Check/>}</span>
+        <span data-suggested={guided&&q.options.find(n=>!picked.includes(n))===i||undefined} className="slice-mark" style={{left:x+'%',top:y+'%'}}>{selected&&<Check/>}</span>
       </button>
     })}
     {q.options.map(i=><span key={i} className="cut" style={{transform:'rotate('+i*360/q.parts+'deg)'}}/>)}
@@ -60,6 +60,7 @@ interface BoardProps {
   q:Problem
   picked:number[]
   helped:boolean
+  guided:boolean
   won:boolean
   lang:Language
   onPick:(value:number)=>void
@@ -76,7 +77,7 @@ export function PuzzleBoard(props:BoardProps) {
   }
   const sequence=q.sequence.map(n=>w.shapesList[n]).join(', ')
   const hour=Math.floor(q.answer/2)||12
-  const hourHint=lang==='zh'?'短針在 '+hour+' 附近，長針指著 ':'Short hand near '+hour+', long hand at '
+  const hourHint=lang==='ur'?'چھوٹی سوئی '+hour+' کے پاس، بڑی سوئی ':lang==='zh'?'短針在 '+hour+' 附近，長針指著 ':'Short hand near '+hour+', long hand at '
   return <div className={'lesson-board lesson-'+game}>
     {game==='shapes' && <svg viewBox="-3 -3 106 110" className="shape-goal" role="img" aria-label={w.shapesList[q.answer]}>
       <Shape n={q.answer} outline={!won} face={won}/>
@@ -89,11 +90,11 @@ export function PuzzleBoard(props:BoardProps) {
     </svg>}
     {game==='fractions'?<>
       <Pizza {...props}/>
-      <div role="status" className="fraction-count">{picked.length} / {q.parts}</div>
+      <div role="status" className="fraction-count">{picked.length} / {q.parts}{q.hard&&' = '+Math.round(picked.length*100/q.parts)+'%'}</div>
     </>:<div className="answers">
       {q.options.map((n,i)=>{
         const yes=won && n===q.answer
-        return <button key={n} data-dwell="" className={'answer'+(yes?' is-correct':'')} aria-label={name(n,i)} disabled={won} onClick={()=>onPick(n)}>
+        return <button key={n} data-dwell="" data-suggested={props.guided&&n===q.answer||undefined} className={'answer'+(yes?' is-correct':'')} aria-label={name(n,i)} disabled={won} onClick={()=>onPick(n)}>
           {game==='compare'?<><Bowl count={n}/>{showHint&&<span className="bowl-count">{n}</span>}</>
             :game==='time'?timeLabel(n):<svg viewBox="-3 -3 106 110" aria-hidden="true"><Shape n={n} face={yes}/></svg>}
           {yes&&<i className="tick"><Check/></i>}

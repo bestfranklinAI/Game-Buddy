@@ -1,3 +1,5 @@
+import { MathsCover } from './MathsBoard'
+import { AdventureCover } from './Adventure'
 import type { CameraGame } from './tasks'
 import { Face, Shape, Berry } from '../garden/Pieces'
 
@@ -51,6 +53,8 @@ function Shine({x,y}:{x:number,y:number}) {
 
 export function CameraArt({game}:{game:CameraGame}) {
   return <svg viewBox="0 0 360 180" className="cover" aria-hidden="true">
+    <AdventureCover game={game}/>
+    <MathsCover game={game}/>
     {game==='star-trails'&&<SkyCover/>}
     {game==='apple-catcher'&&<>
       <path d="M-10 133Q56 93 150 144Q253 100 370 137V200H-10" fill="#9ddd78"/>

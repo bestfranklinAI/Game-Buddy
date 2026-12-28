@@ -1,7 +1,8 @@
+import { selectVoice, speechText } from '../garden/audio'
 import { useStore } from '../store/useStore'
 
 const locales: Record<string,string> = {
-  en:'en-US', zh:'zh-HK', 'zh-CN':'zh-CN', fr:'fr-FR', hi:'hi-IN',
+  en:'en-US', ur:'ur-PK', zh:'zh-HK', 'zh-CN':'zh-CN', fr:'fr-FR', hi:'hi-IN',
 }
 
 // Use installed voices without downloading an additional speech model.
@@ -11,12 +12,18 @@ export const speechEngine = {
     const synth = window.speechSynthesis
     if (!synth || !voiceEnabled || quietMode || soundVolume <= 0) return
     const locale = forceLanguage || language
-    const words = new SpeechSynthesisUtterance(text)
-    words.lang = locales[locale] ?? locale
+    const requested=locales[locale]??locale
+    const match=requested==='zh-HK'||requested.startsWith('yue')?'zh':requested.startsWith('ur')?'ur':null
+    const words = new SpeechSynthesisUtterance(match?speechText(text,match):text)
+    words.lang = requested
     const voices = synth.getVoices()
-    words.voice = voices.find(v => v.voiceURI === selectedVoice && v.lang === words.lang)
+    if(match){
+      const voice=selectVoice(voices,match)
+      if(!voice)return
+      words.lang=voice.lang
+      words.voice=voice
+    }else words.voice = voices.find(v => v.voiceURI === selectedVoice && v.lang === words.lang)
       ?? voices.find(v => v.lang.replace('_','-') === words.lang)
-      ?? (words.lang === 'zh-HK' ? voices.find(v => /yue|cantonese/i.test(v.lang+' '+v.name)) : null)
       ?? null
     words.volume = Math.min(1, soundVolume/100)
     words.rate = voiceRate

@@ -1,0 +1,32 @@
+.practice {display:flex;align-items:center;background:white;color:#244663;border-radius:24px;padding:6px 12px;gap:.5em;font-size:clamp(14px,1.23vw,19px);box-shadow:0 4px #487cac2b;border:2px solid #fff}
+.practice-label {max-width:6em;line-height:1.2;text-align:center}
+.practice-scale {position:relative;flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:34px}
+.practice-scale input {appearance:none;position:absolute;inset-block-start:-5px;inset-inline:calc(12.5% - 14px);width:calc(75% + 28px);height:44px;margin:0;cursor:pointer;background:transparent;touch-action:pan-y;border-radius:22px;z-index:1}
+.practice-scale input::-webkit-slider-thumb {appearance:none;box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:#2374d7;border:5px solid white;box-shadow:0 0 0 2px #2374d7,0 3px 5px #375a8240}
+.practice-scale input::-moz-range-thumb {box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:#2374d7;border:5px solid white;box-shadow:0 0 0 2px #2374d7}
+.level-line {position:absolute;left:12.5%;right:12.5%;top:13px;height:8px;background:#dce9f3;display:flex;align-items:center;justify-content:space-between;border-radius:10px}
+.level-line:before {content:"";position:absolute;inset-inline-start:0;width:calc(var(--level)*100% / 3);height:100%;background:#2876d1}
+.level-line i {background:#94b7d1;border-radius:50%;height:15px;width:15px;border:2px solid white;margin-inline:-7.5px;z-index:0}
+.level-line i.filled {background:#2876d1}
+.practice-scale button {padding:3px 1px;line-height:1.2;min-height:29px;border-radius:16px;letter-spacing:-.025em}
+.practice-scale button[aria-pressed=true] {color:white;background:#205fb0}
+.garden-dialog .practice {flex-direction:column;background:#eaf5ff;gap:0;align-items:stretch;font-size:clamp(12px,3.45vw,16px);padding:9px 3px 5px;border-radius:18px;box-shadow:none}
+.garden-dialog .practice-label {max-width:none;font-size:18px}
+.voice-note {font-size:16px;line-height:1.4;color:#415976}
+.contrast .practice {border-color:#142c35}
+.garden-dialog section {grid-template-columns:minmax(0,1fr)}
+.setting select {max-width:65%;min-width:0}
+.setting i {flex:none;direction:ltr}
+.garden-dialog .game-link svg:last-child {margin-left:0;margin-inline-start:auto}
+.garden:lang(ur) {font-family:"Noto Naskh Arabic","Geeza Pro","Arial",sans-serif}
+.garden:lang(ur) * {letter-spacing:normal;-webkit-text-stroke:0}
+.garden:lang(ur) :is(.wordmark,.world-name,.practice-label,.practice button,.question h2,.hint,.primary) {line-height:1.46}
+.garden:lang(ur) .practice button {font-size:1.04em}
+.garden:lang(ur) .game-link .lucide:is(.lucide-arrow-left,.lucide-arrow-right,.lucide-chevron-right) {transform:scaleX(-1)}
+.garden:lang(ur) :is(.ar-board,.lesson-board,.garden-board,.stars,.ar-count,.tally,.question strong) {direction:ltr}
+.garden:lang(ur) :is(.question h2,.garden-actions .hint,.garden-actions .fact) {unicode-bidi:plaintext}
+.garden:lang(ur) .garden-actions .hint {text-align:center}
+.garden:lang(ur) .garden-dialog select {font-size:.95em}
+.garden:lang(ur) .question h2 {white-space:normal}
+.garden:lang(ur) .question {width:max-content;max-width:94vw;text-align:center}
+.garden:lang(ur) .ar-card p {line-height:1.55}

@@ -1,6 +1,11 @@
-import { ArrowLeft, ArrowRight, ChevronDown, Globe2, Play, Settings, Video, Volume2, VolumeX } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
-import { worlds, words, swatches, type World } from './activities'
+import { catalogue, isCameraGame, type CardId } from './catalogue'
+import { CameraArt } from '../camera/Art'
+import { games, title } from '../camera/tasks'
+import { Practice, type ChangeLevel } from './Practice'
+import { locale } from './language'
+import { Hash, Shapes, Compass, ChevronDown, Globe2, Play, Settings, Volume2, VolumeX } from 'lucide-react'
+import { type CSSProperties } from 'react'
+import { words, swatches } from './activities'
 import { Cover, StarBuddy } from './Covers'
 import { labels, type Preferences } from './rounds'
 
@@ -33,45 +38,48 @@ export function Scenery() {
 }
 
 type HomeProps={
+  level:ChangeLevel
   prefs:Preferences
-  cards?: {id:string, name:string, accent:string, art:ReactNode, play:()=>void}[]
-  onOpen:(game:World)=>void
+  onOpen:(id:CardId,button:HTMLButtonElement)=>void
   settings:()=>void
   sound:()=>void
   language:()=>void
 }
-export function Home({prefs,onOpen,settings,sound,language,cards}:HomeProps) {
+export function Home({level,prefs,onOpen,settings,sound,language}:HomeProps) {
   const t=labels[prefs.lang],w=words[prefs.lang]
-  const [second,setSecond]=useState(false)
-  const list = cards ?? worlds.map(id=>({
-    id:id==='garden'?'bunny-card':id, name:w[id], accent:swatches[id], art:<Cover world={id}/>, play:()=>onOpen(id),
-  }))
-  const games=prefs.simple?list.slice(second?3:0,second?6:3):list
-  return <div className={cards?"hub camera-hub":"hub"}>
+  const languageInfo=locale[prefs.lang]
+  const icons=[Hash,Shapes,Compass]
+  return <div className="hub">
     <Scenery/>
     <header className="hub-bar">
-      <div className="wordmark" aria-label="Math Buddy"><StarBuddy/><span>Math <b>Buddy</b></span></div>
+      <div className="wordmark" aria-label={languageInfo.brand}><StarBuddy/><span>{prefs.lang==='en'?<>Math <b>Buddy</b></>:languageInfo.brand}</span></div>
       <div className="tools">
-        <button className="language" aria-label={w.language} onClick={language}><Globe2/><span>{prefs.lang==='zh'?'繁中':'English'}</span><ChevronDown/></button>
+        <button className="language" aria-label={w.language} onClick={language}><Globe2/><span>{languageInfo.short}</span><ChevronDown/></button>
         <button className="round-btn" aria-label={t.sound} aria-pressed={prefs.sound} onClick={sound}>{prefs.sound?<Volume2/>:<VolumeX/>}</button>
         <button className="round-btn" aria-label={t.settings} onClick={settings}><Settings/></button>
       </div>
     </header>
     <div className="hub-body">
-      <h1>{cards?w.classic:t.games}</h1>
-      <div className={prefs.simple?"game-grid simple-games":"game-grid"}>
-        {games.map(({id, name, accent, art, play})=><button key={id} className={'world '+id} onClick={play} style={{'--accent':accent} as CSSProperties}>
-          <span className="scene">{art}</span>
-          <span className="world-name">{name}<i><Play fill="currentColor"/></i></span>
-        </button>)}
+      <div className="hub-heading"><h1>{t.games}</h1>
+        <Practice prefs={prefs} change={level}/>
       </div>
-      <nav>
-        {prefs.simple && <button className="page-game" onClick={()=>setSecond(!second)}>
-          {second?<><ArrowLeft/>{w.previous}</>:<>{w.moreGames}<ArrowRight/></>}
-        </button>}
-        {cards?<a className="camera-link" href="?"><ArrowLeft/>Math Buddy</a>
-          :<a className="camera-link" href="?camera"><Video/>{w.classic}</a>}
-      </nav>
+      {catalogue(prefs.lang).map(({title:heading,ids},index)=>{
+        const Icon=icons[index]
+        return <section className="topic" key={index} aria-labelledby={'topic-'+index}>
+          <h2 id={'topic-'+index}><Icon/>{heading}</h2>
+          <div className={prefs.simple?'game-grid simple-games':'game-grid'}>
+            {ids.map(id=>{
+              const camera=isCameraGame(id)
+              const accent=camera?games.find(([key])=>key===id)![3]:swatches[id]
+              return <button key={id} className={'world '+(id==='garden'?'bunny-card':id)}
+                onClick={e=>onOpen(id,e.currentTarget)} style={{'--accent':accent} as CSSProperties}>
+                <span className="scene">{camera?<CameraArt game={id}/>:<Cover world={id}/>}</span>
+                <span className="world-name">{camera?title(id,prefs.lang):w[id]}<i><Play fill="currentColor"/></i></span>
+              </button>
+            })}
+          </div>
+        </section>
+      })}
     </div>
   </div>
 }

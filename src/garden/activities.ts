@@ -9,6 +9,23 @@ export function isGarden(game: Game): game is Activity {
 }
 
 export const words = {
+  ur: {
+    garden:'خرگوش کا باغ', shapes:'شکل ملائیں', patterns:'ترتیب کی ریل', compare:'کم یا زیادہ',
+    fractions:'پیزا پارٹی', time:'وقت بتائیں', classic:'کیمرے کے کھیل', home:'گھر', voice:'بول کر مدد',
+    level:'مشق کی سطح', easy:'آسان', regular:'درمیانی', language:'زبان چنیں',
+    help:'اشارہ دکھائیں', match:'ویسی ہی شکل چنیں',
+    pattern:'آگے کیا آئے گا؟', more:'کس میں زیادہ ہیں؟', less:'کس میں کم ہیں؟', clock:'کتنے بجے ہیں؟',
+    left:'بایاں پیالہ', right:'دایاں پیالہ', fruit:'اسٹرابیریاں',
+    times:'چھوٹی سوئی گھنٹہ بتاتی ہے۔', half:'بڑی سوئی 6 پر ہو تو 30 منٹ ہوتے ہیں۔',
+    shapesList:['دائرہ','مربع','مثلث','ستارہ','دل'],
+    clue:['گول، کوئی کونا نہیں','چار برابر ضلعے تلاش کریں','تین کونے گنیں','پانچ نوکیں تلاش کریں','اوپر دو گول قوسیں دیکھیں'],
+    repeat:'پہلی', count:'ہر پیالے میں اسٹرابیریاں گنیں۔',
+    shapeWin:'آپ نے ڈھونڈ لیا', patternWin:'اگلی شکل ہے', timeWin:'وقت صحیح بتایا!',
+    good:['شاباش!', 'بالکل درست!', 'خوب سوچا!', 'بہت خوب!', 'پانچوں ستارے مل گئے!'],
+    camera:'جواب کی طرف انگلی کر کے رکیں۔ ویڈیو اسی آلے پر رہتی ہے۔',
+    simple:'سادہ ہوم اسکرین', moreGames:'مزید کھیل', previous:'واپس', lesson:'مہارت چنیں',
+    result:'آپ نے نکالیں',
+  },
   en: {
     garden:'Bunny Garden', shapes:'Shape Match', patterns:'Pattern Train', compare:'More or Less',
     fractions:'Pizza Party', time:'Tell the Time', classic:'Camera games', home:'Home', voice:'Spoken feedback',
@@ -55,32 +72,32 @@ function options(answer:number, pool:number[], size:number) {
 }
 
 // Time is represented as half-hour steps from midnight. Shapes use the order in shapesList.
-export function puzzles(game:Puzzle, limit:Range) {
+export function puzzles(game:Puzzle, limit:Range, hard=false) {
   const simple=limit===3
   const size=simple?2:3
   const shapes=shuffled([0,1,2,3,4])
   const hours=shuffled(Array.from({length:12},(_,i)=>i))
-  const fractions=simple?[[1,2],[1,3],[2,3],[1,2],[2,3]]:[[1,2],[1,3],[2,3],[1,4],[3,4]]
+  const fractions=hard?[[2,4],[3,4],[2,5],[3,5],[4,5]]:simple?[[1,2],[1,3],[2,3],[1,2],[2,3]]:[[1,2],[1,3],[2,3],[1,4],[3,4]]
   return Array.from({length:5},(_,i)=>{
-    const base={sequence:[] as number[],parts:0,less:false,period:0}
+    const base={hard,sequence:[] as number[],parts:0,less:false,period:0}
     if(game==='shapes') {
       const answer=shapes[i]
-      return {...base,answer,options:options(answer,shapes,size)}
+      return {...base,answer,options:options(answer,hard&&[3,4,2].includes(answer)?[3,4,2]:shapes,size)}
     }
     if(game==='patterns') {
       const [a,b,c]=shuffled(shapes)
-      const unit=simple || i<2 ? [a,b] : [[a,a,b],[a,b,b],[a,b,c]][i-2]
+      const unit=hard?[a,b,c]:simple || i<2 ? [a,b] : [[a,a,b],[a,b,b],[a,b,c]][i-2]
       const sequence=[...unit,...unit]
       const answer=sequence.pop()!
       return {...base,answer,sequence,period:unit.length,options:shuffled([...new Set([...unit,...shapes])].slice(0,size))}
     }
     if(game==='compare') {
-      const bowls=shuffled(Array.from({length:limit},(_,j)=>j+1)).slice(0,2)
+      const bowls=hard?shuffled([3+i%3,4+i%3]):shuffled(Array.from({length:limit},(_,j)=>j+1)).slice(0,2)
       const less=i%2===1
       return {...base,answer:less?Math.min(...bowls):Math.max(...bowls),options:bowls,less}
     }
     if(game==='time') {
-      const answer=2*hours[i]+Number(!simple && i>=2)
+      const answer=2*hours[i]+Number(hard||(!simple && i>=2))
       const choices=[answer,(answer+2)%24,simple || i===0?(answer+10)%24:answer^1]
       return {...base,answer,options:shuffled(choices.slice(0,size))}
     }
@@ -97,26 +114,26 @@ export function timeLabel(value:number) {
 export function describe(game:Puzzle, q:Problem, lang:Language) {
   const w=words[lang]
   const {answer,options,parts}=q
-  const zh=lang==='zh'
+  const zh=lang==='zh',ur=lang==='ur'
   switch(game) {
     case 'shapes':return {prompt:w.match,clue:w.clue[answer],fact:w.shapeWin+(zh?'':' ')+w.shapesList[answer]+'!'}
     case 'patterns':{
       const shape=w.shapesList[answer]
       return {
         prompt:w.pattern,
-        clue:w.repeat+' '+q.period+(zh?' 個形狀。':' shapes.'),
-        fact:zh?w.patternWin+shape+'！':'The '+shape+' '+w.patternWin,
+        clue:w.repeat+' '+q.period+(ur?' شکلیں دہرائیں۔':zh?' 個形狀。':' shapes.'),
+        fact:ur?w.patternWin+' '+shape:zh?w.patternWin+shape+'！':'The '+shape+' '+w.patternWin,
       }
     }
     case 'compare':{
       const low=Math.min(...options), high=Math.max(...options)
-      const fact=zh?(q.less?low+' 比 '+high+' 少':high+' 比 '+low+' 多'):(q.less?low+' is less than '+high:high+' is more than '+low)
-      return {prompt:q.less?w.less:w.more,clue:w.count,fact}
+      const fact=q.less?low+' < '+high:high+' > '+low
+      return {prompt:q.hard?(q.less?'? < '+high:'? > '+low):q.less?w.less:w.more,clue:q.hard?(q.less?w.less:w.more):w.count,fact}
     }
     case 'fractions':return {
-      prompt:zh?'選 '+parts+' 塊中的 '+answer+' 塊':'Choose '+answer+' of '+parts+' slices',
-      clue:zh?'每塊是 '+parts+' 分之一':'Each slice is 1/'+parts+' of the pizza.',
-      fact:zh?'你選了 '+parts+' 分之 '+answer+' 個薄餅':answer+' of '+parts+' slices = '+answer+'/'+parts,
+      prompt:ur?(q.hard?Math.round(100*answer/parts)+'% بنائیں':parts+' میں سے '+answer+' ٹکڑے چنیں'):q.hard?(zh?'選出 ':'Make ')+Math.round(100*answer/parts)+'%':zh?'選 '+parts+' 塊中的 '+answer+' 塊':'Choose '+answer+' of '+parts+' slices',
+      clue:q.hard?'1/'+parts+' = '+100/parts+'%':ur?'ہر ٹکڑا پیزا کا 1/'+parts+' حصہ ہے۔':zh?'每塊是 '+parts+' 分之一':'Each slice is 1/'+parts+' of the pizza.',
+      fact:q.hard?answer+'/'+parts+' = '+Math.round(100*answer/parts)+'%':ur?answer+'/'+parts+' پیزا چنا':zh?'你選了 '+parts+' 分之 '+answer+' 個薄餅':answer+' of '+parts+' slices = '+answer+'/'+parts,
     }
     case 'time':return {prompt:w.clock,clue:answer%2?w.half:w.times,fact:w.timeWin+' '+timeLabel(answer)}
   }

@@ -14,7 +14,7 @@ export function GameBar({lang,enabled,tracking,title,stars,rounds,won,camera,sou
   return (
     <header className="hud">
       <div className="tools">
-        <button className="round-btn" title={w.home} aria-label={w.home} onClick={home}><House/></button>
+        <button className="round-btn" data-advance="" title={w.home} aria-label={w.home} onClick={home}><House/></button>
         <h1>{title}</h1>
       </div>
       <div className="stars" role="img" aria-label={`${stars} / ${rounds} ${t.stars}`}>

@@ -3,15 +3,6 @@
 .bubble-popper .scene {background:linear-gradient(#cfbaff,#fce2ff)}
 .air-tracer .scene {background:linear-gradient(#89e3cf,#dfffdc)}
 .counting-basket .scene {background:linear-gradient(#ffd58f,#fff0c5)}
-.camera-hub .world-name {padding-left:.36em;font-size:clamp(16px,min(2vw,3.03vh),32px)}
-@media (max-aspect-ratio:1/1) {
-  .camera-hub .world-name {font-size:min(3.82vw,2.45vh);gap:2px}
-  .camera-hub .simple-games .world-name {font-size:min(4.35vw,3vh)}
-}
-@media (orientation:landscape) and (max-height:630px){
-  .camera-hub .world-name {font-size:min(2.4vw,3.48vh)}
-}
-.world:is(:hover,:focus-visible) .cover {transform:scale(1.035);transition:transform .3s}
 .camera-options summary {cursor:pointer;padding-block:10px;color:#265b9a}
 .camera-options label:not([class]) {display:block;margin:.5em 0;font-size:.9em}
 .camera-options input[type=range] {display:block;width:100%;height:35px;accent-color:#117453}
@@ -31,7 +22,7 @@
 .ar-card .primary {margin-top:.23em}
 .ar .question {top:14%;font-size:min(4.2vw,4.7vh);background:white;z-index:1}
 .ar .question:after {display:none}
-.ar .garden-actions {bottom:3.5%;pointer-events:none}
+.ar .garden-actions {bottom:max(3.5%,env(safe-area-inset-bottom));pointer-events:none}
 .ar .garden-actions button {pointer-events:auto}
 .ar .hint {background:white;color:#304e68;min-height:46px;font-size:clamp(16px,min(3.7vw,2.75vh),26px)}
 .ar .fact {color:#19653e}
@@ -42,14 +33,14 @@
 .ar-target svg,.ar-target img,.ar-bin svg,.ar-stash img {width:100%;height:100%;object-fit:contain}
 .ar-emoji {font-size:min(13vw,12vh);line-height:1}
 .ar-target:not(.carried) svg,.ar-item {filter:drop-shadow(0 4px 0 #34638226)}
-.ar .ar-slot:not(.collected) .ar-target.carried {z-index:4;pointer-events:none;transition:none}
+.ar .ar-slot:not(.collected) .ar-target.carried {z-index:4;pointer-events:none}
 .ar .ar-target.carried>* {transform:scale(1.12)}
 .ar-target.nudge {outline:5px solid #216354;outline-offset:5px}
 .ar .tick {font-size:min(5vw,4vh)}
 .ar .ar-target .tick svg {width:70%;height:70%}
 .ar .ar-target:focus-visible {outline-offset:2px}
 .ar-dots {position:absolute;top:0;display:flex;background:white;gap:1.5em;padding:10px 16px;border-radius:99px}
-.ar-dots span {display:flex;gap:4px}
+.ar-dots span {display:grid;grid-template-columns:repeat(5,auto);align-content:center;gap:4px}
 .ar-dots i {width:min(3.8vw,3vh);aspect-ratio:1;border-radius:50%;background:#337dd1}
 .ar-dots span+span i {background:#e67735}
 .ar-trace {position:relative;height:min(57vh,85vw);aspect-ratio:1;touch-action:none}
@@ -62,7 +53,7 @@
 .ar-bin>div {position:relative;display:flex;width:100%}
 .ar-stash {position:absolute;inset:-26% 12% 63%;display:grid;grid-template-columns:repeat(3,1fr);align-content:end;align-items:end;justify-items:center;pointer-events:none}
 .ar-stash span {width:85%;aspect-ratio:1;display:flex;transform:rotate(calc((var(--pos) - 2) * 6deg))}
-.ar-stash span:nth-child(n+4) {margin-top:-22%}
+.ar-stash:has(span:nth-child(7)) {grid-template-columns:repeat(4,1fr)}
 .ar-stash .ar-emoji {font-size:min(5vw,6vh)}
 .ar-count {position:absolute;bottom:-2%;transform:translateY(34%);font-size:clamp(19px,3.8vh,40px);background:#fff;color:#633f29;border-radius:30px;padding:.05em .65em;box-shadow:0 4px #cd873e}
 .ar:is(.arithmetic-rain,.bubble-popper) .complete .ar-slot.collected {display:none}
@@ -137,7 +128,7 @@
 .ar .ar-board.complete .ar-slot,.ar.ar-paused .ar-slot,.ar .ar-slot:focus-within,.ar .ar-slot:has(.hand-over) {animation-play-state:paused}
 .ar .ar-target.hand-over,.ar .ar-trace button.hand-over {box-shadow:0 0 0 3px white,0 0 0 7px #1c8eab;background:#ffffff4d}
 .ar .ar-trace button.hand-over {background:#ffda53}
-.ar-dots+.ar-targets {margin-top:clamp(34px,7vh,56px)}
+.ar-dots+.ar-targets {margin-top:calc(32px + min(7.6vw,6vh))}
 .ar .ar-bin {width:min(26vw,39vh);margin:0 2% 0 4%;padding:0;flex:none;border-radius:24px}
 .ar .ar-bin .ar-count {bottom:-19%;font-size:clamp(16px,3.3vh,34px)}
 .ar:is(.holding,.over-bin) .ar-bin,.ar-board.over-bin .ar-bin {outline:4px dashed white;outline-offset:10px}
@@ -146,7 +137,7 @@
 .ar .ar-board.complete .ar-bin {margin:0;width:min(50vw,40vh)}
 .ar:is(.counting-basket,.apple-catcher) .complete .ar-targets {display:none}
 .ar .ar-target.carried>svg {filter:drop-shadow(0 6px 0 #114b6254)}
-.ar.holding .carried {transition:transform 65ms linear}
+.ar.holding .ar-target.carried {transition:transform 65ms linear}
 @media (max-aspect-ratio:1/1){
   .ar:is(.counting-basket,.apple-catcher) .ar-board {flex-direction:column}
   .ar .ar-bin {width:min(36vw,21vh);margin:5vh 0 2.4vh}
@@ -173,21 +164,82 @@
 /* Fingertip positions interpolate between camera detections. */
 .finger-effects {position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
 .finger-effects>* {position:absolute;top:0;left:0;transition:transform 65ms linear;pointer-events:none}
-.finger-effects .ar-dot {width:42px;height:42px;margin:-21px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px #195077;background:conic-gradient(#ffdb47 var(--arc,0deg),#008ec08c 0);display:grid;place-items:center}
+.finger-effects .ar-dot {width:42px;height:42px;margin:-21px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px #195077;background:#008ec08c;display:grid;place-items:center}
 .ar-dot i {width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px #0faec2;transform:scale(calc(1 + var(--close,0)*.45))}
 .finger-effects.pinching .ar-dot {background:#14bd98;border-color:#ebfff4}
 .pinching .ar-dot i {background:#fff7bb;box-shadow:none;clip-path:polygon(50% 0,64% 34%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 34%)}
 .pinching .ar-dot:after {content:"";position:absolute;inset:-4px;border:4px solid #baffd2;border-radius:50%;animation:ar-halo .42s ease-out forwards}
-.tip-light,.comet-bead {border-radius:50%;width:15px;height:15px;margin:-7.5px;background:#95ddff;border:2px solid #fff;box-shadow:0 0 0 1px #306b93}
-.tip-light:nth-last-child(4) {background:#d3a9ff}
-.tip-light:nth-last-child(3) {background:#ffb4c6}
-.tip-light:nth-last-child(2) {background:#ffe474}
-.tip-light:nth-last-child(5) {background:#ffb840;width:24px;height:24px;margin:-12px;border:3px solid white}
-.pinching .tip-light:nth-last-child(5) {background:#52edb8}
-.pinch-thread {width:1px;height:4px;margin-top:-2px;transform-origin:0 50%;background:#fff1ae;transition:none}
-.comet-bead {background:#71f7ff;opacity:.84;border:0;box-shadow:none;margin:0;translate:-50% -50%}
-.comet-bead:nth-child(even) {background:#fcdf6a}
-.calm .comet-bead,.calm .pinching .ar-dot:after,.calm .tip-light:not(:nth-last-child(5)) {display:none}
+.thumb-light {width:20px;height:20px;margin:-10px;background:#ffb840;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #195077}
+.pinching .thumb-light {opacity:.24}
+.pinch-thread {width:1px;height:3px;margin-top:-1.5px;transform-origin:0 50%;background:#ffdf83;transition:none}
+.calm .pinching .ar-dot:after {display:none}
 @media (prefers-reduced-motion:reduce) {
-  .comet-bead,.pinching .ar-dot:after,.tip-light:not(:nth-last-child(5)) {display:none}
+  .pinching .ar-dot:after {display:none}
 }
+
+.mirror-wings .scene {background:linear-gradient(#ceaaff,#ffe1f1)}
+.bee-pilot .scene {background:linear-gradient(#9bdfff,#f8ffcf)}
+.moon-shop .scene {background:linear-gradient(#686ac4,#b9acff)}
+.ar .adventure {gap:4vh;flex-direction:column}
+.adventure .ar-controls {display:flex;gap:min(3vw,4vh)}
+.adventure .ar-controls button {
+  width:clamp(48px,min(19vw,13vh),106px);aspect-ratio:1;border-radius:29%;
+  background:white;border:3px solid #477ab5;color:#214f8d;
+  font-size:clamp(22px,min(7vw,5vh),44px);box-shadow:0 5px 0 #285985
+}
+.adventure button.hand-over {outline:5px solid #1e7a86;outline-offset:4px}
+.adventure .ar-controls button:disabled {opacity:.55}
+.ar.bee-pilot .scenery {background:linear-gradient(#cbf3ff,#eeffe1)}
+.bee-map {display:grid;grid-template-columns:repeat(var(--side),1fr);grid-template-rows:repeat(var(--side),1fr);position:relative;aspect-ratio:1;height:min(38vh,78vw);box-shadow:0 0 0 5px white,0 7px 0 5px #75b48a;border-radius:8%;overflow:hidden}
+.bee-map span {background:#b0e893;border:2px solid #f3ffdc}
+.bee-map svg {position:absolute;width:calc(100% / var(--side));transition:left .23s ease-out,top .23s ease-out;padding:1%}
+.complete .bee-map svg:last-child {transform:translate(11%,-11%) scale(.7);transition:transform .36s ease-out,left .23s ease-out,top .23s ease-out}
+.fuel {width:min(60vw,40vh);display:grid;justify-items:center;gap:1.1vh;background:#515499;border:5px solid white;border-radius:28px;padding:1.6vh}
+.fuel svg {height:min(17vh,38vw)}
+.fuel output {color:#fff;white-space:nowrap;font-size:min(4.75vw,3.15vh,32px)}
+.fuel-track {width:85%;background:#292855;border-radius:2em;padding:3px;border:2px solid white}
+.fuel-track div {background:#71efbe;border-radius:2em;height:1.8vh;transition:width .3s ease}
+.moon-shop .ar-controls button {border-radius:50%;background:#ffdd66;border:4px solid #cf791e;color:#633818;box-shadow:0 5px #ad5f25,inset 0 0 0 4px #ffef98;font-size:min(5.7vw,4.3vh)}
+.complete .fuel svg {overflow:visible;animation:launch .96s ease-in-out both}
+.exhaust {opacity:0;animation:burn .84s ease-out}
+@keyframes launch {
+  20% {transform:translateY(4%)}
+  65% {transform:translateY(-22%) rotate(6deg)}
+  100% {transform:translateY(-8%)}
+}
+@keyframes burn {20%,65% {opacity:1}}
+.bee-map .visited {display:grid;place-items:center}
+.bee-map .visited:before {content:"";width:19%;aspect-ratio:1;border-radius:50%;background:#ffe165;border:2px solid #a77815}
+.complete .bee-map svg:first-of-type {animation:blossom .7s .13s ease-out}
+@keyframes blossom {50% {transform:rotate(26deg) scale(1.16)}}
+.wings {width:min(98%,92vh);aspect-ratio:240/136;position:relative}
+.wings>svg {width:100%}
+.spots {position:absolute;display:grid;grid-template-columns:repeat(var(--side),1fr);width:33%;top:22%;bottom:17%;left:9%;place-items:center;direction:rtl}
+.spots:last-child {right:9%;left:auto;direction:ltr}
+.wings .spots>* {width:min(89%,10vh);aspect-ratio:1;background:#fff5ea;border-radius:50%;border:3px dashed #995679}
+.wings .spots .lit {background:#8051c2;border:4px solid #fff;box-shadow:0 3px #743682}
+.wings .spots .glow {background:#ffda47;outline:4px solid white}
+.complete .wings {animation:wingbeat .55s ease-in-out 2}
+@keyframes wingbeat {50%{transform:scaleX(.85) translateY(-3%)}}
+@media (orientation:landscape) and (max-height:560px){
+  .ar .adventure {flex-direction:row;gap:9vw}
+  .bee-map {height:51vh}
+  .fuel {width:50vh}
+  .fuel svg {height:26vh}
+  .adventure .ar-controls {display:grid;grid-template-columns:1fr 1fr;gap:4vh}
+  .adventure .ar-controls button {width:18vh}
+  .moon-shop .ar-controls button {font-size:5vh}
+}
+@media(max-aspect-ratio:1/1) {
+  .wings {width:100%;height:min(44vh,77vw)}
+  .wings>svg {height:100%}
+  .wings .spots {grid-template-columns:repeat(2,1fr)}
+  .wings .spots>* {width:min(93%,10.5vh)}
+  .wings .spots:has(:nth-child(5))>* {width:min(93%,14vw,8vh)}
+  .wings .spots {width:35%;left:7%;top:23%;bottom:18%}
+  .wings .spots:last-child {left:auto;right:7%}
+}
+
+.ar.guiding .ar-board .ar-slot {animation-play-state:paused}
+.ar .hint.coach {max-width:min(96%,920px);text-wrap:balance}
+.ar .coach:has(.lucide-hand) svg {fill:none;color:#285b92}
