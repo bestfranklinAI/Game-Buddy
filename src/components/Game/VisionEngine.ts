@@ -26,7 +26,7 @@ export class VisionEngine {
       }
     }, () => {
       this.points = []
-      setLoadingError('Camera unavailable. Check permissions or return to Math Buddy.')
+      setLoadingError('Camera unavailable. Check permissions or return to Game Buddy.')
     }, () => {
       setLoadingStage('model')
       setLoadingProgress(50)

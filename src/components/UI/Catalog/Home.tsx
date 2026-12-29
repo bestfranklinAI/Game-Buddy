@@ -59,9 +59,9 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen bg-blue-50 p-4 md:p-8 flex flex-col items-center relative">
       <header className="text-center mb-8 md:mb-12 mt-8 md:mt-0">
-        <a className="inline-block p-3 mb-2 text-blue-800 font-bold" href="./">← Math Buddy</a>
+        <a className="inline-block p-3 mb-2 text-blue-800 font-bold" href="./">← Game Buddy</a>
         <h1 className="text-4xl md:text-6xl font-black text-blue-600 mb-2 md:mb-4 tracking-tight">
-          Math Buddy
+          Game Buddy
         </h1>
         <p className="text-lg md:text-xl text-gray-600 max-w-2xl px-4">
           {t('catalog.subtitle')}
@@ -79,7 +79,7 @@ export const Home: React.FC = () => {
       </div>
 
       <footer className="mt-12 md:mt-16 pb-8 text-gray-400 text-sm">
-        © 2025 Math Buddy - {t('catalog.footer')}
+        © 2025 Game Buddy - {t('catalog.footer')}
       </footer>
     </div>
   );

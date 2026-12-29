@@ -24,6 +24,7 @@ function handModel(): Plugin {
       })
     },
     generateBundle() {
+      this.emitFile({type:'asset',fileName:'LICENSE.txt',source:readFileSync('LICENSE')})
       for (const name of files) {
         this.emitFile({type:'asset',fileName:'hand-model/'+name,source:readFileSync(join(folder,name))})
       }
@@ -32,7 +33,8 @@ function handModel(): Plugin {
 }
 
 export default defineConfig({
-  base: '/SEN-GAME/',
+  base: '/Game-Buddy/',
+  build: { license: { fileName: 'THIRD-PARTY-LICENSES.md' } },
   plugins: [
     handModel(),
     react(),
@@ -41,8 +43,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['buddy.svg'],
       manifest: {
-        name: 'Math Buddy',
-        short_name: 'Math Buddy',
+        name: 'Game Buddy',
+        short_name: 'Game Buddy',
         description: 'Explore numbers, shapes, patterns, fractions and time.',
         theme_color: '#d6f2ff',
         background_color: '#ffffff',

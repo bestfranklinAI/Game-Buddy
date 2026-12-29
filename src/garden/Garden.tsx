@@ -171,6 +171,9 @@ export function Garden() {
           {k==='autoNext'?(translate(prefs.lang)('Auto next round','自動下一題','خودکار اگلا سوال')):k==='simple'||k==='voice'?w[k]:t[k]}<i/></button>)}
         {!available&&<p className="voice-note" role="status">{translate(prefs.lang)('Enable an English voice on this device to hear the questions.','請在裝置上啟用廣東話語音，便可聆聽題目。','سوال سننے کے لیے اس آلے پر اردو کی آواز فعال کریں۔')}</p>}
         {!mode && <Suspense fallback={null}><CameraOptions lang={prefs.lang}/></Suspense>}
+        <a className="source-link" href="https://github.com/bestfranklinAI/Game-Buddy" target="_blank" rel="noopener noreferrer">
+          {translate(prefs.lang)('Source code and licence','原始碼及授權條款','سورس کوڈ اور لائسنس')}
+        </a>
         {active && <button className="primary" onClick={()=>start(active)}><RotateCcw/>{t.start}</button>}
       </>}
       {panel==='camera' && <>

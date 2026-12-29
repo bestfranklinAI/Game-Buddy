@@ -52,7 +52,7 @@ export function Home({level,prefs,onOpen,settings,sound,language}:HomeProps) {
   return <div className="hub">
     <Scenery/>
     <header className="hub-bar">
-      <div className="wordmark" aria-label={languageInfo.brand}><StarBuddy/><span>{prefs.lang==='en'?<>Math <b>Buddy</b></>:languageInfo.brand}</span></div>
+      <div className="wordmark" aria-label={languageInfo.brand}><StarBuddy/><span>{prefs.lang==='en'?<>Game <b>Buddy</b></>:languageInfo.brand}</span></div>
       <div className="tools">
         <button className="language" aria-label={w.language} onClick={language}><Globe2/><span>{languageInfo.short}</span><ChevronDown/></button>
         <button className="round-btn" aria-label={t.sound} aria-pressed={prefs.sound} onClick={sound}>{prefs.sound?<Volume2/>:<VolumeX/>}</button>

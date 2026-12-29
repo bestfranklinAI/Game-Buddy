@@ -4,12 +4,9 @@ import i18n from '../../i18n';
 import { useStore } from '../../store/useStore';
 import { getAssetUrl } from '../../utils/db';
 import { speechEngine } from '../../utils/speech';
-import pikachuUrl from '../../assets/images/pikachu.svg';
 
 // Cache for loaded custom images
 const customImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
-// Cache for loaded default images
-const defaultImageCache: Map<string, p5.Image | null | 'loading'> = new Map();
 
 // Shared AudioContext to avoid "too many instances" and handle resumption
 let sharedAudioCtx: AudioContext | null = null;
@@ -160,62 +157,9 @@ export abstract class BaseGameMode implements IGameMode {
         case 'apple':
           p.text('🍎', x, y);
           break;
-        case 'pikachu': {
-          const pikachuImg = defaultImageCache.get('pikachu');
-          if (pikachuImg instanceof p5.Image) {
-            p.imageMode(p.CENTER);
-            p.image(pikachuImg, x, y, size, size);
-          } else if (pikachuImg === 'loading') {
-            p.text('⚡', x, y);
-          } else if (pikachuImg === null) {
-            p.text('⚡', x, y);
-          } else {
-            defaultImageCache.set('pikachu', 'loading');
-            
-            // Convert SVG to PNG via canvas for p5.js compatibility
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              canvas.width = 256;
-              canvas.height = 256;
-              const ctx = canvas.getContext('2d');
-              if (ctx) {
-                ctx.drawImage(img, 0, 0, 256, 256);
-                canvas.toBlob((blob) => {
-                  if (blob) {
-                    const pngUrl = URL.createObjectURL(blob);
-                    p.loadImage(pngUrl, (loadedImg) => {
-                      if (loadedImg && loadedImg.width > 0 && loadedImg.height > 0) {
-                        console.log('Pikachu loaded successfully as PNG');
-                        defaultImageCache.set('pikachu', loadedImg);
-                      } else {
-                        console.error('Loaded Pikachu image is invalid');
-                        defaultImageCache.set('pikachu', null);
-                      }
-                      URL.revokeObjectURL(pngUrl);
-                    }, () => {
-                      console.error('Failed to load pikachu PNG into p5.Image');
-                      defaultImageCache.set('pikachu', null);
-                      URL.revokeObjectURL(pngUrl);
-                    });
-                  } else {
-                    defaultImageCache.set('pikachu', null);
-                  }
-                }, 'image/png');
-              } else {
-                defaultImageCache.set('pikachu', null);
-              }
-            };
-            img.onerror = () => {
-              console.error('Failed to load pikachu SVG into Image element');
-              defaultImageCache.set('pikachu', null);
-            };
-            img.src = pikachuUrl;
-            
-            p.text('⚡', x, y);
-          }
+        case 'bunny':
+          p.text('🐰', x, y);
           break;
-        }
         case 'spider':
           p.text('🕷️', x, y);
           break;

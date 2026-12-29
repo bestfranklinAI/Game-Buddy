@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sen-green: #22C55E;
-  --color-sen-red: #EF4444;
-  --color-sen-yellow: #FACC15;
-  --color-sen-blue: #3B82F6;
+  --color-buddy-green: #22C55E;
+  --color-buddy-red: #EF4444;
+  --color-buddy-yellow: #FACC15;
+  --color-buddy-blue: #3B82F6;
   
   --font-nunito: "Nunito", sans-serif;
   --font-dyslexic: "OpenDyslexic", sans-serif;

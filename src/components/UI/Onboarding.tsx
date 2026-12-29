@@ -127,28 +127,28 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {/* Hand Tracking Graphic - Transparent to see camera feed */}
-          <div className="relative w-full aspect-square bg-transparent rounded-[3rem] flex flex-col items-center justify-center border-4 border-sen-green/50 overflow-hidden group shadow-[0_0_30px_rgba(34,197,94,0.2)]">
+          <div className="relative w-full aspect-square bg-transparent rounded-[3rem] flex flex-col items-center justify-center border-4 border-buddy-green/50 overflow-hidden group shadow-[0_0_30px_rgba(34,197,94,0.2)]">
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-48 h-48 border-4 border-sen-green/20 rounded-full animate-ping" />
+              <div className="w-48 h-48 border-4 border-buddy-green/20 rounded-full animate-ping" />
             </div>
             
             <div className="relative scale-125">
               <Hand className={cn(
-                "w-32 h-32 text-sen-green opacity-40 transition-all duration-500",
+                "w-32 h-32 text-buddy-green opacity-40 transition-all duration-500",
                 isPinchGame ? "animate-pulse" : ""
               )} />
               
               {isPinchGame ? (
                 <>
                   {/* Pinch Animation */}
-                  <div className="absolute top-4 left-10 w-6 h-6 bg-sen-yellow rounded-full animate-[pinch_2s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
-                  <div className="absolute top-16 left-4 w-6 h-6 bg-sen-yellow rounded-full animate-[pinch-thumb_2s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
+                  <div className="absolute top-4 left-10 w-6 h-6 bg-buddy-yellow rounded-full animate-[pinch_2s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
+                  <div className="absolute top-16 left-4 w-6 h-6 bg-buddy-yellow rounded-full animate-[pinch-thumb_2s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
                 </>
               ) : (
                 <>
                   {/* Index Finger Highlight with Movement */}
-                  <div className="absolute top-4 left-10 w-6 h-6 bg-sen-yellow rounded-full animate-[finger-move_3s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
-                  <MousePointer2 className="absolute top-2 left-6 w-10 h-10 text-sen-yellow animate-[finger-move_3s_infinite]" />
+                  <div className="absolute top-4 left-10 w-6 h-6 bg-buddy-yellow rounded-full animate-[finger-move_3s_infinite] shadow-[0_0_20px_rgba(255,215,0,0.8)] border-2 border-white" />
+                  <MousePointer2 className="absolute top-2 left-6 w-10 h-10 text-buddy-yellow animate-[finger-move_3s_infinite]" />
                 </>
               )}
             </div>
@@ -168,7 +168,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
             {!isStarted ? (
               <div className="space-y-8 w-full">
                 <div className="bg-white/10 p-6 rounded-2xl border-2 border-white/20 text-left space-y-4">
-                  <h3 className="text-sen-yellow font-bold text-xl uppercase tracking-wider">{t('onboarding.how_to_play')}</h3>
+                  <h3 className="text-buddy-yellow font-bold text-xl uppercase tracking-wider">{t('onboarding.how_to_play')}</h3>
                   <ul className="text-white/90 space-y-4 text-lg">
                     {getGameSteps().map((step, i) => (
                       <li key={i} className="flex items-start gap-4">
@@ -197,7 +197,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                     }}
                     disabled={status !== 'idle'}
                     className={cn(
-                      "group relative bg-sen-green hover:bg-sen-green-dark text-white px-12 py-8 rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 border-b-8 border-black/20",
+                      "group relative bg-buddy-green hover:bg-buddy-green-dark text-white px-12 py-8 rounded-[2.5rem] shadow-2xl transition-all hover:scale-105 active:scale-95 border-b-8 border-black/20",
                       status !== 'idle' && "opacity-50 cursor-not-allowed"
                     )}
                   >
@@ -212,10 +212,10 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
               </div>
             ) : (
               <div className="flex flex-col items-center space-y-4">
-                <div className="text-[12rem] md:text-[15rem] font-black text-sen-green leading-none drop-shadow-[0_0_30px_rgba(34,197,94,0.5)]">
+                <div className="text-[12rem] md:text-[15rem] font-black text-buddy-green leading-none drop-shadow-[0_0_30px_rgba(34,197,94,0.5)]">
                   {countdown}
                 </div>
-                <p className="text-sen-yellow text-3xl font-bold animate-bounce">
+                <p className="text-buddy-yellow text-3xl font-bold animate-bounce">
                   {t('onboarding.get_ready')}
                 </p>
               </div>

@@ -10,7 +10,6 @@ import { getAssetUrl } from '../utils/db'
 import type { Preferences } from '../garden/rounds'
 import { Apple, Basket, Bubble, Drop, TrailStar } from './Art'
 import { traceProgress, type Task } from './tasks'
-import mascot from '../assets/images/pikachu.svg'
 
 type Props = {
   game:CameraGame, q:Task, trial:number|null, items:string[], picked:number[], help:boolean,
@@ -31,7 +30,7 @@ function useObject() {
     }).catch(()=>{})
     return ()=>{active=false;if(url) URL.revokeObjectURL(url)}
   },[selected])
-  const src=selected==='pikachu'?mascot:asset?.id===selected?asset.url:null
+  const src=selected==='bunny'?import.meta.env.BASE_URL+'bunny.svg':asset?.id===selected?asset.url:null
   if(src) return <img className="ar-item" draggable={false} alt="" src={src}/>
   if(selected==='spider'||selected==='star') return <span className="ar-emoji">{selected==='star'?'⭐':'🕷️'}</span>
   return <svg viewBox="0 0 100 100" aria-hidden="true"><Apple/></svg>

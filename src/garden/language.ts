@@ -2,9 +2,9 @@ import type { Language } from './rounds'
 
 export const languages=['en','zh','ur'] as const
 export const locale={
-  en:{name:'English',short:'English',tag:'en',dir:'ltr',brand:'Math Buddy'},
-  zh:{name:'繁體中文（廣東話）',short:'繁中',tag:'zh-HK',dir:'ltr',brand:'數學夥伴'},
-  ur:{name:'اردو',short:'اردو',tag:'ur-PK',dir:'rtl',brand:'ریاضی کا ساتھی'},
+  en:{name:'English',short:'English',tag:'en',dir:'ltr',brand:'Game Buddy'},
+  zh:{name:'繁體中文（廣東話）',short:'繁中',tag:'zh-HK',dir:'ltr',brand:'遊戲夥伴'},
+  ur:{name:'اردو',short:'اردو',tag:'ur-PK',dir:'rtl',brand:'کھیل کا ساتھی'},
 } as const
 
 export function translate(lang:Language){

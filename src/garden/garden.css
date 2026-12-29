@@ -272,3 +272,5 @@
 }
 .garden[dir=rtl] .next-track span {transform-origin:right}
 .garden[dir=rtl] .next-round .lucide-arrow-right {transform:scaleX(-1)}
+
+.garden-dialog .source-link {padding:.7em 0;text-align:center;font-size:16px;color:#205490;text-decoration:underline}

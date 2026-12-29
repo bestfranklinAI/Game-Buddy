@@ -34,9 +34,9 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-2 md:p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto p-4 md:p-8 border-4 md:border-8 border-sen-green">
+      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto p-4 md:p-8 border-4 md:border-8 border-buddy-green">
         <div className="flex justify-between items-center mb-6 md:mb-8">
-          <h2 className="text-2xl md:text-4xl font-bold text-sen-green font-nunito">{t('settings.title')}</h2>
+          <h2 className="text-2xl md:text-4xl font-bold text-buddy-green font-nunito">{t('settings.title')}</h2>
           <button
             onClick={onClose}
             className="btn-touch bg-slate-100 p-2 md:p-4 rounded-full hover:bg-slate-200 transition-colors"
@@ -62,7 +62,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               max="10"
               value={objectSpeed}
               onChange={(e) => setObjectSpeed(parseInt(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -76,7 +76,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               step="0.1"
               value={motionSensitivity}
               onChange={(e) => setMotionSensitivity(parseFloat(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -90,7 +90,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               step="10"
               value={appleSize}
               onChange={(e) => setAppleSize(parseInt(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -106,7 +106,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               max="100"
               value={pinchThreshold}
               onChange={(e) => setPinchThreshold(parseInt(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -120,7 +120,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               step="5"
               value={grabRadius}
               onChange={(e) => setGrabRadius(parseInt(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -133,7 +133,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
               max="20"
               value={questionCount}
               onChange={(e) => setQuestionCount(parseInt(e.target.value))}
-              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+              className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
             />
           </div>
 
@@ -192,7 +192,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
                 max="100"
                 value={soundVolume}
                 onChange={(e) => setSoundVolume(parseFloat(e.target.value))}
-                className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sen-green"
+                className="w-full h-6 md:h-8 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-buddy-green"
               />
             </div>
           )}
@@ -207,8 +207,8 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
                   onClick={() => handleLanguageChange(lang)}
                   className={`flex-1 min-w-[60px] md:min-w-[80px] py-2 md:py-4 rounded-xl text-lg md:text-xl font-bold border-2 md:border-4 transition-all ${
                     language === lang 
-                      ? 'bg-sen-green text-white border-sen-green' 
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-sen-green'
+                      ? 'bg-buddy-green text-white border-buddy-green'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-buddy-green'
                   }`}
                 >
                   {lang === 'zh-CN' ? '简' : lang === 'zh' ? '繁體' : lang.toUpperCase()}
@@ -223,7 +223,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
             <button
               onClick={() => setHighContrast(!highContrast)}
               className={`w-16 md:w-20 h-8 md:h-10 rounded-full transition-colors relative ${
-                highContrast ? 'bg-sen-green' : 'bg-slate-300'
+                highContrast ? 'bg-buddy-green' : 'bg-slate-300'
               }`}
             >
               <div className={`absolute top-1 w-6 md:w-8 h-6 md:h-8 bg-white rounded-full transition-all ${
@@ -235,7 +235,7 @@ export const Controls: React.FC<ControlsProps> = ({ onClose }) => {
 
         <button
           onClick={onClose}
-          className="w-full mt-6 md:mt-8 bg-sen-green text-white py-4 md:py-6 rounded-2xl text-xl md:text-3xl font-bold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 md:gap-4"
+          className="w-full mt-6 md:mt-8 bg-buddy-green text-white py-4 md:py-6 rounded-2xl text-xl md:text-3xl font-bold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 md:gap-4"
         >
           <Check className="w-6 h-6 md:w-8 md:h-8" />
           {t('common.close')}

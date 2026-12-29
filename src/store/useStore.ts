@@ -243,7 +243,12 @@ export const useStore = create<AppStore>()(
     }),
     {
       name: 'sen-apple-catcher-storage',
-      merge: (stored, current) => ({ ...current, ...(stored as Partial<typeof current>), quietMode: current.quietMode }),
+      merge: (stored, current) => {
+        const saved = stored as Partial<typeof current> | undefined;
+        const id = saved?.selectedObjectId;
+        const supported = typeof id === 'string' && (['apple', 'bunny', 'spider', 'star'].includes(id) || id.startsWith('custom-'));
+        return { ...current, ...saved, selectedObjectId: supported ? id : current.selectedObjectId, quietMode: current.quietMode };
+      },
       partialize: (state) => ({
         highContrast: state.highContrast,
         fontSizeMultiplier: state.fontSizeMultiplier,

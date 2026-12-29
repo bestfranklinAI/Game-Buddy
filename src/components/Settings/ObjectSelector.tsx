@@ -3,10 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { saveAsset, getAssetUrl, deleteAsset } from '../../utils/db';
 import { Upload, Trash2, Check } from 'lucide-react';
-import pikachuUrl from '../../assets/images/pikachu.svg';
 
 const DEFAULT_OBJECTS = [
-  { id: 'pikachu', name: 'objects.pikachu', icon: '⚡', image: pikachuUrl },
+  { id: 'bunny', name: 'objects.bunny', icon: '🐰', image: import.meta.env.BASE_URL + 'bunny.svg' },
   { id: 'apple', name: 'objects.apple', icon: '🍎' },
   { id: 'spider', name: 'objects.spider', icon: '🕷️' },
   { id: 'star', name: 'objects.star', icon: '⭐' }

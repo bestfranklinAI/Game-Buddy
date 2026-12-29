@@ -103,7 +103,7 @@ export const HandButton: React.FC<HandButtonProps> = ({
       {isHovered && (
         <div className="absolute -bottom-4 left-0 w-full h-4 bg-black/20 rounded-full overflow-hidden z-[210] border-2 border-white/30">
           <div 
-            className="h-full bg-sen-yellow transition-all duration-75 ease-linear"
+            className="h-full bg-buddy-yellow transition-all duration-75 ease-linear"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
