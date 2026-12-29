@@ -243,3 +243,6 @@
 .ar.guiding .ar-board .ar-slot {animation-play-state:paused}
 .ar .hint.coach {max-width:min(96%,920px);text-wrap:balance}
 .ar .coach:has(.lucide-hand) svg {fill:none;color:#285b92}
+.ar-dots b {display:grid;place-items:center;color:#155397;font-size:clamp(20px,4vh,30px)}
+.ar .ar-slot:has(.carried) {animation-play-state:paused}
+.ar .ar-target.carried {will-change:transform}

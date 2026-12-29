@@ -27,8 +27,8 @@ export function puzzleStep(game:Puzzle,q:Problem,count:number,lang:Language){
     case 'patterns':return q.sequence.slice(0,q.period).map(i=>w.shapesList[i]).join(' → ')
     case 'compare':return formula(q.options.join(q.options[0]>q.options[1]?' > ':' < '),lang)+'  '+(q.less?w.less:w.more)
     case 'time':{
-      const h=Math.floor(q.answer/2)||12
-      const min=q.answer%2?30:0
+      const h=Math.floor(q.answer/60)||12
+      const min=q.answer%60
       return tr('Hour '+h+' · '+min+' minutes','時針 '+h+' 時，分針 '+min+' 分',h+' بج کر '+min+' منٹ')
     }
     case 'fractions':return formula(count+'/'+q.parts+' + ? = '+q.answer+'/'+q.parts,lang)

@@ -60,10 +60,10 @@ for (const limit of [3,6]) {
             assert.ok(options.every(n=>n>=1 && n<=limit))
             assert.equal(answer,q.less?Math.min(...options):Math.max(...options))
           } else if(game==='time') {
-            const h=Math.floor(answer/2)||12
-            assert.equal(timeLabel(answer),h+(answer%2?':30':':00'))
+            const h=Math.floor(answer/60)||12
+            assert.equal(timeLabel(answer),h+':'+String(answer%60).padStart(2,'0'))
             assert.equal(options.length,new Set(options.map(timeLabel)).size)
-            if(limit===3)assert.ok(options.every(n=>n%2===0))
+            if(limit===3)assert.ok(options.every(n=>n%60===0))
           } else {
             assert.ok(options.every(n=>words.en.shapesList[n]))
             if(game==='patterns') {

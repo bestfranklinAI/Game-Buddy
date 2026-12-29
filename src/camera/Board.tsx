@@ -1,14 +1,15 @@
+import { inBasket } from './basket'
 import { MathsBoard } from './MathsBoard'
 import { Adventure } from './Adventure'
 import type { CameraGame } from './tasks'
 import { scatter } from './placement'
 import { useLayoutEffect, useMemo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { Check, Star } from 'lucide-react'
+import { Check, Flag, Play, Star } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { getAssetUrl } from '../utils/db'
 import type { Preferences } from '../garden/rounds'
 import { Apple, Basket, Bubble, Drop, TrailStar } from './Art'
-import type { Task } from './tasks'
+import { traceProgress, type Task } from './tasks'
 import mascot from '../assets/images/pikachu.svg'
 
 type Props = {
@@ -39,23 +40,34 @@ function useObject() {
 function Trace({q,picked,pick,prefs}:Props) {
   const current=picked.length
   const point=q.path[current]
-  const line=(path:number[][])=>path.map(pair=>pair.join(',')).join(' ')
+  const {curve,sides,drawn,starting,closing,label}=traceProgress(q,current,prefs.lang)
+  const line=(path:number[][])=>path.map(([x,y],i)=>
+    (i===0?'M':curve?'A38 38 0 0 1 ':'L')+x+' '+y).join(' ')
   const move=(e:PointerEvent<HTMLDivElement>)=>{
-    if(!point||!e.buttons) return
+    if(!point||!e.buttons||!e.isPrimary) return
     const b=e.currentTarget.getBoundingClientRect()
     const x=b.left+b.width*point[0]/100, y=b.top+b.height*point[1]/100
     if(Math.hypot(e.clientX-x,e.clientY-y)<Math.max(23,b.width*.105)) pick(current)
   }
   return <div className="ar-trace" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);move(e)}} onPointerMove={move}>
     <svg viewBox="0 0 100 100" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points={line(q.path)} fill={point?'#ffffff85':'#fff3bd'} stroke="white" strokeWidth="6"/>
-      <polyline points={line(q.path)} fill="none" stroke="#5c7fa1" strokeWidth="1.8" strokeDasharray="2 4"/>
-      <polyline points={line(q.path.slice(0,current))} fill="none" stroke="#20a58c" strokeWidth="4"/>
-      {q.path.slice(0,-1).map(([x,y],i)=>
+      <path d={line(q.path)} fill={point?'#ffffff85':'#fff3bd'} stroke="white" strokeWidth="6"/>
+      <path d={line(q.path)} fill="none" stroke="#5c7fa1" strokeWidth="1.8" strokeDasharray="2 4"/>
+      {point&&!starting&&<path d={line(q.path.slice(current-1,current+1))} fill="none" stroke="#cb7100" strokeWidth="2.4" strokeDasharray="2 3"/>}
+      {current>1&&<path d={line(q.path.slice(0,current))} fill="none" stroke="#20a58c" strokeWidth="4"/>}
+      {!curve&&q.path.slice(0,-1).map(([x,y],i)=>
         <circle key={i} cx={x} cy={y} r="2.6" stroke="white" strokeWidth="1.2" fill={i<current?'#10826e':'#6689aa'}/>)}
+      {/* Short edges on complex shapes share a running count in the footer. */}
+      {sides<=6&&q.path.slice(0,drawn).map(([x,y],i)=>
+        <g key={i} transform={'translate('+(x+q.path[i+1][0])/2+' '+(y+q.path[i+1][1])/2+')'}>
+          <circle r="5.1" fill="#086655" stroke="white" strokeWidth=".9"/>
+          <text textAnchor="middle" y="2.3" fontSize="6.6" fill="white">{i+1}</text>
+        </g>)}
     </svg>
-    {point&&<button data-play="" data-trace="" aria-label={(prefs.lang==='ur'?'نقطہ ':prefs.lang==='zh'?'圓點 ':'Dot ')+(current+1)}
-      style={{left:point[0]+'%',top:point[1]+'%'}} onClick={()=>pick(current)}>{current+1}</button>}
+    {point&&<button data-play="" data-trace="" aria-label={label}
+      style={{left:point[0]+'%',top:point[1]+'%'}} onClick={()=>pick(current)}>
+      {starting?<Play fill="currentColor"/>:closing?<Flag fill="currentColor"/>:null}
+    </button>}
   </div>
 }
 
@@ -119,8 +131,8 @@ export function Board(props:Props) {
   const {field,slots}=useField(q.values.length,size*(stars?1.24:1.5),!pack&&!stars)
   const basket=useRef<HTMLDivElement>(null)
   const drag=useRef<{id:number,x:number,y:number,moved:boolean}|null>(null)
-  const cancelClick=useRef(false)
-  function drop(e:PointerEvent<HTMLButtonElement>) {
+  const ignoreClick=useRef(false)
+  function drop(e:PointerEvent<HTMLButtonElement>,value:number) {
     const d=drag.current
     if(!d||e.pointerId!==d.id)return
     drag.current=null
@@ -128,7 +140,14 @@ export function Board(props:Props) {
     node.closest('.ar-board')?.classList.remove('over-bin')
     node.style.removeProperty('transform')
     node.classList.remove('carried')
-    cancelClick.current=d.moved && !document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bin]')
+    // A touch drag may never produce a click, particularly in Safari.
+    const moved=d.moved||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10
+    ignoreClick.current=moved||e.type!=='pointerup'
+    const bin=basket.current
+    if(moved&&e.type==='pointerup'&&bin&&inBasket(bin.getBoundingClientRect(),e.clientX,e.clientY)){
+      if(!prefs.calm)sparkle(bin,null)
+      pick(value)
+    }
   }
   if(q.model)return <MathsBoard {...props} model={q.model}/>
   if(game==='moon-shop'||game==='bee-pilot')return <Adventure {...props}/>
@@ -140,7 +159,7 @@ export function Board(props:Props) {
     '--duration':(12-speed*.85)+'s',
   } as CSSProperties}>
     {help&&game==='arithmetic-rain'&&<div className="ar-dots" aria-hidden="true">
-      {q.sum.split(' + ').map((n,i)=><span key={i}>{Array.from({length:Number(n)},(_,j)=><i key={j}/>)}</span>)}
+      {q.sum.split(' + ').map((n,i)=><span key={i}>{Number(n)>9?<b>{n}</b>:Array.from({length:Number(n)},(_,j)=><i key={j}/>)}</span>)}
     </div>}
     <div className="ar-targets" ref={field}>
       {stars&&<svg className="constellation" aria-hidden="true">
@@ -160,8 +179,8 @@ export function Board(props:Props) {
           <button data-play="" data-pack={pack?'':undefined} disabled={used||won||lit} data-lit={lit||undefined} aria-label={label}
             className={'ar-target'+(help&&((q.answer===value&&bubble)||stars&&nextStar===value)?' nudge':'')}
             onPointerDown={e=>{
-              if(!pack||drag.current||!e.isPrimary)return
-              cancelClick.current=false
+              if(!counting||drag.current||!e.isPrimary||e.button!==0)return
+              ignoreClick.current=false
               drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
               e.currentTarget.setPointerCapture(e.pointerId)
             }}
@@ -172,13 +191,13 @@ export function Board(props:Props) {
               if(Math.hypot(x,y)>10)d.moved=true
               if(!d.moved)return
               e.currentTarget.classList.add('carried')
-              e.currentTarget.closest('.ar-board')?.classList.toggle('over-bin',!!document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-bin]'))
+              e.currentTarget.closest('.ar-board')?.classList.toggle('over-bin',inBasket(basket.current?.getBoundingClientRect(),e.clientX,e.clientY))
               e.currentTarget.style.transform='translate('+x+'px,'+y+'px)'
             }}
-            onPointerUp={drop} onPointerCancel={drop}
+            onPointerUp={e=>drop(e,value)} onPointerCancel={e=>drop(e,value)} onLostPointerCapture={e=>drop(e,value)}
             onClick={e=>{
-              if(e.detail&&cancelClick.current){cancelClick.current=false;return}
-              if(!prefs.calm&&(counting||value===q.answer||value===nextStar))sparkle(e.currentTarget,basket.current)
+              if(e.detail&&ignoreClick.current)return
+              if(!prefs.calm&&(counting||value===(stars?nextStar:q.answer)))sparkle(e.currentTarget,basket.current)
               pick(value)
             }}>
             {counting?item:<svg viewBox="0 0 100 100" aria-hidden="true">{stars?<TrailStar value={value} lit={lit}/>:bubble?<Bubble item={value}/>:<Drop label={String(value)}/>}</svg>}
@@ -192,7 +211,7 @@ export function Board(props:Props) {
         <svg viewBox="0 0 160 100" aria-hidden="true"><Basket/></svg>
         <div className="ar-stash">{picked.map((v,i)=><span key={v} style={{'--pos':i} as CSSProperties}>{item}</span>)}</div>
       </div>
-      <span className="ar-count" role="status">{picked.length} / {q.target}</span>
+      <span className="ar-count" role="status">{picked.length} / {q.sum&&!won&&!help?'?':q.target}</span>
     </div>}
     {won&&<div className="ar-reward" aria-hidden="true">{[0,1,2,3,4].map(i=><Star key={i} fill="currentColor"/>)}</div>}
   </div>

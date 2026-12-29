@@ -153,7 +153,7 @@
   gap:clamp(24px,3.2vw,40px)
 }
 .hub-body>* {width:var(--span);max-width:100%;flex:none}
-.hub-heading {display:flex;justify-content:space-between;align-items:center;gap:14px}
+.hub-heading {flex:none;width:var(--span);margin-inline:auto;padding-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:14px}
 .garden .hub h1 {font-size:clamp(25px,3.5vw,46px);text-align:center}
 .hub .practice {width:55%;font-size:clamp(14px,1.38vw,18px)}
 .hub .topic h2 {display:flex;align-items:center;gap:.43em;font-size:clamp(19px,2.2vw,28px);margin-bottom:.64em;letter-spacing:-.025em}
@@ -205,6 +205,9 @@
   .garden .hub h1 {font-size:3.3vw}
   .hub .practice {width:60%;font-size:clamp(12px,1.77vw,15px)}
   .hub .practice-label {display:none}
+  .hub .hub-heading {padding-bottom:9px}
+  .hub .practice-scale {padding-top:30px}
+  .hub .practice-scale input {top:-7px;height:38px}
   .game-grid:not(.simple-games) {grid-template-columns:repeat(3,minmax(0,1fr))}
   .hub .game-grid:not(.simple-games) .world-name {font-size:2.13vw}
   .hub .topic h2 {margin-bottom:8px;font-size:17px}
@@ -225,7 +228,6 @@
 .counters i {display:grid;place-items:center;background:#2378b9;border-radius:50%;height:min(4.4vw,4.5vh,28px);aspect-ratio:1}
 .counters [data-group="1"] {background:#bc500a}
 .counters [data-group="2"] {background:#6744ab}
-.counters i+i:is([data-group="1"],[data-group="2"]) {margin-left:0}
 .counters [data-group="0"]+[data-group="1"],.counters [data-group="1"]+[data-group="2"] {margin-left:.38em}
 .counters .removed {background:#dedfe3}
 .counters .removed:after {content:"";width:2px;height:120%;background:#7c3444;transform:rotate(45deg)}
@@ -234,4 +236,22 @@
   .garden-play .garden-actions:not(.victory) {gap:7px;padding-inline:6px}
   .garden-play .garden-actions .check-answer {padding-inline:.72em}
   .garden-play .garden-actions .garden-guide:has(.counters) {font-size:clamp(12px,min(3.6vw,3.7vh),16px);padding:.35em .55em;line-height:1.25;border-radius:15px}
+}
+.patch.large-patch {grid-auto-rows:33.333%}
+.garden-guide:has(.counters) .counters i {height:min(3.5vw,4vh,26px)}
+.hub .practice-scale button {min-height:36px}
+.hub .hub-body {border-top:1px solid #3376a11a}
+@media (max-width:520px) {
+  .hub .hub-heading {gap:9px;padding-bottom:11px}
+  .hub .practice-label {font-size:1em}
+  .hub .practice-scale button {min-height:34px}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .hub .practice-scale button {min-height:30px}
+}
+
+@media(max-width:380px){
+  .garden-guide:has(.counters) .counters {gap:2px}
+  .garden-guide:has(.counters) .counters i {height:3vw}
+  .garden-play .garden-actions .round-btn {flex:none;width:44px;height:44px}
 }

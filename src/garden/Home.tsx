@@ -59,10 +59,10 @@ export function Home({level,prefs,onOpen,settings,sound,language}:HomeProps) {
         <button className="round-btn" aria-label={t.settings} onClick={settings}><Settings/></button>
       </div>
     </header>
-    <div className="hub-body">
-      <div className="hub-heading"><h1>{t.games}</h1>
+    <div className="hub-heading"><h1>{t.games}</h1>
         <Practice prefs={prefs} change={level}/>
-      </div>
+    </div>
+    <div className="hub-body">
       {catalogue(prefs.lang).map(({title:heading,ids},index)=>{
         const Icon=icons[index]
         return <section className="topic" key={index} aria-labelledby={'topic-'+index}>
@@ -73,7 +73,7 @@ export function Home({level,prefs,onOpen,settings,sound,language}:HomeProps) {
               const accent=camera?games.find(([key])=>key===id)![3]:swatches[id]
               return <button key={id} className={'world '+(id==='garden'?'bunny-card':id)}
                 onClick={e=>onOpen(id,e.currentTarget)} style={{'--accent':accent} as CSSProperties}>
-                <span className="scene">{camera?<CameraArt game={id}/>:<Cover world={id}/>}</span>
+                <span className="scene" aria-hidden="true">{camera?<CameraArt game={id}/>:<Cover world={id}/>}</span>
                 <span className="world-name">{camera?title(id,prefs.lang):w[id]}<i><Play fill="currentColor"/></i></span>
               </button>
             })}

@@ -259,3 +259,16 @@
 }
 
 .garden .question.long-sum h2 {font-size:min(1em,5.1vw,5vh)}
+
+.garden .next-round {position:relative}
+.garden .next-round:has(.next-track) {padding-block:.28em .65em}
+.next-track {
+  position:absolute;inset-inline:14%;bottom:12%;height:clamp(5px,.24em,8px);
+  background:#064732;border-radius:99px;overflow:hidden;pointer-events:none
+}
+.next-track span {
+  display:block;height:100%;border-radius:inherit;background:#ffde64;
+  transform-origin:left;transform:scaleX(0)
+}
+.garden[dir=rtl] .next-track span {transform-origin:right}
+.garden[dir=rtl] .next-round .lucide-arrow-right {transform:scaleX(-1)}

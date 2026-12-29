@@ -6,6 +6,10 @@ No account or camera is needed.
 
 ## Play
 
+Scroll through the 18 games by topic. The title and practice slider stay above the list.
+Tap a card to start by touch. Home and browser Back return to your place in the list.
+Use the light bulb for a clue at any time. Asking for help keeps the current attempt.
+
 - **Bunny Garden** – Choose counting, addition or subtraction. Pick carrots to
   make the answer. Counting finishes at the target. For sums, use Check and
   adjust the basket with Undo.
@@ -14,9 +18,12 @@ No account or camera is needed.
 - **More or Less** – Compare bowls of strawberries and read < and >.
 - **Pizza Party** – Choose equal slices to make halves, thirds, quarters or fifths. Challenge links each slice to a percentage.
 - **Tell the Time** – Match an analogue clock to the digital time.
-
-Choose **More games** for six activities with touch, keyboard and camera controls.
-
+- **Apple Catcher** – Catch the number shown or work it out from a sum.
+- **Counting Basket** – Tap an object or drag it into the basket. A missed drop keeps the object in play.
+- **Star Trails** – Link stars in order, then practise skip counting.
+- **Maths Rain** – Add numbers with a visual counting aid.
+- **Air Tracer** – Trace a shape and count its sides.
+- **Bubble Pop** – Sort objects and identify shapes by their properties.
 - **Mirror Wings** – Reflect the spots, then double a number or divide the total between two wings.
 - **Moon Shop** – Add coins to buy rocket fuel. Subtract the amount paid to find the balance.
 - **Bee Pilot** – Follow directions, then locate a flower by its coordinates.
@@ -25,21 +32,24 @@ Choose **More games** for six activities with touch, keyboard and camera control
 - **Tile Bloom** – Plant equal rows of flowers to explore repeated addition, multiplication and division.
 
 Sessions default to five untimed questions. Hints and retries cost no stars.
-After a success, the game waits two seconds before advancing, allowing longer
-for spoken feedback. Turn off **Auto next round** to wait for a manual choice.
+After spoken feedback finishes, the bar inside **Next round** fills over two seconds.
+Tap it to move on sooner. Opening settings or leaving the page resets the countdown. Turn off **Auto next round** to wait for a manual choice.
 The last result stays visible until the student chooses Play again or Home.
 
 Use the globe to switch between English, Traditional Chinese (Cantonese)
 and Urdu. Urdu menus read right to left. Number lines, sums, clock faces
 and coordinate grids keep their mathematical orientation.
 
-The **Practice level** slider on each home screen also works by tapping a
+The **Practice level** slider on the home screen also works by tapping a
 level name or using the arrow keys. The same slider is available in Settings.
 Settings also include spoken feedback, reduced motion, high contrast and
-Simple home (three games per page).
+Simple home (one game per row).
 The default **Step up** level starts gently and increases difficulty within a set.
 Choose **Gentle**, **Standard** or **Challenge** to practise at a fixed level.
-Challenge introduces two-step sums, larger amounts and more complex patterns.
+Gentle uses small quantities, whole hours and simple matching.
+Standard includes skip counting, quarter hours and sums that cross ten.
+Challenge includes two-step sums, five-minute intervals, percentages,
+coordinates, signed numbers and equations with several equal unknowns.
 Changing levels restarts the game. The speaker in the top bar mutes sound and speech. The one
 beside a question reads it aloud when a matching browser voice is available.
 Traditional Chinese uses an explicit Cantonese or Hong Kong Chinese voice.
@@ -53,7 +63,7 @@ In the six original touch games, choose the hand icon, Start camera and allow ac
 about 0.85 seconds. Touch and keyboard continue to work. Hand tracking runs
 on-device and requires HTTPS or localhost and camera permission.
 
-**Camera games** opens twelve games with a mirrored live view or Play by touch.
+In the other twelve games, use the hand icon for the mirrored camera view. Choose Play by touch to return to the same question.
 Only the thumb and index finger are marked. Open your fingers between pinches.
 
 - Pinch to select in Apple Catcher, Maths Rain and Bubble Pop.
@@ -62,7 +72,7 @@ Only the thumb and index finger are marked. Open your fingers between pinches.
   the item in place. Losing tracking for half a second cancels the grab.
 - In Air Tracer, point along the path or touch individual dots.
 - In Star Trails, link numbers in order and practise skip counting.
-- Choose More games for the six additional activities above.
+- Pinch the arrows, spots, coins or answers in the other activities.
 
 The camera stops on Home, on switching to touch and when the page is hidden.
 
@@ -101,7 +111,7 @@ line. Permit pointing, tapping or speaking as appropriate.
 ## Development
 
 Use the Node version in `.nvmrc`. Run `npm ci` and `npm run dev`, then open
-the printed URL under `/SEN-GAME/`. Camera games use `?camera` and extra touch games use `?more`. Older `?classic` links open the same screen.
+the printed URL under `/SEN-GAME/`. Older `?camera`, `?more` and `?classic` links all open the same game list.
 
 - `npm test` checks the questions, translations and storage fallback.
 - `npm run lint` checks the project.

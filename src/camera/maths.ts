@@ -26,7 +26,7 @@ export function makeModel(game:string,level:number,index:number,mix:(a:number[])
   }
   if(game==='reef-rescue'){
     // Five large landing points keep the number line touchable on small screens.
-    const first=easy?0:hard?-2:[3,5,6,8,9][i]
+    const first=easy?0:hard?-2:[8,17,26,38,49][i]
     const [from,to]=(easy?[[0,1],[1,3],[2,3],[1,4],[0,2]]:
       hard?[[3,1],[0,3],[4,1],[1,4],[3,0]]:[[4,2],[1,4],[3,1],[0,3],[4,0]])[i]
     return {kind:'dive',start:first+from,jump:to-from,answer:first+to,
@@ -34,13 +34,13 @@ export function makeModel(game:string,level:number,index:number,mix:(a:number[])
   }
   if(game==='panda-scales'){
     const boxes=hard?[2,3,2,3,2][i]:1
-    const extra=(easy?[1,2,1,1,2]:[3,2,4,5,3])[i]
-    const answer=(easy?[2,1,3,2,3]:hard?[3,2,5,4,6]:[4,5,3,6,7])[i]
+    const extra=(easy?[1,2,1,1,2]:hard?[7,8,6,9,5]:[4,6,7,5,8])[i]
+    const answer=(easy?[2,1,3,2,3]:hard?[7,6,9,8,7]:[6,7,8,9,5])[i]
     return {kind:'balance',boxes,extra,weight:boxes*answer+extra,answer,choices:choices(answer,easy,mix)}
   }
   if(game==='tile-bloom'){
-    const columns=easy?2:(hard?[5,4,6,5,6]:[3,4,3,4,5])[i]
-    const answer=(easy?[2,3,2,3,2]:hard?[3,4,3,5,4]:[2,3,4,3,4])[i]
+    const columns=easy?2:(hard?[6,7,8,9,7]:[4,5,6,4,5])[i]
+    const answer=(easy?[2,3,2,3,2]:hard?[5,6,4,5,7]:[3,4,3,5,4])[i]
     return {kind:'tiles',columns,area:columns*answer,operation:easy?'+':hard?'÷':'×',
       answer,choices:choices(answer,easy,mix)}
   }

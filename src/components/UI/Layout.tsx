@@ -2,10 +2,10 @@ import { guide } from '../../camera/guidance'
 import { translate, formula } from '../../garden/language'
 import { useVoice } from '../../garden/useVoice'
 import { accepts, building, lesson } from '../../camera/maths'
-import { useAutoNext } from '../../garden/useAutoNext'
+import { NextRound } from '../../garden/NextRound'
 import type { CameraGame } from '../../camera/tasks'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Hand, Lightbulb, Pointer, RotateCcw, Video, Volume2 } from 'lucide-react'
+import { Hand, Lightbulb, Pointer, Video, Volume2 } from 'lucide-react'
 import { usePointer, useStore } from '../../store/useStore'
 import { Scenery } from '../../garden/Home'
 import { GameBar } from '../../garden/GameBar'
@@ -15,7 +15,7 @@ import { cue, say, silence } from '../../garden/audio'
 import { CameraArt } from '../../camera/Art'
 import { CameraFeed } from '../../camera/CameraFeed'
 import { Board } from '../../camera/Board'
-import { task, title, copy, solved, total, coordinates, beeMove } from '../../camera/tasks'
+import { task, title, copy, solved, total, coordinates, beeMove, traceProgress } from '../../camera/tasks'
 
 type Props = {
   game:CameraGame
@@ -92,10 +92,9 @@ export default function Layout({game,home,prefs,sound,settings,paused}:Props) {
     bee?tr('Pinch an arrow to fly','捏一下箭嘴移動蜜蜂','اڑنے کے لیے تیر چنیں'):
     matching?tr('Pinch the mirror spots','捏一下另一邊對稱的點','دوسرے پر پر وہی نقطے چنیں'):
     model?tr('Pinch a number','捏一下數字','انگوٹھا اور انگلی ملا کر عدد چنیں'):hint
-  const instruction=trace&&q.answer!==2&&picked.length>0?
-    tr('Sides ','已畫邊數 ','ضلعے ')+formula((picked.length-1)+' / '+(q.path.length-1),lang):
+  const instruction=trace?traceProgress(q,picked.length,lang).instruction:
     bee&&q.group===4?tr('Bee at ','蜜蜂位置 ','مکھی یہاں ہے ')+formula(coordinates(picked.at(-1)??q.values[0],4),lang):
-    maths?maths.hint:market||bee?(tracking?guidance:hint):stars?starHint:tracking||trace?hint:
+    maths?maths.hint:market||bee?(tracking?guidance:hint):stars?starHint:tracking?hint:
     game==='counting-basket'?tr('Tap or drag to the basket','點一下或拖到籃子裏','چھوئیں یا ٹوکری میں لے جائیں'):
     game==='apple-catcher'?tr('Tap to catch','點一下物件','چھو کر پکڑیں'):tr('Tap an answer','點選答案','جواب چنیں')
   useEffect(()=>{
@@ -109,7 +108,6 @@ export default function Layout({game,home,prefs,sound,settings,paused}:Props) {
     setInput('starting')
     if(prefs.sound) cue('open',volume)
   }
-  useAutoNext(prefs.autoNext&&won&&!last&&!paused&&playing,prefs.sound&&prefs.voice&&hasVoice,advance)
   function advance(){
     silence()
     const next=last?0:index+1
@@ -165,9 +163,7 @@ export default function Layout({game,home,prefs,sound,settings,paused}:Props) {
       <Board key={index} trial={trial} game={game} q={q} items={items} picked={picked} help={help} prefs={prefs} pick={pick}/>
       <div className={'garden-actions'+(won?' victory':'')}>
         {won?<><p role="status" className="hint fact">{fact}</p>
-          <button ref={button} className="primary" data-advance="" onClick={advance}>
-            {last?<><RotateCcw/>{t.again}</>:<>{t.next}<ArrowRight/></>}
-          </button></>:<button className="hint coach" data-advance="" onClick={()=>showHint(trial)} aria-live="polite" aria-label={words[lang].help+', '+(help?retry:instruction)}>
+          <NextRound ref={button} prefs={prefs} last={last} paused={paused} advance={advance} gesture="pinch"/></>:<button className="hint coach" data-advance="" onClick={()=>showHint(trial)} aria-live="polite" aria-label={words[lang].help+', '+(help?retry:instruction)}>
           {tracking?<HandHint missingText={tr('Show your hand to the camera','舉起手，讓鏡頭看到','کیمرے کو ہاتھ دکھائیں')} instruction={help?retry:instruction}/>:<><Lightbulb/>{help?retry:instruction}</>}
         </button>}
       </div>

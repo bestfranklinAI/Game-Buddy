@@ -2,10 +2,10 @@ import { carrotHint, counters, puzzleStep } from './coaching'
 import { useVoice } from './useVoice'
 import { languages, locale, translate, formula } from './language'
 import { Practice } from './Practice'
-import { useAutoNext } from './useAutoNext'
+import { NextRound } from './NextRound'
 import { isCameraGame, isPlayId, type CardId, type PlayId } from './catalogue'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, Check, ChevronRight, Lightbulb, RotateCcw, Undo2, Video, Volume2, X } from 'lucide-react'
+import { Check, ChevronRight, Lightbulb, RotateCcw, Undo2, Video, Volume2, X } from 'lucide-react'
 import { GameBar } from './GameBar'
 import { Bunny } from './Bunny'
 import { Meadow } from './Meadow'
@@ -208,7 +208,7 @@ function Session({game,prefs,paused,tracking,home,sound,camera,settings}:Session
   const prompt=useRef<HTMLHeadingElement>(null)
   const t=labels[prefs.lang], w=words[prefs.lang]
   const counting=game==='count', pizza=game==='fractions'
-  const limit=levelAt(prefs.difficulty,index,rounds)===1?3:6
+  const limit=levelAt(prefs.difficulty,index,rounds)*3
   const q=questions[index]
   const garden='expression' in q
   const count=picked.length
@@ -271,7 +271,6 @@ function Session({game,prefs,paused,tracking,home,sound,camera,settings}:Session
     if(prefs.sound) cue(wasSelected?'undo':'pick')
     feedback(String(result.length))
   }
-  useAutoNext(prefs.autoNext&&won&&!last&&!paused,prefs.voice&&prefs.sound&&hasVoice,advance)
   function advance() {
     silence()
     if(last) setQuestions(makeSet())
@@ -296,7 +295,7 @@ function Session({game,prefs,paused,tracking,home,sound,camera,settings}:Session
           <img src={carrot} alt=""/><span>{count}</span>{counting&&<><b>/</b>{target}</>}
         </div>
       </div>
-      <div className={`patch ${limit===3?'small-patch':''}`} ref={patch} key={index}>
+      <div className={`patch ${limit===3?'small-patch':limit===9?'large-patch':''}`} ref={patch} key={index}>
         {Array.from({length:limit},(_,i)=>
           <button key={i} className="plant" data-id={i} data-dwell="" disabled={picked.includes(i)||won}
             aria-label={`${t.carrot} ${i+1}${picked.includes(i)?' '+t.picked:''}`} onClick={e=>pickCarrot(i,e.currentTarget)}>
@@ -307,9 +306,7 @@ function Session({game,prefs,paused,tracking,home,sound,camera,settings}:Session
     </div>:!isGarden(game)&&<PuzzleBoard game={game} q={q} lang={prefs.lang} onPick={answer} picked={picked} won={won} helped={help} guided={hints>1&&!won}/>}
     <div className={'garden-actions'+(won?' victory':'')}>
       {won?<><p className="hint fact" role="status">{fact}</p>
-        <button ref={nextButton} className="primary" data-dwell="" onClick={advance}>
-          {last?<RotateCcw/>:null}{last?t.again:t.next}{!last&&<ArrowRight/>}
-        </button></>:garden?<>
+        <NextRound ref={nextButton} prefs={prefs} last={last} paused={paused} advance={advance} gesture="dwell"/></>:garden?<>
         {count>0&&<button className="round-btn" data-dwell="" title={t.undo} aria-label={t.undo}
           onClick={()=>{setPicked(picked.slice(0,-1));if(prefs.sound) cue('undo')}}><Undo2/></button>}
         <button className="hint coach garden-guide" data-dwell="" onClick={showHint}

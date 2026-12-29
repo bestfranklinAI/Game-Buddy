@@ -6,20 +6,20 @@ export function makeRounds(mode: Activity, limit: Range, hard=false) {
   const targets = mode === 'count'
     ? limit === 3 ? [2, 1, 3, 2, 3] : [3, 2, 4, 5, 6]
     : mode === 'add'
-      ? limit === 3 ? [2, 3, 2, 3, 3] : [3, 4, 2, 5, 6]
-      : limit === 3 ? [1, 2, 1, 2, 1] : [2, 1, 3, 5, 4]
+      ? limit === 3 ? [2, 3, 2, 3, 3] : [4, 5, 4, 5, 6]
+      : limit === 3 ? [1, 2, 1, 2, 1] : [2, 3, 4, 5, 3]
 
   return targets.map((target, i) => {
     if(hard) {
-      if(mode==='count') target=[4,6,5,4,6][i]
+      if(mode==='count') target=[7,9,8,7,9][i]
       if(mode==='add') {
-        target=[4,5,6,5,6][i]
+        target=[7,8,9,7,9][i]
         const n=1+Math.floor(Math.random()*(target-2))
         return {target,expression:n+' + 1 + '+(target-1-n),id:i}
       }
       if(mode==='subtract'){
-        target=[2,4,1,3,2][i]
-        return {target,expression:'6 − '+(5-target)+' − 1',id:i}
+        target=[3,5,2,6,4][i]
+        return {target,expression:'9 − '+(7-target)+' − 2',id:i}
       }
     }
     const addend = 1 + Math.floor(Math.random() * (target - 1))

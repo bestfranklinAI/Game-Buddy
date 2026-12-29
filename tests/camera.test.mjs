@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { task,copy,games,project } from '../src/camera/tasks.ts'
+import { task,copy,games,project,traceProgress } from '../src/camera/tasks.ts'
 
 for(const limit of [3,6]) {
   for(const [game] of games) {
@@ -21,7 +21,7 @@ for(const limit of [3,6]) {
         }else if(game==='arithmetic-rain'){
           const [a,b]=q.sum.split(' + ').map(Number)
           assert.equal(a+b,q.answer)
-          assert.ok(a>0&&b>0&&a<=5&&b<=5)
+          assert.ok(a>0&&b>0&&a<=(limit===3?2:9)&&b<=(limit===3?2:8))
           assert.ok(q.values.includes(q.answer))
         }else if(game==='bubble-popper'){
           assert.deepEqual(q.values.filter(v=>(v<5?0:v<7?1:2)===q.group),[q.answer])
@@ -51,7 +51,7 @@ test('star paths practise consecutive numbers, twos and fives in order',()=>{
       const q=task('star-trails',level,i)
       const values=[...q.values].sort((a,b)=>a-b)
       assert.equal(q.target,values.length)
-      const step=level===3?1:[1,1,2,2,5][i]
+      const step=level===3?1:[2,3,2,4,5][i]
       for(let j=1;j<values.length;j++)assert.equal(values[j]-values[j-1],step)
       assert.equal(copy('star-trails',q,'zh',false).fact,values.join(' → '))
     }
@@ -200,5 +200,22 @@ test('the first apples use both halves of a long play field',()=>{
       const mid=Math.max(w,h)/2
       assert.ok(first.some(p=>p[axis]<mid)&&first.some(p=>p[axis]>mid))
     }
+  }
+})
+
+test('Air Tracer counts completed edges and returns to the start without another number',()=>{
+  for(const [level,round,sides] of [[3,0,3],[3,1,4],[3,2,4],[6,0,5],[6,1,6],[6,2,0]]){
+    const q=task('air-tracer',level,round)
+    for(const lang of ['en','zh','ur']){
+      const states=Array.from({length:q.target+1},(_,n)=>traceProgress(q,n,lang))
+      assert.ok(states[0].starting)
+      assert.equal(states[1].drawn,0)
+      assert.ok(states.at(-2).closing)
+      assert.doesNotMatch(states.at(-2).label,/\d/)
+      assert.equal(states.at(-1).drawn,sides)
+      assert.deepEqual(states.map(s=>s.drawn),states.map((_,i)=>sides?Math.max(0,i-1):0))
+      if(!sides)assert.ok(states.every(s=>s.curve&&!/\d/.test(s.instruction)))
+    }
+    assert.match(copy('air-tracer',q,'en',false).fact,new RegExp(' '+sides+' '))
   }
 })

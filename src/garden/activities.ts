@@ -1,3 +1,4 @@
+import { translate } from './language.ts'
 import type { Activity, Language, Range } from './rounds'
 
 export const worlds = ['garden','shapes','patterns','compare','fractions','time'] as const
@@ -71,13 +72,13 @@ function options(answer:number, pool:number[], size:number) {
   return shuffled([answer,...shuffled(pool.filter(n=>n!==answer)).slice(0,size-1)])
 }
 
-// Time is represented as half-hour steps from midnight. Shapes use the order in shapesList.
+// Clock values are minutes after twelve. Shapes use the order in shapesList.
 export function puzzles(game:Puzzle, limit:Range, hard=false) {
   const simple=limit===3
   const size=simple?2:3
   const shapes=shuffled([0,1,2,3,4])
   const hours=shuffled(Array.from({length:12},(_,i)=>i))
-  const fractions=hard?[[2,4],[3,4],[2,5],[3,5],[4,5]]:simple?[[1,2],[1,3],[2,3],[1,2],[2,3]]:[[1,2],[1,3],[2,3],[1,4],[3,4]]
+  const fractions=hard?[[3,4],[2,5],[7,10],[3,5],[9,10]]:simple?[[1,2],[1,3],[2,3],[1,2],[2,3]]:[[1,4],[2,3],[3,4],[2,5],[4,5]]
   return Array.from({length:5},(_,i)=>{
     const base={hard,sequence:[] as number[],parts:0,less:false,period:0}
     if(game==='shapes') {
@@ -86,19 +87,20 @@ export function puzzles(game:Puzzle, limit:Range, hard=false) {
     }
     if(game==='patterns') {
       const [a,b,c]=shuffled(shapes)
-      const unit=hard?[a,b,c]:simple || i<2 ? [a,b] : [[a,a,b],[a,b,b],[a,b,c]][i-2]
+      const unit=hard?[[a,b,c,b],[a,a,b,c],[a,b,a,c],[a,b,c,c],[a,b,b,c]][i]:simple?[a,b]:[[a,a,b],[a,b,b],[a,b,c]][i%3]
       const sequence=[...unit,...unit]
       const answer=sequence.pop()!
       return {...base,answer,sequence,period:unit.length,options:shuffled([...new Set([...unit,...shapes])].slice(0,size))}
     }
     if(game==='compare') {
-      const bowls=hard?shuffled([3+i%3,4+i%3]):shuffled(Array.from({length:limit},(_,j)=>j+1)).slice(0,2)
+      const bowls=hard?shuffled([6+i,7+i]):simple?shuffled([1,2,3]).slice(0,2):shuffled([3+i%3,4+i%3])
       const less=i%2===1
       return {...base,answer:less?Math.min(...bowls):Math.max(...bowls),options:bowls,less}
     }
     if(game==='time') {
-      const answer=2*hours[i]+Number(hard||(!simple && i>=2))
-      const choices=[answer,(answer+2)%24,simple || i===0?(answer+10)%24:answer^1]
+      const minute=simple?0:(hard?[5,25,40,55,35]:[30,15,45,30,15])[i]
+      const answer=60*hours[i]+minute
+      const choices=[answer,(answer+60)%720,(answer+(hard?5:15))%720]
       return {...base,answer,options:shuffled(choices.slice(0,size))}
     }
     const [answer,parts]=fractions[i]
@@ -108,7 +110,7 @@ export function puzzles(game:Puzzle, limit:Range, hard=false) {
 
 export type Problem = ReturnType<typeof puzzles>[number]
 export function timeLabel(value:number) {
-  return (Math.floor(value/2)||12)+(value%2?':30':':00')
+  return (Math.floor(value/60)||12)+':'+String(value%60).padStart(2,'0')
 }
 
 export function describe(game:Puzzle, q:Problem, lang:Language) {
@@ -116,7 +118,7 @@ export function describe(game:Puzzle, q:Problem, lang:Language) {
   const {answer,options,parts}=q
   const zh=lang==='zh',ur=lang==='ur'
   switch(game) {
-    case 'shapes':return {prompt:w.match,clue:w.clue[answer],fact:w.shapeWin+(zh?'':' ')+w.shapesList[answer]+'!'}
+    case 'shapes':return {prompt:q.hard?w.clue[answer]:w.match,clue:w.clue[answer],fact:w.shapeWin+(zh?'':' ')+w.shapesList[answer]+'!'}
     case 'patterns':{
       const shape=w.shapesList[answer]
       return {
@@ -135,7 +137,14 @@ export function describe(game:Puzzle, q:Problem, lang:Language) {
       clue:q.hard?'1/'+parts+' = '+100/parts+'%':ur?'ہر ٹکڑا پیزا کا 1/'+parts+' حصہ ہے۔':zh?'每塊是 '+parts+' 分之一':'Each slice is 1/'+parts+' of the pizza.',
       fact:q.hard?answer+'/'+parts+' = '+Math.round(100*answer/parts)+'%':ur?answer+'/'+parts+' پیزا چنا':zh?'你選了 '+parts+' 分之 '+answer+' 個薄餅':answer+' of '+parts+' slices = '+answer+'/'+parts,
     }
-    case 'time':return {prompt:w.clock,clue:answer%2?w.half:w.times,fact:w.timeWin+' '+timeLabel(answer)}
+    case 'time':{
+      const min=answer%60
+      const clue=min===0?w.times:min===30?w.half:translate(lang)(
+        'Long hand on '+min/5+'. Count in fives.',
+        '長針指向 '+min/5+'，每格數 5 分鐘',
+        'بڑی سوئی '+min/5+' پر ہے۔ پانچ پانچ گنیں۔')
+      return {prompt:w.clock,clue,fact:w.timeWin+' '+timeLabel(answer)}
+    }
   }
 }
 export const swatches:Record<World,string>={

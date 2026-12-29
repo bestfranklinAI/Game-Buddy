@@ -44,13 +44,13 @@ export function Clock({value,help=false}:{value:number,help?:boolean}) {
       const angle=i*Math.PI/6
       const x=Math.sin(angle)*74, y=-Math.cos(angle)*74-2
       return <g key={i}>
-        {help && (i===Math.floor(value/2)||i===(value%2?6:0)) && <circle cx={x} cy={y} r="15" fill="#ffe28a"/>}
+        {help && (i===Math.floor(value/60)||i===value%60/5) && <circle cx={x} cy={y} r="15" fill="#ffe28a"/>}
         <text x={x} y={y+7} textAnchor="middle" fill="#293752" fontSize="21" fontWeight="bold">{i||12}</text>
       </g>
     })}
     <g strokeLinecap="round">
-      <path d="M0 0V-43" stroke="#283755" strokeWidth="10" transform={`rotate(${value*15})`}/>
-      <path d="M0 0V-58" stroke="#e04c46" strokeWidth="6" transform={`rotate(${value%2*180})`}/>
+      <path d="M0 0V-43" stroke="#283755" strokeWidth="10" transform={`rotate(${value/2})`}/>
+      <path d="M0 0V-58" stroke="#e04c46" strokeWidth="6" transform={`rotate(${value%60*6})`}/>
     </g>
     <circle r="8" fill="#263859"/><circle r="3" fill="white"/>
   </g>

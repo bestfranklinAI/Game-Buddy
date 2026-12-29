@@ -35,12 +35,15 @@ export function guide(game:CameraGame,q:Task,picked:number[],lang:Language,trial
       return picked.length?tr('Add '+step+' to the last star','上一顆星加 '+step,'پچھلے ستارے میں '+step+' جمع کریں'):
         tr('Start with the smallest number','由最小的數字開始','سب سے چھوٹے عدد سے شروع کریں')
     }
-    case 'bubble-popper':return [
+    case 'bubble-popper':return q.hard?tr('Trace the outline and count the corners','沿外框數一數角','شکل کے کنارے پر کونے گنیں'):[
       tr('Look for a circle, corners or points','找找圓形、有角或尖頂的圖形','دائرہ، کونے یا نوکیں تلاش کریں'),
       tr('Which one grows on a plant?','哪一個在植物上生長？','کون سا پودے پر اگتا ہے؟'),
       tr('Which one has whiskers?','哪一個有鬍鬚？','کس کی مونچھیں ہیں؟'),
     ][q.group]
-    case 'arithmetic-rain':return tr('Start at '+q.sum.split(' ')[0]+'. Count on the orange dots.','從 '+q.sum.split(' ')[0]+' 開始，接着數橙點',q.sum.split(' ')[0]+' سے شروع کریں، نارنجی نقطے آگے گنیں')
+    case 'arithmetic-rain':{
+      const start=q.sum.split(' ')[0]
+      return tr('Start at '+start+'. Count on the orange dots.','從 '+start+' 開始，接着數橙點',start+' سے شروع کریں، نارنجی نقطے آگے گنیں')
+    }
     case 'air-tracer':return q.answer===2?tr('Follow the curve. No corners!','沿着曲線畫，圓形沒有角','گول لکیر پر چلیں۔ کوئی کونا نہیں!'):
       tr('Count one side between each pair of dots','每連接兩點，數一條邊','ہر دو نقطوں کے درمیان ایک ضلع گنیں')
     default:return formula(picked.length+' + ? = '+q.target,lang)+'  '+tr('How many more?','還差多少個？','مزید کتنے؟')

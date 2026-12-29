@@ -1,3 +1,4 @@
+import { inBasket } from './basket'
 import { useEffect, useRef } from 'react'
 import { trackHand } from '../utils/handTracker'
 import { usePointer, useStore } from '../store/useStore'
@@ -119,7 +120,7 @@ export function CameraFeed({ready,failed,stop}:Props) {
         // opening. Extending the index finger should not move the drop.
         if(gesture.closed) carry={x,y}
         const bin=stage.querySelector('[data-bin]')?.getBoundingClientRect()
-        const inside=!!bin&&carry.x>=bin.left-12&&carry.x<=bin.right+12&&carry.y>=bin.top-16&&carry.y<=bin.bottom+12
+        const inside=inBasket(bin,carry.x,carry.y)
         stage.classList.toggle('over-bin',inside)
         if(edge==='release'){
           if(inside) held.click()
