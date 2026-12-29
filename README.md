@@ -9,17 +9,11 @@
   <a href="https://franklin.is-a.dev/Game-Buddy/"><strong>Play Game Buddy</strong></a> · No account or installation needed.
 </p>
 
-<!-- Replace docs/phone.png and docs/ipad.png to refresh these previews. -->
-<table>
-  <tr>
-    <th width="27%">Phone</th>
-    <th width="73%">iPad</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/phone.png" width="100%" alt="Game Buddy in portrait with a two-column game library"></td>
-    <td align="center"><img src="docs/ipad.png" width="100%" alt="Game Buddy in landscape with the practice slider and three columns of games"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/phone-preview.svg" width="30%" alt="Phone view" />
+  &nbsp;
+  <img src="docs/ipad.png" width="66%" alt="iPad view" />
+</p>
 
 Share a pizza to explore fractions, trace a shape to count its sides, or balance a pair of scales to find a missing number.
 
