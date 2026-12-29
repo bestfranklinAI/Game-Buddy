@@ -79,7 +79,7 @@ export function CameraFeed({ready,failed,stop}:Props) {
       stale=window.setTimeout(reset,510)
       const map=(p:Point)=>project(p,innerWidth,innerHeight,view.videoWidth,view.videoHeight)
       const pos=map(tip)
-      usePointer.setState({handActive:true,handX:pos.x,handY:pos.y})
+      usePointer.setState({handActive:true,handY:pos.y})
       if(stage.classList.contains('ar-paused')||document.querySelector('dialog[open]')) return clearVisuals()
       const {roiHigh,roiLow,motionSensitivity,pinchThreshold,grabRadius}=useStore.getState()
       const calibrate=(py:number)=>reachY(py,innerHeight,roiHigh,roiLow)

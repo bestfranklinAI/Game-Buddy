@@ -1,100 +1,10 @@
 {
-  "common": {
-    "start": "開始",
-    "playAgain": "玩多一次",
-    "loading": "載入中...",
-    "hooray": "萬歲！",
-    "settings": "設定",
-    "close": "關閉",
-    "home": "首頁"
-  },
-  "catalog": {
-    "subtitle": "有趣且無障礙的遊戲。選擇一個遊戲開始玩吧！",
-    "playNow": "立即開始",
-    "footer": "透過遊戲賦予孩子力量"
-  },
-  "games": {
-    "appleCatcher": {
-      "title": "接接樂",
-      "description": "用手接住掉落的物件！鍛煉運動技能。"
-    },
-    "arithmeticRain": {
-      "title": "算術雨",
-      "description": "通過接住正確的數字來解決數學問題。"
-    },
-    "bubblePopper": {
-      "title": "泡泡大作戰",
-      "description": "戳破符合目標類別的泡泡。"
-    },
-    "airTracer": {
-      "title": "空中描紅",
-      "description": "用手在空中描繪形狀和字母。"
-    },
-    "countingBasket": {
-      "title": "數數籃子",
-      "description": "抓取物體並將其移動到籃子中來學習數數！"
-    }
-  },
-  "categories": {
-    "fruits": "水果",
-    "animals": "動物",
-    "shapes": "形狀"
-  },
-  "bubble": {
-    "apple": "蘋果",
-    "banana": "香蕉",
-    "grapes": "葡萄",
-    "strawberry": "草莓",
-    "dog": "狗",
-    "cat": "貓",
-    "lion": "獅子",
-    "elephant": "大象",
-    "circle": "圓形",
-    "square": "正方形",
-    "triangle": "三角形",
-    "star": "星星"
-  },
-  "objects": {
-    "apple": "蘋果",
-    "bunny": "小兔",
-    "spider": "蜘蛛",
-    "star": "星星",
-    "basket": "籃子"
-  },
-  "game": {
-    "count": "計數：{{count}}",
-    "target": "目標：{{target}}",
-    "whereIsHand": "你的手在哪裡？",
-    "cameraNeeded": "需要相機才能玩！請點擊瀏覽器中的鎖定圖標以允許。",
-    "start_game": "開始遊戲",
-    "play_again": "玩多一次",
-    "wellDone": "太棒了！你真厲害！",
-    "tapToPlayAgain": "點擊再玩一次",
-    "findCategory": "找出：{{category}}",
-    "questionProgress": "第 {{current}} 題，共 {{total}} 題",
-    "objectsInBasket": "籃子裡有 {{count}} / {{target}} 個",
-    "score": "得分",
-    "putObjectsInBasket": "請將 {{count}} 個物體放入籃子",
-    "correct": "正確！做得好！",
-    "tryAgain": "沒關係，再試一次！",
-    "greatJob": "做得好！",
-    "awesome": "太棒了！",
-    "keepGoing": "繼續加油！你可以的！",
-    "youDidIt": "你做到了！太神奇了！"
-  },
   "settings": {
     "remove": "移除圖片",
-    "title": "教師設定",
     "object_speed": "物件速度",
-    "hand_sensitivity": "手部靈敏度",
     "apple_size": "物件大小",
-    "language": "語言",
-    "close_settings": "關閉設定",
-    "high_contrast": "高對比度",
     "targetObject": "目標物體",
     "upload": "上傳",
-    "quietMode": "安靜模式",
-    "visualTrail": "視覺軌跡",
     "soundVolume": "音量",
     "roiCalibration": "手部活動範圍校準",
     "calibrate": "開始校準",
@@ -108,56 +18,10 @@
     "grabRadius": "抓取範圍",
     "totalQuestions": "每節題數"
   },
-  "onboarding": {
-    "move_hand": "移動你的手來控制遊戲！",
-    "get_ready": "準備好開始玩了！",
-    "instructions": "跟隨螢幕上的手",
-    "tracking_index": "我們正在追蹤你的食指！",
-    "start_button": "懸停以開始",
-    "how_to_play": "遊戲玩法：",
-    "pinch_to_grab": "捏合抓取！",
-    "use_index_thumb": "使用食指和大拇指",
-    "steps": {
-      "camera": "站在攝像頭前，讓它看到你的手",
-      "pinch": "捏合食指和大拇指來抓取物體",
-      "basket": "將它們移入籃子中進行計數",
-      "start": "懸停在下方按鈕上開始！",
-      "pen": "像用筆一樣使用你的食指",
-      "trace": "跟隨黃點描繪形狀",
-      "control": "移動食指來控制遊戲",
-      "touch": "觸摸物體來捕捉或戳破它們"
-    }
-  },
-  "shapes": {
-    "circle": "圓形",
-    "square": "正方形",
-    "triangle": "三角形",
-    "star": "星星",
-    "heart": "愛心",
-    "diamond": "菱形",
-    "pentagon": "五邊形",
-    "hexagon": "六邊形",
-    "cross": "十字形",
-    "arrow": "箭頭"
-  },
-  "numbers": {
-    "1": "一",
-    "2": "二",
-    "3": "三",
-    "4": "四",
-    "5": "五",
-    "6": "六",
-    "7": "七",
-    "8": "八",
-    "9": "九",
-    "10": "十"
-  },
-  "celebration": {
-    "keepGoing": "專心做得好！繼續加油！",
-    "youRock": "你最棒！準備好下一題了嗎？",
-    "sparkle": "亮晶晶！我們繼續玩！",
-    "proud": "我為你感到驕傲！",
-    "nextUp": "太厲害，準備迎接下一關！",
-    "mathMagic": "數學魔法！你成功了！"
+  "objects": {
+    "apple": "蘋果",
+    "bunny": "小兔",
+    "spider": "蜘蛛",
+    "star": "星星"
   }
 }

@@ -1,3 +1,4 @@
+import '../i18n'
 import { translate } from '../garden/language'
 import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'

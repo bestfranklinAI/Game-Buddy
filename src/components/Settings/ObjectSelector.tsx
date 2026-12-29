@@ -35,7 +35,7 @@ export const ObjectSelector: React.FC = () => {
 
     const id = `custom-${crypto.getRandomValues(new Uint32Array(3)).join("-")}`;
     
-    // Convert SVG to PNG for better compatibility with p5.js
+    // Convert SVG to PNG
     if (file.type === 'image/svg+xml') {
       try {
         const pngBlob = await convertSvgToPng(file);
@@ -57,7 +57,7 @@ export const ObjectSelector: React.FC = () => {
     setSelectedObjectId(id);
   };
 
-  // Convert SVG file to PNG blob for p5.js compatibility
+  // Convert SVG file to PNG blob
   const convertSvgToPng = (file: File): Promise<Blob> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

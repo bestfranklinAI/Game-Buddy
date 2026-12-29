@@ -1,20 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-buddy-green: #22C55E;
-  --color-buddy-red: #EF4444;
-  --color-buddy-yellow: #FACC15;
-  --color-buddy-blue: #3B82F6;
-  
   --font-nunito: "Nunito", sans-serif;
-  --font-dyslexic: "OpenDyslexic", sans-serif;
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
   }
-  
+
   body {
     @apply bg-white text-slate-900 font-nunito overflow-hidden;
     -webkit-touch-callout: none;
@@ -24,10 +18,4 @@
     min-height: -webkit-fill-available;
   }
 
-}
-
-@layer components {
-  .btn-touch {
-    @apply min-w-[60px] min-h-[60px] flex items-center justify-center rounded-xl transition-transform active:scale-95;
-  }
 }

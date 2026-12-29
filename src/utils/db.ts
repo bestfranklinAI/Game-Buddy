@@ -51,11 +51,3 @@ export async function deleteAsset(key: string): Promise<void> {
   const db = await getDB();
   await db.delete(STORE_NAME, key);
 }
-
-/**
- * Lists all asset keys in the store.
- */
-export async function listAssets(): Promise<string[]> {
-  const db = await getDB();
-  return db.getAllKeys(STORE_NAME) as Promise<string[]>;
-}
